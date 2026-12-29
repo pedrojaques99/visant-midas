@@ -171,7 +171,7 @@ export function criar(root, op = {}) {
     console.log(`  Editor de copy no ar: http://localhost:${portaDev}${RAIZ}`);
     console.log(`  A copy mora em ${IDIOMAS.map((l) => `${LOCALES[l]} (${l})`).join(', ')}.`);
     console.log('  O idioma é o que a página está mostrando: trocar de idioma no site troca o arquivo onde grava.');
-    console.log('  Clique no texto pra editar. Enter salva, Esc desfaz. Alt+clique deixa comentário pra IA.');
+    console.log('  Clique no texto pra editar. Enter salva, Esc cancela. Alt+clique deixa comentário pra IA.');
     console.log('  Cada save troca uma linha no arquivo do idioma e passa o copy-lint. Commit é teu.');
     console.log('');
     return parar;

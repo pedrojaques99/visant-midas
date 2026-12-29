@@ -499,11 +499,13 @@ export function filaComentarios(root, { dica = '', limpar = (t) => t } = {}) {
    `NEXT_PUBLIC_COPY_EDIT=1` é a mesma flag vista do BROWSER, que é onde mora o
    provider de um i18n client-only (o do board): sem o prefixo a variável não
    entra no bundle e o browser desmarcaria na hidratação o que o servidor marcou.
+   `argsDev` vai direto pro `next dev`: ex. ['--webpack'] onde o Turbopack não
+   regenera o CSS do Tailwind quando só um .tsx muda (visto no Windows).
    Devolve a função que derruba o filho. */
-export function subirNextDev(root, { porta, portaDev, sair }) {
+export function subirNextDev(root, { porta, portaDev, sair, argsDev = [] }) {
   const next = spawn(
     process.execPath,
-    [join(root, 'node_modules', 'next', 'dist', 'bin', 'next'), 'dev', '-p', String(portaDev)],
+    [join(root, 'node_modules', 'next', 'dist', 'bin', 'next'), 'dev', '-p', String(portaDev), ...argsDev],
     {
       cwd: root,
       stdio: 'inherit',

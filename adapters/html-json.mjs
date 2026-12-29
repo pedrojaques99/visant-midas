@@ -231,7 +231,7 @@ export function criar(root, op) {
       console.log(`    http://127.0.0.1:${porta}${rota}`.padEnd(38) + `→ ${page.copy}`);
     }
     console.log('');
-    console.log('  Clique em qualquer texto pra editar. Enter salva, Esc desfaz.');
+    console.log('  Clique em qualquer texto pra editar. Enter salva, Esc cancela.');
     console.log('  E pausa e retoma a edição; Ctrl+clique faz o que o botão faz no ar.');
     console.log(
       '  Alt+clique em qualquer elemento deixa comentário pra IA (docs/COMENTARIOS-IA.md).'

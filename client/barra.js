@@ -7,12 +7,84 @@
  * por isso que o editor não precisa saber nada sobre markup.
  */
 (() => {
-  const PAGINA = location.pathname;
+  /* Muda quando o app troca de rota sem recarregar (ver `sincronizarPagina`). */
+  let PAGINA = location.pathname;
   /* O idioma que a página está mostrando, quando o repo tem um arquivo por
      idioma (i18n-objeto). Quem sabe é a ponte, pelo stega; o save leva junto
      pra o servidor gravar no arquivo certo. Vazio nos outros formatos. */
   const idioma = () => (window.__copyEdit && window.__copyEdit.locale) || '';
-  const editaveis = () => [...document.querySelectorAll('[data-copy]:not([data-copy-attr])')];
+  const ALVO = '[data-copy]:not([data-copy-attr])';
+  /* Consulta viva, nunca uma lista guardada: aba, modal e troca de rota põem texto novo na
+     tela depois que a barra subiu, e lista guardada deixava esses textos sem edição. */
+  const editaveis = () => [...document.querySelectorAll(ALVO)];
+  const daChave = (k) => editaveis().filter((el) => el.dataset.copy === k);
+
+  /* ── ler e escrever o texto de um elemento ───────────────────────────────
+     `innerText` devolve o texto como o CSS mostra: num rótulo com `text-transform:
+     uppercase` ele vem em MAIÚSCULA, e o save era recusado (ou gravava em maiúscula). Aqui
+     a leitura é do nó: <br> vira quebra, espaço de formatação do HTML vira um espaço só. */
+  const limpar = (t) => (window.__copyLimpar ? window.__copyLimpar(String(t ?? '')) : String(t ?? ''));
+  const plano = (t) =>
+    limpar(t)
+      .replace(/\r/g, '')
+      .replace(/\u00a0/g, ' ')
+      .replace(/[ \t]*\n[ \t]*/g, '\n')
+      .trim();
+  const guardaQuebra = (el) => /^(pre|break-spaces)/.test(getComputedStyle(el).whiteSpace);
+  function ler(el) {
+    const pre = guardaQuebra(el);
+    let t = '';
+    const anda = (no) => {
+      for (const f of no.childNodes) {
+        if (f.nodeType === 3) t += pre ? limpar(f.nodeValue) : limpar(f.nodeValue).replace(/[ \t\n\r\f]+/g, ' ');
+        else if (f.nodeName === 'BR') t += '\n';
+        else if (f.nodeType === 1 && !(f instanceof SVGElement)) anda(f);
+      }
+    };
+    anda(el);
+    return plano(t);
+  }
+  const ehReact = (el) => Object.keys(el).some((k) => k.startsWith('__reactFiber$'));
+  function nosDeTexto(el) {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nos = [];
+    while (w.nextNode())
+      if (limpar(w.currentNode.nodeValue).trim() && !(w.currentNode.parentElement instanceof SVGElement)) nos.push(w.currentNode);
+    return nos;
+  }
+  /* Troca o VALOR do nó de texto em vez do nó: o React guarda referência dele, e trocar o nó
+     fazia a próxima atualização da página se perder ou quebrar com "removeChild". A chave
+     invisível (stega) que vem depois do texto é preservada, senão a ponte perde o elemento. */
+  function porTexto(el, valor) {
+    const nos = nosDeTexto(el);
+    if (nos.length === 1 && (!valor.includes('\n') || ehReact(el) || guardaQuebra(el))) {
+      const velho = nos[0].nodeValue;
+      const visivel = limpar(velho);
+      nos[0].nodeValue = valor + (velho.startsWith(visivel) ? velho.slice(visivel.length) : '');
+    } else if (!ehReact(el) && [...el.children].every((c) => c.nodeName === 'BR')) el.innerText = valor;
+  }
+
+  /* O que está no ARQUIVO, por chave. Quando difere da tela, a frase tem variável, plural ou
+     marcação ("Oi, {nome}"): editar o que se vê apagaria a variável, então ela abre no
+     campo flutuante com o texto do arquivo. */
+  let fonte = {};
+  /* Página sem texto no editor: o formulário dela funciona como no ar. */
+  let temCopy = true;
+  async function carregarFonte() {
+    const pagina = PAGINA;
+    const r = await fetch('/__copy/chaves?pagina=' + encodeURIComponent(pagina) + '&locale=' + encodeURIComponent(idioma()))
+      .then((x) => x.json())
+      .catch(() => null);
+    if (r && pagina === PAGINA) {
+      fonte = r.chaves || {};
+      temCopy = Object.keys(fonte).length > 0;
+    }
+    return r;
+  }
+  const ehModelo = (el) => {
+    const f = fonte[el.dataset.copy];
+    return f !== undefined && plano(f) !== ler(el);
+  };
 
   /* `plaintext-only` é o que impede o editor de virar um gerador de markup:
      colar do Notion num contenteditable comum traz <span style>, e aí o SSoT
@@ -86,6 +158,7 @@
   if (SO_COMENTARIO) for (const s of SEM_TEXTO) barra.querySelector(s).hidden = true;
 
   const nEl = barra.querySelector('.ce-n');
+  /* Pausado continua pausado depois do F5: quem pausou estava usando o site. */
   let ligado = true;
 
   function diz(texto, tipo) {
@@ -156,7 +229,8 @@
     const doc = ifr.contentDocument;
     const el = doc && doc.querySelector(`[data-copy="${CSS.escape(chave)}"]`);
     if (el) el.scrollIntoView({ block: 'center' });
-    else recarregarRegua(chave);
+    /* Frase que não existe na prévia (só no desktop) não é motivo pra recarregar. */
+    else if (ifr.dataset.pagina !== PAGINA) recarregarRegua(chave);
   }
 
   function recarregarRegua(chave) {
@@ -166,6 +240,7 @@
     /* O `t=` não é cache: é o que garante que a URL MUDE. Trocar só o hash faz
        o browser navegar sem recarregar, o `onload` não dispara e a régua ficaria
        mostrando a frase velha depois de um save. */
+    ifr.dataset.pagina = PAGINA;
     ifr.src = `${PAGINA}?ce=preview&t=${Date.now()}`;
     ifr.onload = () => {
       const doc = ifr.contentDocument;
@@ -195,43 +270,33 @@
      servidor recusa a escrita se o disco não bater com ele, e é isso que impede
      uma aba velha de sobrescrever com texto antigo o que outra acabou de
      escrever. Sem esse par, o último Enter sempre ganha, mesmo estando errado. */
-  async function salvar(chave, valor, el, ehDesfazer, antesExplicito, localeExplicito) {
-    let antes = antesExplicito;
+  async function salvar(chave, valor, el, { desfazendo = false, antes, locale } = {}) {
     /* O idioma do ELEMENTO vence o da página; o desfazer leva o do save que ele
        desfaz, mesmo que a página tenha trocado de idioma no meio. */
-    const locale = localeExplicito || (el && el.dataset.copyL) || idioma() || undefined;
-    if (!ehDesfazer) {
-      if (antes === undefined && el) antes = el.dataset.ceAntes ?? '';
-      if (antes !== undefined) pilha.push({ chave, valor: antes, locale });
-      botaoDesfazer().disabled = pilha.length === 0;
-    } else {
-      antes = undefined;
-    }
-    diz('salvando ' + chave + '…');
+    locale = locale || (el && el.dataset.copyL) || idioma() || undefined;
+    diz('salvando…');
     let r;
     try {
       r = await fetch('/__copy/salvar', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ pagina: PAGINA, chave, valor, antes, locale }),
+        body: JSON.stringify({ pagina: PAGINA, chave, valor, antes: desfazendo ? undefined : antes, locale }),
       }).then((x) => x.json());
-    } catch (e) {
-      diz('o servidor do copy:edit caiu: ' + e.message, 'erro');
-      return;
+    } catch {
+      r = { erro: 'O editor caiu. Sobe de novo (npm run dev) e aperta Enter aqui.' };
     }
     if (r.erro) {
-      /* Recusa não é save: tirar da pilha impede que um desfazer depois
-         restaure um valor que nunca chegou a existir no disco. */
-      if (!ehDesfazer) {
-        pilha.pop();
-        botaoDesfazer().disabled = pilha.length === 0;
-      }
       diz(r.erro, 'erro');
-      return;
+      return r;
     }
+    /* Só entra no desfazer o que chegou no disco. */
+    if (!desfazendo && antes !== undefined) {
+      pilha.push({ chave, valor: antes, locale });
+      botaoDesfazer().disabled = false;
+    }
+    fonte[chave] = r.valor ?? valor;
     const meu = (r.lint || []).filter((l) => l.chave === chave);
     const outros = (r.lint || []).length - meu.length;
-    if (el) el.classList.toggle('ce-sujo', meu.length > 0);
 
     recarregarRegua(chave);
 
@@ -241,11 +306,11 @@
           (outros ? `\n\n(+${outros} em outras chaves do ${r.arquivo})` : ''),
         'erro'
       );
-      return;
+      return r;
     }
     if (r.vocab && r.vocab.length) {
       diz('vocabulário fora do glossário:\n' + r.vocab.join('\n'), 'erro');
-      return;
+      return r;
     }
     /* Com a régua fechada o iframe não recarregou ainda, então a medida sai do
        documento; com ela aberta o número vem de 375 ou 390, que é onde o
@@ -259,11 +324,26 @@
             'erro'
           );
         } else {
-          diz(`salvo · ${chave} → ${r.arquivo} · copy:build ok`);
+          diz(`Salvo em ${r.arquivo}`);
         }
       },
       reguaAberta() ? 400 : 0
     );
+    return r;
+  }
+
+  /* Grava e põe na tela, em TODO lugar que mostra a mesma chave. Se o servidor recusar, a
+     tela volta ao que está no arquivo e o texto digitado reaparece no campo, com o motivo:
+     o que a pessoa escreveu nunca se perde. */
+  async function gravarTexto(el, valor, antes) {
+    const chave = el.dataset.copy;
+    const iguais = daChave(chave).filter((e) => ler(e) === plano(antes));
+    iguais.forEach((e) => porTexto(e, valor));
+    const r = await salvar(chave, valor, el, { antes });
+    if (r && r.erro) {
+      iguais.forEach((e) => porTexto(e, antes));
+      abrirCampo(el.isConnected ? el : daChave(chave)[0] || el, { valor, erro: r.erro });
+    }
   }
 
   /* Controle nativo não aceita caret: o Chrome não põe cursor dentro de
@@ -273,57 +353,187 @@
   const CONTROLE = 'button, a, summary, label, [role="button"]';
   const ehControle = (el) => !!el.closest(CONTROLE);
 
-  const campo = document.createElement('input');
+  const campo = document.createElement('div');
   campo.className = 'ce-campo';
-  campo.spellcheck = true;
+  campo.innerHTML = '<textarea rows="1" spellcheck="true" aria-label="texto"></textarea><p class="ce-campo-dica"></p>';
   document.body.append(campo);
-  let alvoCampo = null;
+  const campoTxt = campo.querySelector('textarea');
+  const campoDica = campo.querySelector('p');
+  /* { el, antes, inicial, erro } enquanto está aberto. */
+  let noCampo = null;
 
-  function abrirCampo(el) {
-    alvoCampo = el;
-    el.dataset.ceAntes = el.innerText;
-    const r = el.getBoundingClientRect();
-    campo.value = el.innerText;
-    campo.style.left = r.left + 'px';
-    campo.style.top = r.top + 'px';
-    campo.style.minWidth = Math.max(r.width, 160) + 'px';
-    campo.style.height = Math.max(r.height, 28) + 'px';
+  const variaveis = (t) => [...new Set([...String(t).matchAll(/\{\s*([\w.]+)/g)].map((m) => '{' + m[1] + '}'))];
+  const crescer = () => {
+    campoTxt.style.height = 'auto';
+    campoTxt.style.height = Math.min(campoTxt.scrollHeight, 240) + 'px';
+  };
+  campoTxt.addEventListener('input', crescer);
+
+  function posicionarCampo() {
+    if (!noCampo) return;
+    const r = noCampo.el.getBoundingClientRect();
+    const h = campo.offsetHeight;
+    const abaixo = r.bottom + 8 + h < innerHeight;
+    campo.style.left = Math.max(8, Math.min(r.left, innerWidth - campo.offsetWidth - 8)) + 'px';
+    campo.style.top = Math.max(8, Math.min(innerHeight - h - 8, abaixo ? r.bottom + 8 : r.top - h - 8)) + 'px';
+  }
+
+  async function abrirCampo(el, { valor, erro } = {}) {
+    if (noCampo) fecharCampo(true);
+    esconderCaixa();
+    const chave = el.dataset.copy;
+    await carregarFonte();
+    const antes = fonte[chave] !== undefined ? limpar(fonte[chave]) : ler(el);
+    noCampo = { el, chave, antes, inicial: valor ?? antes, erro };
+    campoTxt.value = valor ?? antes;
+    const vars = variaveis(antes);
+    campoDica.textContent = erro || (vars.length ? `Mantém ${vars.join(' ')}: o site preenche. ` : '') + 'Enter salva, Esc cancela';
+    campo.dataset.erro = erro ? '1' : '';
+    campo.style.width = Math.max(280, Math.min(520, el.getBoundingClientRect().width + 24)) + 'px';
     campo.dataset.aberto = '1';
-    campo.focus();
-    campo.select();
-    mirarRegua(el.dataset.copy);
+    crescer();
+    posicionarCampo();
+    campoTxt.focus();
+    if (!erro) campoTxt.select();
+    mirarRegua(chave);
   }
 
   function fecharCampo(gravar) {
-    const el = alvoCampo;
-    if (!el) return;
-    alvoCampo = null;
+    const c = noCampo;
+    if (!c) return;
+    const valor = plano(campoTxt.value);
+    noCampo = null;
     campo.dataset.aberto = '0';
-    if (!gravar) return diz('desfeito');
-    const valor = campo.value.replace(/ /g, ' ').trim();
-    if (valor === (el.dataset.ceAntes ?? '').trim()) return;
-    if (!valor) {
-      diz(
-        'copy vazia não entra no SSoT. Se a linha não serve mais, tire o data-copy do HTML.',
-        'erro'
-      );
-      return;
-    }
-    /* Ícone dentro do botão sobrevive: só o nó de texto troca. */
-    const txt = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
-    if (txt) txt.textContent = valor;
-    else el.textContent = valor;
-    salvar(el.dataset.copy, valor, el);
+    campoTxt.blur();
+    if (!gravar || valor === plano(c.antes)) return diz('');
+    if (!valor) return diz('Texto vazio não grava. Pra tirar a linha, comenta (C) e pede pro agente.', 'erro');
+    gravarTexto(c.el, valor, c.antes);
   }
 
-  campo.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
+  campoTxt.addEventListener('keydown', (e) => {
+    if (!((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) e.stopPropagation();
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
       fecharCampo(true);
     }
     if (e.key === 'Escape') fecharCampo(false);
   });
-  campo.addEventListener('blur', () => fecharCampo(true));
+  campoTxt.addEventListener('blur', () => {
+    /* Trocar de janela (copiar do Notion, por exemplo) não é sair do campo. Com erro na tela
+       ele também fica: reenviar sozinho o que já foi recusado não ajuda ninguém. */
+    if (!document.hasFocus() || !noCampo || noCampo.erro) return;
+    fecharCampo(true);
+  });
+
+  /* ── texto comum: edita na própria tela ──────────────────────────────────
+     Só o elemento clicado fica editável, e só enquanto se edita. Antes a página inteira
+     vivia com contenteditable, e cada re-render do app brigava com isso. */
+  let editando = null;
+  function abrirTexto(el) {
+    if (editando && editando.el === el) return;
+    if (editando) fecharTexto(true);
+    if (noCampo) fecharCampo(true);
+    const antes = ler(el);
+    const nos = [...el.childNodes];
+    const textos = nosDeTexto(el).map((n) => [n, n.nodeValue]);
+    /* Sem a chave invisível no meio do texto: com ela, Backspace no fim da frase apagava
+       caractere que não se vê, e parecia que o editor tinha travado. */
+    for (const [n, v] of textos) n.nodeValue = limpar(v);
+    editando = { el, antes, nos, textos, attr: el.getAttribute('contenteditable'), spell: el.getAttribute('spellcheck') };
+    try {
+      el.contentEditable = MODO;
+    } catch {
+      el.contentEditable = 'true';
+    }
+    el.spellcheck = true;
+    el.dataset.ceEditando = '1';
+    esconderCaixa();
+    mirarRegua(el.dataset.copy);
+  }
+  function fecharTexto(gravar) {
+    const x = editando;
+    if (!x) return;
+    editando = null;
+    const { el } = x;
+    const valor = ler(el);
+    /* Devolve os nós originais ANTES de escrever: são os que o React conhece. */
+    el.replaceChildren(...x.nos);
+    for (const [n, v] of x.textos) n.nodeValue = v;
+    delete el.dataset.ceEditando;
+    for (const [nome, v] of [['contenteditable', x.attr], ['spellcheck', x.spell]])
+      v === null ? el.removeAttribute(nome) : el.setAttribute(nome, v);
+    if (document.activeElement === el) el.blur();
+    if (!gravar || valor === x.antes) return;
+    if (!valor) return diz('Texto vazio não grava. Pra tirar a linha, comenta (C) e pede pro agente.', 'erro');
+    /* `antes` é o do arquivo quando ele bate com a tela: espaço e quebra vêm de lá. */
+    const f = fonte[el.dataset.copy];
+    gravarTexto(el, valor, f !== undefined && plano(f) === x.antes ? limpar(f) : x.antes);
+  }
+  document.addEventListener('focusout', (e) => {
+    if (editando && e.target === editando.el && document.hasFocus()) fecharTexto(true);
+  });
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (!editando || e.target !== editando.el) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') return fecharTexto(true);
+      /* As teclas são do texto: atalho do site ou do editor não pode disparar no meio. */
+      e.stopImmediatePropagation();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        fecharTexto(false);
+      } else if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        fecharTexto(true);
+      }
+    },
+    true
+  );
+
+  /* Teclado e busca: abre a edição do jeito certo pra cada elemento. */
+  function editar(el) {
+    if (ehControle(el) || ehModelo(el)) return abrirCampo(el);
+    abrirTexto(el);
+    el.focus();
+    getSelection().selectAllChildren(el);
+  }
+
+  /* ── a caixa de hover ────────────────────────────────────────────────────
+     Uma caixa só, por cima da página, que mostra o texto debaixo do mouse e a chave dele. A
+     versão antiga punha contorno, classe e ::after em CADA texto: a página ficava toda
+     tracejada, e o ::after apagava o do próprio site. */
+  const caixa = document.createElement('div');
+  caixa.className = 'ce-caixa';
+  caixa.innerHTML = '<span></span>';
+  document.body.append(caixa);
+  const caixaRotulo = caixa.querySelector('span');
+  let naCaixa = null;
+  let caixaT = null;
+  function mostrarCaixa(el) {
+    clearTimeout(caixaT);
+    caixaT = null;
+    naCaixa = el;
+    const r = el.getBoundingClientRect();
+    caixa.style.cssText = `left:${r.left - 4}px;top:${r.top - 3}px;width:${r.width + 8}px;height:${r.height + 6}px;color:${getComputedStyle(el).color}`;
+    caixa.dataset.perto = r.top < 28 ? 'baixo' : 'cima';
+    caixaRotulo.textContent = el.dataset.copy + (ehModelo(el) ? ' · com variável' : '');
+    caixa.dataset.aberto = '1';
+    const alcas = !ehControle(el) && !!alvoEstilo(el);
+    if (alcas) (porAlca(el), porAlcaEspaco(el));
+    else esconderAlcas();
+  }
+  function esconderAlcas() {
+    if (arrastando || espacando) return;
+    alca.dataset.aberto = alcaEspaco.dataset.aberto = '0';
+    alvoAlca = alvoEspaco = null;
+  }
+  function esconderCaixa() {
+    clearTimeout(caixaT);
+    caixaT = null;
+    naCaixa = null;
+    caixa.dataset.aberto = '0';
+    esconderAlcas();
+  }
 
   /* ── comentário pra IA ───────────────────────────────────────────────────
      Alt+clique em QUALQUER elemento, copy ou não. O que não é texto (largura,
@@ -331,7 +541,7 @@
      pedido: uma linha em docs/COMENTARIOS-IA.md com rota e seletor, que o
      Claude executa depois com o `npm run check` como juiz. */
   const UI =
-    '.ce-barra, .ce-painel, .ce-regua-painel, .ce-recado, .ce-campo, .ce-nota, .ce-fila, .ce-pinos, .ce-paleta, .ce-ajuda, .ce-alca, .ce-tela, .ce-previa';
+    '.ce-barra, .ce-aplicar, .ce-caixa, .ce-dica, .ce-painel, .ce-regua-painel, .ce-recado, .ce-campo, .ce-nota, .ce-fila, .ce-pinos, .ce-paleta, .ce-ajuda, .ce-alca, .ce-tela, .ce-previa';
 
   /* Seletor curto e estável: para no primeiro id ou data-copy, e usa
      nth-of-type só quando há irmão do mesmo tipo. */
@@ -437,7 +647,9 @@
   aplicarBox.className = 'ce-aplicar';
   aplicarBox.innerHTML =
     '<b></b><button class="ce-ap-sim">aplicar</button><button class="ce-ap-nao">descartar</button>';
-  barra.append(aplicarBox);
+  /* Fora da barra: dentro dela, que é uma pílula vertical estreita, os botões a esticavam
+     até virar um balão por cima da página. */
+  document.body.append(aplicarBox);
 
   function pintar() {
     let css = ':root {';
@@ -467,9 +679,13 @@
     pintar();
   }
 
+  let aplicando = false;
   async function aplicar() {
+    if (aplicando) return;
+    aplicando = true;
     const itens = [...pendentes.values()];
     const erros = [];
+    let naFila = 0;
     for (const p of itens) {
       const r =
         p.tipo === 'token'
@@ -477,6 +693,7 @@
           : await postar('/__copy/estilo', { seletor: p.seletor, prop: p.prop, valor: p.valor });
       if (r.erro) erros.push(r.erro);
       else {
+        if (/COMENTARIOS-IA/.test(r.arquivo || '')) naFila++;
         pendentes.delete(p.chave);
         if (p.tipo === 'token') {
           const t = todosTokens && todosTokens.find((k) => k.nome === p.nome);
@@ -500,9 +717,12 @@
     diz(
       erros.length
         ? 'não aplicou: ' + erros.join(' · ')
-        : `${itens.length} aplicada(s) · styles.css / tokens.json · rode o npm run check antes do commit`,
+        : naFila
+          ? 'Virou pedido pro agente: neste projeto o estilo mora no componente (F mostra a fila)'
+          : itens.length === 1 ? 'Alteração gravada' : `${itens.length} alterações gravadas`,
       erros.length ? 'erro' : ''
     );
+    aplicando = false;
   }
 
   function descartar() {
@@ -510,27 +730,25 @@
     for (let i = pilha.length - 1; i >= 0; i--) if (pilha[i].tipo === 'visual') pilha.splice(i, 1);
     pintar();
     if (alvoNota) montarCores(alvoNota);
-    diz('alterações descartadas');
+    diz('Alterações descartadas');
   }
   aplicarBox.querySelector('.ce-ap-sim').onclick = aplicar;
   aplicarBox.querySelector('.ce-ap-nao').onclick = descartar;
   addEventListener('beforeunload', (e) => {
-    if (pendentes.size) e.preventDefault();
+    if (pendentes.size || noCampo) e.preventDefault();
   });
 
   /* ── amostras de cor ─────────────────────────────────────────────────────
      Igual à paleta de estilos do Figma: as cores da marca (os tokens com hex)
      em bolinha, a atual com anel. Clicar troca a cor DESTE elemento pelo token,
      como pendência. O valor do token não muda, só quem o elemento usa. */
-  const hex = (rgb) => {
-    const m = rgb.match(/d+/g);
-    return m
-      ? '#' +
-          m
-            .slice(0, 3)
-            .map((n) => (+n).toString(16).padStart(2, '0'))
-            .join('')
-      : '';
+  const pincel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  /* Pelo canvas, e não por regex: o Chrome devolve lab()/oklch() quando o CSS usa. */
+  const hex = (cor) => {
+    pincel.clearRect(0, 0, 1, 1);
+    pincel.fillStyle = cor;
+    pincel.fillRect(0, 0, 1, 1);
+    return '#' + [...pincel.getImageData(0, 0, 1, 1).data].slice(0, 3).map((n) => n.toString(16).padStart(2, '0')).join('');
   };
 
   /* Uma linha por propriedade, todas no mesmo gesto: clicar na opção grava
@@ -546,7 +764,7 @@
       b.onclick = () => {
         const chave = 'estilo:' + seletor + ':' + prop;
         pender({ tipo: 'estilo', chave, seletor, prop, valor: `var(--${t.nome})` });
-        diz(`${prop} → --${t.nome} (pendente)`);
+        diz(`--${t.nome}. Aplica pra gravar.`);
         setTimeout(() => montarCores(el), 0);
       };
       linha.append(b);
@@ -630,6 +848,7 @@
   document.body.append(pinoNovo);
 
   function abrirNota(el, x, y) {
+    esconderCaixa();
     alvoNota = el;
     const r = el.getBoundingClientRect();
     posNota =
@@ -678,29 +897,30 @@
   function porAlca(el) {
     alvoAlca = el;
     const r = el.getBoundingClientRect();
-    alca.style.left = r.right - 4 + 'px';
-    alca.style.top = r.top + r.height / 2 - 14 + 'px';
+    alca.style.left = r.right + 2 + 'px';
+    alca.style.top = r.top + r.height / 2 - 10 + 'px';
     alca.dataset.aberto = '1';
   }
 
   document.addEventListener('mousemove', (e) => {
-    if (!ligado || arrastando || e.altKey) return;
-    if (e.target === alca) return;
-    const el = e.target.closest && e.target.closest(e.shiftKey ? '[class]' : '.ce-alvo');
-    if (!el || el.closest(UI)) return;
-    if (el !== alvoAlca) porAlca(el);
+    if (!ligado || arrastando || espacando || editando || noCampo || comentando || rabisco.ligado || e.altKey || e.buttons || nota.dataset.aberto === '1')
+      return void (naCaixa && !arrastando && !espacando && esconderCaixa());
+    if (e.target === alca || e.target === alcaEspaco) return void (clearTimeout(caixaT), (caixaT = null));
+    const el = e.target.closest && !e.target.closest(UI) && e.target.closest(ALVO);
+    if (el) return void ((el !== naCaixa || caixaT) && mostrarCaixa(el));
+    /* Um respiro antes de sumir: é o tempo de o mouse atravessar até a alça. */
+    if (naCaixa && !caixaT) caixaT = setTimeout(esconderCaixa, 250);
   });
-
-  /* A alça é fixed e o elemento rola: no scroll ela some até o próximo hover. */
+  /* Em captura: rolagem de um painel interno também tira o elemento do lugar. */
   addEventListener(
     'scroll',
     () => {
-      if (arrastando) return;
-      alca.dataset.aberto = '0';
-      alvoAlca = null;
+      if (!arrastando && !espacando) esconderCaixa();
+      posicionarCampo();
     },
-    { passive: true }
+    { passive: true, capture: true }
   );
+  addEventListener('resize', () => (esconderCaixa(), posicionarCampo()));
 
   alca.addEventListener('pointerdown', (e) => {
     if (!alvoAlca) return;
@@ -744,9 +964,18 @@
       arrastando.paiW = sobra > 0 ? arrastando.paiW0 + sobra : 0;
     }
     porAlca(el);
-    diz(`${(alvoEstilo(el) || {}).rotulo || '?'} · max-width ${w}px`);
+    diz(`Largura ${w}px`);
   });
 
+  /* Arraste interrompido (Esc do sistema, toque cancelado) devolve o elemento como estava. */
+  alca.addEventListener('pointercancel', () => {
+    if (!arrastando) return;
+    const { el, pai } = arrastando;
+    arrastando = null;
+    el.style.width = el.style.maxWidth = '';
+    if (pai) pai.style.maxWidth = '';
+    esconderCaixa();
+  });
   alca.addEventListener('pointerup', () => {
     if (!arrastando) return;
     const { el, w, pai, paiW } = arrastando;
@@ -787,7 +1016,7 @@
     }
     pender(...mudancas);
     porAlca(el);
-    diz(mudancas.map((m) => `${m.rotulo} → ${m.valor}`).join(' · ') + ' (pendente)');
+    diz(`Largura ${w}px. Aplica pra gravar.`);
   });
 
   /* ── alça de espaço (barra v3) ───────────────────────────────────────────
@@ -806,26 +1035,10 @@
     alvoEspaco = el;
     const r = el.getBoundingClientRect();
     const mb = parseFloat(getComputedStyle(el).marginBottom) || 0;
-    alcaEspaco.style.left = r.left + r.width / 2 - 14 + 'px';
-    alcaEspaco.style.top = r.bottom + mb / 2 - 4 + 'px';
+    alcaEspaco.style.left = r.left + r.width / 2 - 10 + 'px';
+    alcaEspaco.style.top = Math.max(r.bottom + 2, r.bottom + mb / 2 - 3) + 'px';
     alcaEspaco.dataset.aberto = '1';
   }
-  document.addEventListener('mousemove', (e) => {
-    if (!ligado || espacando || arrastando || e.altKey) return;
-    if (e.target === alcaEspaco || e.target === alca) return;
-    const el = e.target.closest && e.target.closest(e.shiftKey ? '[class]' : '.ce-alvo');
-    if (!el || el.closest(UI)) return;
-    if (el !== alvoEspaco) porAlcaEspaco(el);
-  });
-  addEventListener(
-    'scroll',
-    () => {
-      if (espacando) return;
-      alcaEspaco.dataset.aberto = '0';
-      alvoEspaco = null;
-    },
-    { passive: true }
-  );
   alcaEspaco.addEventListener('pointerdown', (e) => {
     if (!alvoEspaco) return;
     e.preventDefault();
@@ -844,7 +1057,13 @@
     el.style.setProperty('margin-bottom', m + 'px', 'important');
     espacando.m = m;
     porAlcaEspaco(el);
-    diz(`${(alvoEstilo(el) || {}).rotulo || '?'} · espaço abaixo ${m}px`);
+    diz(`Espaço abaixo ${m}px`);
+  });
+  alcaEspaco.addEventListener('pointercancel', () => {
+    if (!espacando) return;
+    espacando.el.style.removeProperty('margin-bottom');
+    espacando = null;
+    esconderCaixa();
   });
   alcaEspaco.addEventListener('pointerup', () => {
     if (!espacando) return;
@@ -870,7 +1089,7 @@
       valor: m + 'px',
     });
     porAlcaEspaco(el);
-    diz(`${alvo.rotulo} → espaço abaixo ${m}px (pendente)`);
+    diz(`Espaço abaixo ${m}px. Aplica pra gravar.`);
   });
 
   async function enviarNota() {
@@ -896,7 +1115,7 @@
       body: JSON.stringify({
         pagina: PAGINA,
         seletor: seletorDe(el),
-        trecho: (el.innerText || el.getAttribute('alt') || '').trim(),
+        trecho: limpar(el.innerText || el.getAttribute('alt') || '').trim(),
         texto,
         pos,
         png,
@@ -1015,73 +1234,48 @@
         setTimeout(() => (passaProSite = false), 0);
         return;
       }
-      if (!ligado || e.altKey) return;
-      const el = e.target.closest && e.target.closest('.ce-controle');
+      const el = alvoDoClique(e);
       if (!el) return;
+      /* O clique é da edição, nunca do site: texto dentro de card ou link não navega. */
       e.preventDefault();
       e.stopImmediatePropagation();
-      abrirCampo(el);
+      if (editando && editando.el === el) return;
+      if (ehControle(el) || ehModelo(el)) abrirCampo(el);
     },
     true
   );
+  function alvoDoClique(e) {
+    if (!ligado || comentando || e.altKey || e.ctrlKey || e.metaKey || e.button) return null;
+    if (!e.target.closest || e.target.closest(UI)) return null;
+    return e.target.closest(ALVO);
+  }
+  /* No apertar, antes do clique: menu que abre no pointerdown (Radix) não pode abrir, e o
+     texto precisa ficar editável aqui pra o cursor cair onde a pessoa clicou. */
+  for (const tipo of ['pointerdown', 'mousedown'])
+    document.addEventListener(
+      tipo,
+      (e) => {
+        const el = alvoDoClique(e);
+        if (!el) return;
+        e.stopImmediatePropagation();
+        if (tipo === 'pointerdown') return;
+        if (ehControle(el) || ehModelo(el)) e.preventDefault();
+        else abrirTexto(el);
+      },
+      true
+    );
   document.addEventListener(
     'submit',
     (e) => {
-      if (ligado && !passaProSite) e.preventDefault();
+      if (ligado && temCopy && !passaProSite) e.preventDefault();
     },
     true
   );
-
-  function preparar(el) {
-    el.classList.add('ce-alvo');
-    if (ehControle(el)) {
-      el.classList.add('ce-controle');
-      return;
-    }
-    el.contentEditable = MODO;
-    el.spellcheck = true;
-
-    el.addEventListener('focus', () => {
-      el.dataset.ceAntes = el.innerText;
-      mirarRegua(el.dataset.copy);
-    });
-    el.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        el.innerText = el.dataset.ceAntes ?? el.innerText;
-        el.blur();
-        diz('desfeito');
-      }
-      /* Enter salva; Shift+Enter quebra linha, que no SSoT vira \n e no HTML
-         vira <br>. É o mesmo par que o copy.mjs já usa nos dois sentidos. */
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        el.blur();
-      }
-    });
-    el.addEventListener('blur', () => {
-      const valor = el.innerText.replace(/ /g, ' ').trim();
-      if (valor === (el.dataset.ceAntes ?? '').trim()) return;
-      if (!valor) {
-        el.innerText = el.dataset.ceAntes;
-        diz(
-          'copy vazia não entra no SSoT. Se a linha não serve mais, tire o data-copy do HTML.',
-          'erro'
-        );
-        return;
-      }
-      salvar(el.dataset.copy, valor, el);
-    });
-  }
 
   /* A dobra que o site esconde até o clique (`[data-isca]`, a amostra da
      /ebook) fica aberta no editor: texto fechado não se clica, e o atalho do
      painel rolaria até um nó sem caixa. */
   document.querySelectorAll('[data-isca]').forEach((e) => e.classList.add('is-aberta'));
-
-  const alvos = editaveis();
-  alvos.forEach(preparar);
-  nEl.textContent = alvos.length + ' na tela';
-  barra.querySelector('.ce-toggle').dataset.extra = nEl.textContent;
 
   /* ── desfazer ─────────────────────────────────────────────────────────── */
   async function desfazer() {
@@ -1097,24 +1291,24 @@
       }
       pintar();
       if (alvoNota) montarCores(alvoNota);
-      return diz('desfeito');
+      return diz('Desfeito');
     }
-    const el = alvos.find((e) => e.dataset.copy === ultimo.chave);
-    if (el) {
-      el.innerText = ultimo.valor;
-      el.dataset.ceAntes = ultimo.valor;
-      el.classList.remove('ce-sujo');
+    const agora = fonte[ultimo.chave];
+    const els = daChave(ultimo.chave).filter((e) => agora === undefined || ler(e) === plano(agora));
+    const r = await salvar(ultimo.chave, ultimo.valor, els[0], { desfazendo: true, locale: ultimo.locale });
+    if (r && r.erro) {
+      pilha.push(ultimo);
+      botaoDesfazer().disabled = false;
+      return;
     }
-    await salvar(ultimo.chave, ultimo.valor, el, true, undefined, ultimo.locale);
-    diz(`desfeito · ${ultimo.chave} voltou ao valor anterior`);
+    els.forEach((e) => porTexto(e, ultimo.valor));
+    diz('Desfeito');
   }
   botaoDesfazer().onclick = desfazer;
   /* Ctrl+Z fora de um campo. Dentro do texto quem manda é o desfazer nativo do
      contenteditable, que é o certo enquanto a frase não foi salva. */
   document.addEventListener('keydown', (e) => {
-    const dentro = document.activeElement && document.activeElement.isContentEditable;
-    const campo = document.activeElement && document.activeElement.tagName === 'TEXTAREA';
-    if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !dentro && !campo) {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !emCampo()) {
       e.preventDefault();
       desfazer();
     }
@@ -1127,6 +1321,7 @@
     document.body.classList.toggle('ce-com-regua', abrir);
     if (abrir) {
       painel.dataset.aberto = '0';
+      abrirFila(false);
       largura(Number(regua.dataset.w) || 375);
     }
   };
@@ -1150,20 +1345,21 @@
     barra.querySelector('.ce-toggle').click();
   });
 
-  barra.querySelector('.ce-toggle').onclick = () => {
-    ligado = !ligado;
+  barra.querySelector('.ce-toggle').onclick = () => ligar(!ligado);
+  function ligar(sim, mudo) {
+    if (!sim) (fecharTexto(true), fecharCampo(true), esconderCaixa());
+    ligado = sim;
     document.body.classList.toggle('ce-off', !ligado);
-    alvos.forEach((el) => {
-      if (!ehControle(el)) el.contentEditable = ligado ? MODO : 'false';
-    });
     const bt = barra.querySelector('.ce-toggle');
     bt.innerHTML = ICONES[ligado ? 'pausar' : 'editar'] || '';
     bt.dataset.dica = ligado ? 'Pausar edição' : 'Retomar edição';
     bt.setAttribute('aria-label', bt.dataset.dica);
     bt.setAttribute('aria-pressed', String(!ligado));
     if (!ligado) modoComentar(false);
-    diz(ligado ? '' : 'pausado (E retoma), a página volta a se comportar como no ar');
-  };
+    estado.pausado = !ligado;
+    guardar();
+    if (!mudo) diz(ligado ? 'Clica num texto pra editar' : 'Pausado: o site funciona normal. E retoma.');
+  }
 
   /* ── painel ────────────────────────────────────────────────────────────
      As chaves sem representação visível (alt, <title>, og:) são ~15% do SSoT e
@@ -1174,15 +1370,14 @@
   let carregado = false;
 
   async function carregar() {
-    const r = await fetch(
-      '/__copy/chaves?pagina=' + encodeURIComponent(PAGINA) + '&locale=' + encodeURIComponent(idioma())
-    ).then((x) => x.json());
+    const r = await carregarFonte();
+    if (!r) return diz('O editor não respondeu. Sobe de novo com npm run dev.', 'erro');
     /* Em repo com um arquivo por idioma, o painel diz de qual idioma são os
        textos: editar aqui grava nesse arquivo. */
     const id$ = painel.querySelector('.ce-idioma');
     id$.hidden = !r.locale;
     if (r.locale) id$.textContent = 'idioma da página: ' + r.locale + ' · grava em ' + r.arquivo;
-    const naTela = new Set(alvos.map((el) => el.dataset.copy));
+    const naTela = new Set(editaveis().map((el) => el.dataset.copy));
     lista.innerHTML = '';
     for (const [k, v] of Object.entries(r.chaves || {})) {
       const item = document.createElement('div');
@@ -1214,20 +1409,29 @@
       conta();
       t$.addEventListener('input', conta);
       t$.addEventListener('blur', () => {
-        if (t$.value.trim() && t$.value !== v) salvar(k, t$.value.trim(), null, false, v);
+        /* Compara com o arquivo de AGORA: com o valor de quando o painel abriu, a segunda
+           edição da mesma linha era recusada. */
+        const antes = fonte[k];
+        const valor = t$.value.trim();
+        if (valor && valor !== antes) gravarDoPainel(k, valor, antes);
       });
       k$.onclick = () => {
-        const el = alvos.find((e) => e.dataset.copy === k);
+        const el = daChave(k)[0];
         if (!el) return;
         el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-        if (ehControle(el)) setTimeout(() => abrirCampo(el), 350);
-        else el.focus();
+        if (ligado) setTimeout(() => editar(el), 350);
       };
       k$.append(c$);
       item.append(k$, v$, t$);
       lista.append(item);
     }
     carregado = true;
+  }
+
+  async function gravarDoPainel(k, valor, antes) {
+    const els = daChave(k).filter((e) => ler(e) === plano(antes));
+    const r = await salvar(k, valor, null, { antes });
+    if (r && !r.erro) els.forEach((e) => porTexto(e, valor));
   }
 
   busca.oninput = () => {
@@ -1252,6 +1456,7 @@
     painel.dataset.aberto = abrir ? '1' : '0';
     if (abrir) {
       regua.dataset.aberto = '0';
+      abrirFila(false);
       document.body.classList.remove('ce-com-regua');
     }
   };
@@ -1259,8 +1464,9 @@
   /* ══ barra v2: comportamento da casca (PLAN-BARRA-V2.md) ══════════════════════════════ */
 
   /* Contagem vai pro tooltip do pausar, não pra um rótulo solto na barra. */
-  const editarBt = barra.querySelector('.ce-toggle');
-  editarBt.dataset.extra = nEl.textContent;
+  const contar = () => {
+    barra.querySelector('.ce-toggle').dataset.extra = editaveis().length + ' textos na tela';
+  };
 
   /* Tooltip: nome + tecla, do lado de dentro da tela. Abre no hover e no foco do teclado. */
   function mostrarDica(bt) {
@@ -1285,6 +1491,7 @@
   const esconderDica = () => (dica.dataset.aberto = '0');
   barra.addEventListener('pointerover', (e) => {
     const bt = e.target.closest('.ce-bt');
+    contar();
     if (bt && !arrasto) mostrarDica(bt);
   });
   barra.addEventListener('pointerleave', esconderDica);
@@ -1353,7 +1560,8 @@
   const ATALHOS = [
     ['Clique no texto', 'editar'],
     ['Enter', 'salvar'],
-    ['Esc', 'desfazer a edição ou fechar'],
+    ['Esc', 'cancelar ou fechar'],
+    ['Shift+Enter', 'quebrar linha'],
     ['E', 'pausar ou retomar'],
     ['C', 'comentar (ou Alt+clique)'],
     ['K', 'textos sem cara (alt, title, og)'],
@@ -1439,6 +1647,7 @@
     document.body.dataset.ceLado = barra.dataset.lado;
   }
   aplicarPosicao();
+  if (estado.pausado && !SO_COMENTARIO) ligar(false, true);
   let arrasto = null;
   const menuBt = barra.querySelector('.ce-menu');
   menuBt.addEventListener('pointerdown', (e) => {
@@ -1529,10 +1738,11 @@
   }
 
   async function recarregarFila() {
-    const r = await fetch('/__copy/comentarios?pagina=' + encodeURIComponent(PAGINA))
+    const pagina = PAGINA;
+    const r = await fetch('/__copy/comentarios?pagina=' + encodeURIComponent(pagina))
       .then((x) => x.json())
       .catch(() => null);
-    if (!r) return;
+    if (!r || pagina !== PAGINA) return;
     const antes = JSON.stringify(fila.itens);
     /* Servidor de versão anterior (editor já no ar quando a barra mudou no disco)
        manda o item sem id e sem thread: completa aqui em vez de quebrar a página. */
@@ -1545,7 +1755,7 @@
       respostas: Array.isArray(c.respostas) ? c.respostas : [],
       semThread: c.id == null,
     }));
-    if (JSON.stringify(fila.itens) === antes) return;
+    if (JSON.stringify(fila.itens) === antes) return posicionarPinos();
     /* O designer fica sabendo, sem abrir nada, quando o agente pega, responde ou termina. */
     if (velhos.size) {
       const feitos = [];
@@ -1861,6 +2071,39 @@
   const filaBt = grupo.querySelector('.ce-fila-bt');
   filaBt.onclick = () => abrirFila(!filaAberta());
 
+  /* ── troca de rota sem recarregar (Next, React Router) ────────────────────
+     A barra ficava presa na página em que subiu: o texto novo não editava, e o comentário
+     ia pra rota errada. Olhar a URL é mais simples e mais robusto do que interceptar o
+     history, que o próprio roteador já remenda. */
+  async function sincronizarPagina() {
+    if (location.pathname === PAGINA) return;
+    fecharTexto(true);
+    fecharCampo(true);
+    fecharNota();
+    esconderCaixa();
+    PAGINA = location.pathname;
+    fila.itens = [];
+    pinos.innerHTML = '';
+    fonte = {};
+    carregado = false;
+    regua.dataset.chave = '';
+    recarregarFila();
+    if (reguaAberta()) recarregarRegua();
+    const r = await carregarFonte();
+    if (r && painel.dataset.aberto === '1') carregar();
+  }
+  setInterval(sincronizarPagina, 300);
+  /* O arquivo pode mudar por fora (o agente, outra aba, git): o texto da tela muda junto e o
+     mapa do arquivo precisa acompanhar. */
+  let fonteT = null;
+  new MutationObserver((ms) => {
+    if (ms.every((m) => (m.target.nodeType === 1 ? m.target : m.target.parentElement)?.closest(UI + ', [data-ce-editando]'))) return;
+    clearTimeout(fonteT);
+    fonteT = setTimeout(carregarFonte, 500);
+  }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  addEventListener('focus', carregarFonte);
+  carregarFonte();
+
   recarregarFila();
   setInterval(() => {
     if (document.visibilityState === 'visible') recarregarFila();
@@ -1921,7 +2164,7 @@
       });
     }
     for (const el of editaveis()) {
-      const texto = (el.innerText || '').trim().replace(/\s+/g, ' ');
+      const texto = ler(el).replace(/\s+/g, ' ');
       if (!texto) continue;
       out.push({
         tipo: 'texto',
@@ -1932,7 +2175,7 @@
           el.scrollIntoView({ behavior: 'smooth', block: 'center' });
           el.classList.add('ce-mira');
           setTimeout(() => el.classList.remove('ce-mira'), 1200);
-          if (ligado && el.isContentEditable) el.focus();
+          if (ligado) setTimeout(() => editar(el), 350);
         },
       });
     }

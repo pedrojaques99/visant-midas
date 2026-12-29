@@ -34,8 +34,16 @@ function payloadDe(texto) {
    os MESMOS textos, com a chave invisível junto. Sem este filtro o <script>
    ganhava `data-copy`, virava alvo da barra e entrava na contagem "N na tela". */
 const FORA = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE']);
+/* Texto dentro de <svg> (ex.: <text> com filtro de tinta) não tem innerText nem
+   aceita contenteditable: virava alvo e o blur da barra quebrava com
+   "Cannot read properties of undefined (reading 'replace')". */
 const soVisivel = {
-  acceptNode: (n) => (FORA.has(n.parentElement?.tagName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+  acceptNode: (n) => {
+    const pai = n.parentElement;
+    return !pai || FORA.has(pai.tagName) || pai instanceof SVGElement
+      ? NodeFilter.FILTER_REJECT
+      : NodeFilter.FILTER_ACCEPT;
+  },
 };
 
 /* Acha os alvos sem tocar no DOM: [elemento, chave, atributo|null, idioma|null]. */
@@ -76,11 +84,22 @@ function alvos(raiz) {
   return achados;
 }
 
+const marcados = new Set();
 function marcar(achados) {
   for (const [el, k, a, l] of achados) {
     el.dataset.copy = k;
     if (a) el.dataset.copyAttr = a;
     if (l) el.dataset.copyL = l;
+    marcados.add(el);
+  }
+  /* O React reaproveita o elemento com outro texto ("Salvar" vira o nome da pessoa): sem
+     tirar a marca, a edição gravaria esse texto na chave antiga. Quem está sendo editado
+     fica: a barra tira a chave invisível do texto enquanto a pessoa digita. */
+  const vivos = new Set(achados.map(([el]) => el));
+  for (const el of marcados) {
+    if (vivos.has(el) || (el.isConnected && 'ceEditando' in el.dataset)) continue;
+    marcados.delete(el);
+    for (const d of ['copy', 'copyAttr', 'copyL']) delete el.dataset[d];
   }
 }
 
@@ -223,7 +242,16 @@ async function subir() {
   const r = await fetch('/__copy/chaves?pagina=' + encodeURIComponent(location.pathname))
     .then((x) => x.json())
     .catch(() => null);
-  if (!r || !r.arquivo) return;
+  if (!r || !r.arquivo) {
+    /* Entrou por uma rota sem texto no editor (o login, por exemplo): espera a próxima. */
+    const aqui = location.pathname;
+    const espera = setInterval(() => {
+      if (location.pathname === aqui) return;
+      clearInterval(espera);
+      subir();
+    }, 300);
+    return;
+  }
   quandoHidratar();
 }
 if (document.readyState === 'complete') subir();

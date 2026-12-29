@@ -46,6 +46,7 @@
  *   porta            porta deste servidor              (5280)
  *   portaDev         porta do `next dev`               (5273)
  *   dev              false pra não subir o next (teste)
+ *   argsDev          flags extras do `next dev`, ex. ['--webpack']
  *   rotaInicial      a URL que o terminal mostra       ('/' ou '/<localePadrao>')
  *   avisoEstilo      o erro de token quando não há `tokens`
  */
@@ -235,13 +236,13 @@ export function criar(root, op = {}) {
 
   /* O `next dev` vem junto, com a flag que liga a chave invisível e o rewrite. */
   function aoSubir(p, sair) {
-    const parar = op.dev === false ? () => {} : subirNextDev(root, { porta: p, portaDev, sair });
+    const parar = op.dev === false ? () => {} : subirNextDev(root, { porta: p, portaDev, sair, argsDev: op.argsDev });
     console.log('');
     console.log(`  Editor de copy no ar: http://localhost:${portaDev}${op.rotaInicial || RAIZ}`);
     if (FORMATO === 'rota') console.log(`  Só as rotas que já têm ${PASTA}/<rota>.json ficam editáveis.`);
     else console.log(`  A copy mora em ${PASTA}/<idioma>.json; o idioma é o da URL.`);
     console.log(
-      '  Clique no texto pra editar. Enter salva, Esc desfaz. Alt+clique deixa comentário pra IA.'
+      '  Clique no texto pra editar. Enter salva, Esc cancela. Alt+clique deixa comentário pra IA.'
     );
     console.log('  Trocar de página pelo menu não reinicia a barra: navegue com F5.');
     console.log('  Cada save escreve o json e passa o copy-lint. Commit é teu.');
