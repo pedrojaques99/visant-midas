@@ -6,7 +6,8 @@
    edição o arquivo é guardado em memória, e é isso que o "desfazer" devolve. */
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { basename, isAbsolute, join, relative, resolve } from 'node:path';
+import { basename, isAbsolute, relative, resolve } from 'node:path';
+import { applyPatch, structuredPatch } from 'diff';
 
 const FERRAMENTAS = 'Read,Edit,Write,Grep,Glob';
 const ARGS = [
@@ -17,7 +18,15 @@ const ARGS = [
 ];
 const TETO = 10 * 60 * 1000;
 
-export function criarAgente(root, { config, fila, depois = async () => {} } = {}) {
+const ler = (a) => (existsSync(a) ? readFileSync(a, 'utf8') : null);
+/* Leva pra `texto` a mudança que transforma `de` em `para`. false = não encaixa mais. */
+function levar(texto, de, para) {
+  if (texto === de) return para;
+  if (texto === null || de === null || para === null) return false;
+  return applyPatch(texto, structuredPatch('a', 'a', de, para, '', '', { context: 2 }));
+}
+
+export function criarAgente(root, { config, fila, depois = async () => {}, mudou: avisar = () => {} } = {}) {
   const comando = Array.isArray(config?.comando) ? config.comando : null;
   const trabalhos = [];
   let atual = null;
@@ -74,9 +83,20 @@ Como fazer:
       if (e.is_error) t.erro = t.texto || 'O agente parou no meio.';
       return;
     }
+    if (e.type === 'user') {
+      /* A edição acabou de cair no disco: a tela muda agora, e não só no fim. */
+      const caiu = (e.message?.content || []).filter((b) => b.type === 'tool_result' && !b.is_error && t.escritas.has(b.tool_use_id));
+      if (!caiu.length) return;
+      t.ao_vivo = (t.ao_vivo || Promise.resolve()).then(depois).catch(() => {}).then(() => {
+        t.edicoes += caiu.length;
+        avisar();
+      });
+      return;
+    }
     if (e.type !== 'assistant') return;
     for (const b of e.message?.content || []) {
       if (b.type !== 'tool_use') continue;
+      if (b.name === 'Edit' || b.name === 'Write') t.escritas.add(b.id);
       if (b.name === 'Read' || b.name === 'Edit' || b.name === 'Write') guardar(t, b.name, b.input || {});
       if (b.name === 'Edit' || b.name === 'Write') {
         const abs = dentro(b.input?.file_path || '');
@@ -84,6 +104,7 @@ Como fazer:
       }
       t.passo = b.name === 'Edit' || b.name === 'Write' ? 'Fazendo a mudança' : b.name === 'Read' ? 'Lendo o projeto' : 'Achando esta parte no projeto';
     }
+    avisar();
   }
 
   function proximo() {
@@ -93,6 +114,7 @@ Como fazer:
     atual = t;
     t.estado = 'rodando';
     t.passo = 'Entendendo o pedido';
+    avisar();
     const [cmd, ...args] = comando || ['claude', ...ARGS];
     const p = spawn(cmd, args, { cwd: root, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
     t.processo = p;
@@ -123,8 +145,9 @@ Como fazer:
       acabou = true;
       clearTimeout(relogio);
       t.processo = null;
-      const mudou = [...t.mexidos].filter((a) => (existsSync(a) ? readFileSync(a, 'utf8') : null) !== t.antes.get(a));
-      t.depois = new Map(mudou.map((a) => [a, existsSync(a) ? readFileSync(a, 'utf8') : null]));
+      if (t.ao_vivo) await t.ao_vivo;
+      const mudou = [...t.mexidos].filter((a) => ler(a) !== t.antes.get(a));
+      t.depois = new Map(mudou.map((a) => [a, ler(a)]));
       t.arquivos = mudou.map((a) => relative(root, a).replace(/\\/g, '/'));
       if (codigo !== 0 && !t.erro) t.erro = falha.trim() || 'O agente parou no meio.';
       try {
@@ -135,6 +158,7 @@ Como fazer:
       t.estado = t.parado ? 'parado' : t.erro ? 'erro' : 'pronto';
       if (t.estado === 'pronto') fila.status({ id: t.id, estado: mudou.length ? 'feito' : 'lido', autor: 'ia', texto: t.texto || 'Pronto.' });
       atual = null;
+      avisar();
       proximo();
     };
     p.on('error', (e) => {
@@ -149,7 +173,7 @@ Como fazer:
     disponivel,
     listar: () =>
       trabalhos.slice(-20).map((t) => ({
-        id: t.id, estado: t.estado, passo: t.passo, texto: t.texto, erro: t.erro, arquivos: t.arquivos,
+        id: t.id, estado: t.estado, passo: t.passo, texto: t.texto, erro: t.erro, arquivos: t.arquivos, edicoes: t.edicoes,
         seletor: t.pedido.seletor, pagina: t.pedido.pagina, pedido: t.pedido.texto,
       })),
     fazer({ id, detalhes }) {
@@ -160,7 +184,7 @@ Como fazer:
       if (t && (t.estado === 'espera' || t.estado === 'rodando')) return { ok: true };
       trabalhos.push({
         id: c.id, estado: 'espera', passo: 'Na fila', texto: '', erro: '', arquivos: [],
-        pedido: { ...c, detalhes: String(detalhes || '').slice(0, 2000) }, antes: new Map(), mexidos: new Set(), depois: new Map(),
+        pedido: { ...c, detalhes: String(detalhes || '').slice(0, 2000) }, antes: new Map(), mexidos: new Set(), depois: new Map(), escritas: new Set(), edicoes: 0,
       });
       proximo();
       return { ok: true };
@@ -169,7 +193,7 @@ Como fazer:
       const t = achar(id);
       if (!t) return { erro: 'Esse pedido não está rodando.' };
       t.parado = true;
-      if (t.estado === 'espera') t.estado = 'parado';
+      if (t.estado === 'espera') (t.estado = 'parado'), avisar();
       else if (t.processo) t.processo.kill();
       return { ok: true };
     },
@@ -177,15 +201,35 @@ Como fazer:
       const t = achar(id);
       if (!t || !t.depois.size) return { erro: 'Não tem o que desfazer.' };
       if (atual) return { erro: 'Espera o agente terminar o pedido atual.' };
-      for (const [a, texto] of t.depois)
-        if ((existsSync(a) ? readFileSync(a, 'utf8') : null) !== texto)
-          return { erro: `${basename(a)} mudou depois disso, então não mexi. Desfaz pelo git.` };
-      for (const a of t.depois.keys()) t.antes.get(a) === null ? rmSync(a) : writeFileSync(a, t.antes.get(a));
+      /* Tira só o que o agente pôs: o que mudou no mesmo arquivo depois disso fica. */
+      const volta = [];
+      for (const [a, texto] of t.depois) {
+        const novo = levar(ler(a), texto, t.antes.get(a));
+        if (novo === false) return { erro: `${basename(a)} mudou nesse mesmo trecho depois disso, então não mexi. Desfaz pelo git.` };
+        volta.push([a, novo]);
+      }
+      for (const [a, novo] of volta) novo === null ? rmSync(a) : writeFileSync(a, novo);
       t.depois.clear();
       t.estado = 'desfeito';
       await depois();
       fila.status({ id: t.id, estado: 'aberto', autor: 'ia', texto: 'Desfeito.' });
+      avisar();
       return { ok: true };
+    },
+    /* O designer salvou enquanto o agente trabalha, talvez no mesmo arquivo: a mudança dele
+       entra também na foto de antes, senão o desfazer do agente levaria ela junto. */
+    async porFora(salvar) {
+      const t = atual;
+      if (!t) return salvar();
+      const fotos = [...t.antes.keys()].map((a) => [a, ler(a)]);
+      const r = await salvar();
+      for (const [a, antes] of fotos) {
+        const agora = ler(a);
+        if (agora === antes) continue;
+        const nova = levar(t.antes.get(a), antes, agora);
+        if (nova !== false) t.antes.set(a, nova);
+      }
+      return r;
     },
     encerrar: () => atual?.processo?.kill(),
   };

@@ -143,7 +143,15 @@ lista os blocos de topo `@theme {` / `:root {` da folha, troca o valor de um tok
 existe, roda o portão (`checar`: comando de shell, args do node ou função) e desfaz se reprovar.
 `origem` e `aoGravar` são os ganchos do repo (o Club recusa token que espelha a landing e grava
 o `tokens.map.json` junto). Estilo num app React vira pedido em `docs/COMENTARIOS-IA.md`, nunca
-regra CSS; no HTML estático grava na folha do site (`css` do html-json).
+regra CSS; no HTML estático grava na folha do site (`css` do html-json). Com o agente ligado, o
+"Aplicar" manda pra ele, com os valores exatos, o que o servidor não sabe gravar sozinho.
+
+## Ao vivo (`/__copy/ao-vivo`)
+
+Uma conexão SSE por aba visível, no lugar das perguntas de 5 em 5 segundos. Eventos: `agente`
+(trabalhos e o número de `edicoes` de cada um), `fila` e `fonte`. Se a conexão cair, a barra volta
+a perguntar. No HTML estático, a cada edição do agente a barra troca as folhas de estilo e os textos
+que mudaram sem recarregar; só mudança de estrutura recarrega, e nunca com ajuste ou frase em aberto.
 
 ## Lint
 
@@ -160,6 +168,7 @@ server/nucleo.mjs        http 127.0.0.1, tranca por repo, guarda de escrita cega
                          fila docs/COMENTARIOS-IA.md, parse do copy-lint, arquivos do cliente
 server/detectar.mjs      a detecção e o texto da config sugerida
 client/barra.js|css      a barra (servida em /__copy/editor.js|css)
+client/painel.mjs        o painel de propriedades (carregado pela barra)
 client/ponte-stega.js    chave do stega → data-copy, espera a hidratação, sobe a barra
 adapters/html-json.mjs   copy*.json plano + build do repo (visantismo)
 adapters/next-intl.mjs   JSON aninhado, formato rota (Club) ou locale (site de cliente)

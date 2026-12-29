@@ -46,75 +46,97 @@ const soVisivel = {
   },
 };
 
-/* Acha os alvos sem tocar no DOM: [elemento, chave, atributo|null, idioma|null]. */
-function alvos(raiz) {
-  const achados = [];
-  const visto = new Set();
-  const andar = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, soVisivel);
-  for (let n = andar.nextNode(); n; n = andar.nextNode()) {
-    const d = payloadDe(n.nodeValue);
-    const k = d && d.k;
-    const el = n.parentElement;
-    /* Só vira alvo o elemento cujo texto INTEIRO é aquela frase. A barra
-       edita o `innerText` do elemento todo: no selo da assinatura o texto
-       "ativa" divide o <span> com a descrição de leitor de tela ("Situação"),
-       e na linha de fatos "em andamento" divide com o número. Editar ali
-       gravaria "Situaçãoativa" na chave, e dois textos do JSON no mesmo nó
-       gravariam um por cima do outro. Esses ficam pro painel de chaves.
-       Texto só de leitor de tela (`.sr-only`) também: não se clica no que não
-       se vê. */
-    if (!k || !el || visto.has(el) || el.closest('.sr-only')) continue;
-    if (vercelStegaClean(el.textContent).trim() !== vercelStegaClean(n.nodeValue).trim()) continue;
-    visto.add(el);
-    achados.push([el, k, null, d.l]);
-  }
-  for (const el of raiz.querySelectorAll('*')) {
-    if (FORA.has(el.tagName)) continue;
-    for (const a of ATRIBUTOS) {
-      const d = payloadDe(el.getAttribute(a));
-      const k = d && d.k;
-      /* Texto de atributo não aparece na tela: vai pro painel de chaves, como
-         o alt e o <title> no visantismo (`data-copy-attr`). */
-      if (k && !visto.has(el)) {
-        visto.add(el);
-        achados.push([el, k, a, d.l]);
-      }
+/* SÓ O QUE MUDOU (29/12/2026). A versão anterior relia a página inteira, decodificando
+   todo texto, a cada mutação do app e 4 vezes por segundo enquanto a hidratação não
+   assentava: numa tela com relógio, vídeo ou contador isso não parava nunca. Agora cada
+   texto é lido uma vez, e a chave fica guardada aqui, no nó. Lido, o texto perde os
+   caracteres invisíveis na tela: eram dezenas por palavra, e o navegador desenhava todos. */
+const chaveDoTexto = new WeakMap(); // Text -> { k, l }
+const chaveDoAtributo = new WeakMap(); // Element -> { k, l, a }
+const marcados = new Set();
+const espera = new Set(); // elementos que o React ainda não hidratou
+
+const editandoAqui = (el) => !!el.closest('[data-ce-editando]');
+
+function marcar(el) {
+  /* Só vira alvo o elemento cujo texto INTEIRO é aquela frase: a barra edita o texto do
+     elemento todo. "ativa" que divide o <span> com a descrição de leitor de tela gravaria
+     as duas juntas. Esses ficam pro painel de textos, como o que é só de leitor de tela. */
+  let d = null;
+  if (!el.closest('.sr-only')) {
+    const tudo = el.textContent.trim();
+    for (const n of el.childNodes) {
+      const c = n.nodeType === 3 && chaveDoTexto.get(n);
+      if (c && n.nodeValue.trim() === tudo) d = { ...c, a: null };
     }
   }
-  return achados;
+  d = d || chaveDoAtributo.get(el) || null;
+  const por = (nome, v) => {
+    if (v) el.dataset[nome] !== v && (el.dataset[nome] = v);
+    else if (nome in el.dataset) delete el.dataset[nome];
+  };
+  if (!d && !marcados.has(el)) return;
+  por('copy', d && d.k);
+  por('copyAttr', d && d.a);
+  por('copyL', d && d.l);
+  d ? marcados.add(el) : marcados.delete(el);
 }
 
-const marcados = new Set();
-function marcar(achados) {
-  for (const [el, k, a, l] of achados) {
-    el.dataset.copy = k;
-    if (a) el.dataset.copyAttr = a;
-    if (l) el.dataset.copyL = l;
-    marcados.add(el);
+function lerTexto(n) {
+  const el = n.parentElement;
+  if (!el || FORA.has(el.tagName) || el instanceof SVGElement || editandoAqui(el)) return;
+  const d = payloadDe(n.nodeValue);
+  if (!d) {
+    /* Já lido e limpo por nós: passar de novo (um pai que entrou depois) não pode apagar a marca. */
+    if (chaveDoTexto.get(n)?.v === n.nodeValue) return void (marcados.has(el) || marcar(el));
+    /* Texto novo sem chave: ou o editor acabou de escrever (a marca fica), ou o React
+       reaproveitou o elemento ("Salvar" virou o nome da pessoa) e a marca antiga gravaria
+       no lugar errado. */
+    const nosso = window.__copyEdit.escrito.get(el) === n.nodeValue;
+    if (nosso && el.dataset.copy) chaveDoTexto.set(n, { k: el.dataset.copy, l: el.dataset.copyL || null, v: n.nodeValue });
+    else chaveDoTexto.delete(n);
+    if (chaveDoTexto.has(n) || marcados.has(el)) marcar(el);
+    return;
   }
-  /* O React reaproveita o elemento com outro texto ("Salvar" vira o nome da pessoa): sem
-     tirar a marca, a edição gravaria esse texto na chave antiga. Quem está sendo editado
-     fica: a barra tira a chave invisível do texto enquanto a pessoa digita. */
-  const vivos = new Set(achados.map(([el]) => el));
-  for (const el of marcados) {
-    if (vivos.has(el) || (el.isConnected && 'ceEditando' in el.dataset)) continue;
-    marcados.delete(el);
-    for (const d of ['copy', 'copyAttr', 'copyL']) delete el.dataset[d];
+  if (!hidratado(el)) return void espera.add(el);
+  n.nodeValue = vercelStegaClean(n.nodeValue);
+  chaveDoTexto.set(n, { ...d, v: n.nodeValue });
+  marcar(el);
+}
+
+function lerAtributos(el) {
+  if (FORA.has(el.tagName)) return;
+  let achou = null;
+  for (const a of ATRIBUTOS) {
+    const v = el.getAttribute(a);
+    const d = v && payloadDe(v);
+    if (!d) continue;
+    if (!hidratado(el)) return void espera.add(el);
+    achou = achou || { ...d, a };
+    el.setAttribute(a, vercelStegaClean(v));
   }
+  if (!achou) return;
+  chaveDoAtributo.set(el, achou);
+  marcar(el);
+}
+
+function lerArvore(raiz) {
+  if (raiz.nodeType === 3) return lerTexto(raiz);
+  if (raiz.nodeType !== 1 || FORA.has(raiz.tagName)) return;
+  lerAtributos(raiz);
+  const andar = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, soVisivel);
+  for (let n = andar.nextNode(); n; n = andar.nextNode()) if (n.nodeValue.length > 8) lerTexto(n);
+  for (const el of raiz.querySelectorAll('[placeholder], [aria-label], [title], [alt]')) lerAtributos(el);
 }
 
 /* O idioma da página é o que a maioria dos textos marcados diz. Um texto
    perdido de outro idioma (o nome do idioma no seletor, por exemplo) não muda
    a página; a tela trocando de idioma muda, e aí a barra fica sabendo. */
-function idiomaDe(achados) {
+function anunciarIdioma() {
   const conta = new Map();
-  for (const [, , , l] of achados) if (l) conta.set(l, (conta.get(l) || 0) + 1);
-  let melhor = null;
-  for (const [l, n] of conta) if (!melhor || n > conta.get(melhor)) melhor = l;
-  return melhor;
-}
-function anunciarIdioma(achados) {
-  const l = idiomaDe(achados);
+  for (const el of marcados) if (el.dataset.copyL) conta.set(el.dataset.copyL, (conta.get(el.dataset.copyL) || 0) + 1);
+  let l = null;
+  for (const [x, n] of conta) if (!l || n > conta.get(l)) l = x;
   if (!l || l === window.__copyEdit.locale) return;
   window.__copyEdit.locale = l;
   window.dispatchEvent(new CustomEvent('copy-edit:locale', { detail: l }));
@@ -151,7 +173,7 @@ window.__copyLimpar = vercelStegaClean;
 /* Estilo e alça de largura gravam pela CHAVE, não pela primeira classe: aqui a
    classe é utilitário do Tailwind e o servidor recusa (ver alvoEstilo() na
    barra). A barra lê esta flag; sem ela, o comportamento é o do HTML estático. */
-window.__copyEdit = { seletor: 'data-copy', locale: null };
+window.__copyEdit = { seletor: 'data-copy', locale: null, escrito: new WeakMap() };
 
 function limparTitulo() {
   const limpo = vercelStegaClean(document.title);
@@ -165,13 +187,14 @@ function iniciar() {
   /* E de novo a cada troca de rota: o App Router regrava o <title> na navegação
      do cliente, com a chave junto. Sem isto a aba volta a mostrar lixo e
      ferramenta que lê o título (extensão, automação) se recusa a abrir a aba. */
-  /* O documento inteiro, não só o <head>: rota dinâmica do Next transmite os
-     metadados (o <title> junto) dentro do <body>. A checagem é só comparar uma
-     string, e o observador só existe no modo editor. */
-  new MutationObserver(limparTitulo).observe(document.documentElement, { subtree: true, childList: true, characterData: true });
-  const achados = alvos(document.body);
-  marcar(achados);
-  anunciarIdioma(achados);
+  /* Só o <head> e a chegada de um <title>: olhar todo texto do documento custava uma
+     comparação a cada mudança de qualquer parte da tela. */
+  new MutationObserver(limparTitulo).observe(document.head, { subtree: true, childList: true, characterData: true });
+  new MutationObserver((ms) => {
+    if (ms.some((m) => [...m.addedNodes].some((n) => n.nodeName === 'TITLE' || (n.querySelector && n.querySelector('title'))))) limparTitulo();
+  }).observe(document.body, { subtree: true, childList: true });
+  lerArvore(document.body);
+  anunciarIdioma();
   vigiar();
   /* A régua de 375px abre a MESMA rota num iframe com `?ce=preview`: ali só
      precisa do `data-copy` pra rolar até a frase, não de uma segunda barra. */
@@ -185,52 +208,50 @@ function iniciar() {
   document.body.appendChild(js);
 }
 
-/* Esperar a hidratação, e não o `load`. A /conta é dinâmica e no `next dev` o
-   chunk do client component chega DEPOIS do `load`: com `load` + ocioso, o
-   `data-copy` e o contenteditable entravam antes do React conferir o HTML, e o
-   console acusava hydration mismatch em cada texto do card (visto em 07/10).
-   Agora a barra só sobe quando todo alvo achado está na árvore commitada.
+/* Esperar a hidratação, e não o `load`: no `next dev` o chunk do client component chega
+   DEPOIS dele, e atributo posto antes vira aviso de mismatch no console em cada texto.
 
-   Sem teto de tempo, de propósito. A primeira versão tinha 20s e subia "assim
-   mesmo" depois disso, e foi o teto que mentiu: com a aba em segundo plano o
-   Chrome não roda `requestAnimationFrame`, o React não troca o conteúdo
-   transmitido (o `<div hidden id="S:0">` do loading.tsx) e a hidratação
-   espera a aba voltar. O teto marcava o HTML ainda não hidratado e, na volta,
-   o console acusava mismatch na página inteira. Esperar mais custa um
-   setTimeout ocioso; subir antes custa a tela. */
-/* Hidratado não basta num i18n client-only: o provider do board renderiza
-   `en` no servidor e troca pra pt-BR num useEffect, DEPOIS do commit da
-   hidratação. Marcar nessa janela gravaria o idioma errado no alvo. Então,
-   além de hidratado, o retrato (chave + idioma de cada alvo) tem que ficar
-   igual por 3 voltas seguidas (~750ms), o que cobre o efeito do provider.
-   Animação que não é copy (contador, 3D) não entra no retrato e não atrasa. */
-let retratoAnterior = null;
-let iguais = 0;
+   Basta a RAIZ estar commitada. Esperar todo texto da página (a versão anterior) prendia a
+   barra pra sempre quando um pedaço não hidratava, e o editor simplesmente não aparecia.
+   Agora cada texto espera a própria vez em `espera`.
+
+   Sem teto de tempo, de propósito: com a aba em segundo plano o React só hidrata na volta. */
 function quandoHidratar() {
-  const achados = alvos(document.body);
-  if (achados.every(([el]) => hidratado(el))) {
-    const retrato = achados.map(([, k, a, l]) => k + '|' + (a || '') + '|' + (l || '')).join(',');
-    iguais = retrato === retratoAnterior ? iguais + 1 : 0;
-    retratoAnterior = retrato;
-    if (iguais >= 2) return iniciar();
-  } else iguais = 0;
-  setTimeout(quandoHidratar, 250);
+  if ([document.body, ...document.body.children].some((el) => !FORA.has(el.tagName) && hidratado(el))) return iniciar();
+  setTimeout(quandoHidratar, 60);
 }
 
-/* Depois de subir: o texto pode trocar de idioma (seletor de idioma do site) ou
-   aparecer (aba, modal). Remarca e avisa a barra, que passa a gravar no arquivo
-   do idioma novo. O próprio `marcar` só mexe em atributo, que não é vigiado,
-   então não se realimenta. */
+/* Depois de subir: texto trocado, aba ou modal que abriu. Olha só o que mudou. */
+let relogio = null;
+function reverEspera() {
+  relogio = null;
+  const lista = [...espera];
+  espera.clear();
+  for (const el of lista) if (el.isConnected) lerArvore(el);
+  if (espera.size) relogio = setTimeout(reverEspera, document.hidden ? 1500 : 250);
+  anunciarIdioma();
+}
 function vigiar() {
-  let t = null;
-  new MutationObserver(() => {
-    clearTimeout(t);
-    t = setTimeout(() => {
-      const achados = alvos(document.body);
-      marcar(achados);
-      anunciarIdioma(achados);
-    }, 200);
-  }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  const olho = new MutationObserver((ms) => {
+    const vistos = new Set();
+    for (const m of ms) {
+      if (m.type === 'characterData') vistos.add(m.target);
+      else if (m.type === 'attributes') vistos.add(m.target);
+      else for (const n of m.addedNodes) vistos.add(n);
+    }
+    const antes = marcados.size;
+    for (const n of vistos) {
+      if (!n.isConnected || (n.nodeType === 1 && /^ce-|\sce-/.test(n.className))) continue;
+      n.nodeType === 3 ? lerTexto(n) : lerArvore(n);
+    }
+    /* O que nós mesmos escrevemos agora não é novidade. */
+    olho.takeRecords();
+    for (const el of marcados) if (!el.isConnected) marcados.delete(el);
+    if (marcados.size !== antes) anunciarIdioma();
+    if (espera.size && !relogio) relogio = setTimeout(reverEspera, 100);
+  });
+  olho.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATRIBUTOS });
+  if (espera.size && !relogio) relogio = setTimeout(reverEspera, 100);
 }
 
 /* A barra só sobe em rota que JÁ TEM copy/<rota>.json. Sem isso ela subia em

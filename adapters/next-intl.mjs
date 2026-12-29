@@ -252,6 +252,7 @@ export function criar(root, op = {}) {
 
   return {
     nome: 'next-intl',
+    vigiar: () => (existsSync(COPY) ? readdirSync(COPY).filter((f) => f.endsWith('.json')).map((f) => join(COPY, f)) : []),
     porta,
     limpar: vercelStegaClean,
     dicaComentarios: dica,

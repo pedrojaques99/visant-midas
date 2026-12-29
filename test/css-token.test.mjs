@@ -199,7 +199,7 @@ describe('estiloNaFila', () => {
     assert.match(t({ seletor: '[data-copy="conta.nada"]', prop: 'color', valor: 'var(--color-muted)' }), /não mora/);
     const sel = '[data-copy="conta.perfil.titulo"]';
     assert.equal(t({ seletor: sel, prop: 'background', valor: 'var(--color-fg)' }), 'propriedade fora da lista');
-    assert.equal(t({ seletor: sel, prop: 'color', valor: '#ff0000' }), 'valor inválido');
+    assert.equal(t({ seletor: sel, prop: 'color', valor: 'vermelho' }), 'valor inválido');
     assert.match(t({ seletor: sel, prop: 'color', valor: 'var(--color-roxo)' }), /não existe/);
     assert.match(t({ seletor: sel, prop: 'color', valor: 'var(--radius-sm)' }), /não é cor/);
     assert.equal(existsSync(fila), false);

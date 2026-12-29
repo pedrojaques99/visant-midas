@@ -44,6 +44,7 @@
  */
 import { readFile, stat } from 'node:fs/promises';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import sirv from 'sirv';
 import { join, extname, normalize } from 'node:path';
 import { MIME, guardaEscritaCega, normalizarValor, rodarLint, rodarNode } from '../server/nucleo.mjs';
 import { estiloNaFolha, listarTokens } from '../writers/css-token.mjs';
@@ -58,6 +59,9 @@ const TAGS =
 
 export function criar(root, op) {
   const ROOT = normalize(root);
+  /* Imagem, fonte e vídeo: guardados no navegador e em pedaços (Range). Antes cada recarga
+     baixava tudo de novo, e o vídeo em loop voltava inteiro pelo cabo a cada volta. */
+  const estatico = sirv(ROOT, { dev: true, etag: true });
   const paginas = op.paginas || [];
   const injetarExtra = op.injetar || ((h) => h);
 
@@ -215,8 +219,7 @@ export function criar(root, op) {
            existe justamente pra medir, e a medida seria uma mentira. */
         res.end(url.includes('ce=preview') ? html : injetar(html));
       } else {
-        res.writeHead(200, { 'content-type': tipo, 'cache-control': 'no-store' });
-        res.end(await readFile(alvo));
+        estatico(req, res, () => res.writeHead(404).end('404'));
       }
     } catch {
       res.writeHead(404).end('404');
@@ -248,6 +251,7 @@ export function criar(root, op) {
     porta: op.porta ?? 0,
     dicaComentarios: op.dicaComentarios ?? '',
     servirAntes: op.servirAntes,
+    vigiar: () => paginas.map((p) => join(ROOT, p.copy)),
     servir,
     chaves,
     salvar,

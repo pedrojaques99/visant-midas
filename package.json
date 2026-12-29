@@ -31,7 +31,10 @@
     "diff": "^8.0.4",
     "modern-screenshot": "^4.7.0",
     "perfect-freehand": "^1.2.3",
-    "ts-morph": "^28.0.0"
+    "postcss": "^8.5.35",
+    "sirv": "^3.0.2",
+    "ts-morph": "^28.0.0",
+    "vanilla-colorful": "^0.7.2"
   },
   "devDependencies": {
     "@phosphor-icons/core": "^2.1.1",

@@ -27,7 +27,9 @@ Os gestos são os do Figma.
 |---|---|
 | Clique | Seleciona e abre as propriedades |
 | Clique de novo, ou Enter | Edita o texto. Enter salva, Esc cancela |
-| Arrastar o nome de um campo | Muda o número (tamanho, linha, espaço) |
+| Arrastar o nome de um campo | Muda o número. Também aceita conta: `16*2`, `+8` |
+| Duplo clique no nome | Volta ao valor original |
+| Alt ao arrastar um espaço | Muda os dois lados. Alt+Shift, os quatro |
 | Segurar Alt | Mede a distância até o que está no mouse |
 | Tab | Vai pro próximo texto |
 | Shift+Enter | Seleciona o bloco de fora |
@@ -35,9 +37,13 @@ Os gestos são os do Figma.
 
 Ajuste de estilo é prévia até tu apertar **Aplicar**. Dá pra segurar um botão e ver o antes.
 
+**O painel.** Texto, cor (as do projeto primeiro, conta-gotas e opacidade), tamanho, margem e respiro dos quatro lados, cantos, borda, sombra e a organização dos itens de um bloco. Tudo muda na página enquanto tu arrasta.
+
 **Repetir nos parecidos.** Ajustou um título? O painel mostra quantos parecidos existem na página e repete o ajuste em todos.
 
 **Pedir pro agente.** Escreve o que tu quer mudar no elemento selecionado. O agente trabalha ali mesmo, conta o que fez e tu escolhe: ficou bom, desfazer ou pedir mais um ajuste.
+
+Enquanto ele mexe, os números do painel mudam na tua frente. O elemento fica travado até ele terminar, e o resto da página continua teu. Desfazer tira só o que o agente fez.
 
 Mais teclas: C comenta, R rabisca na tela, F abre os comentários, K lista todos os textos, M mostra no celular, E pausa o editor.
 

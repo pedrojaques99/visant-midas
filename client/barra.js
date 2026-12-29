@@ -56,6 +56,8 @@
      fazia a próxima atualização da página se perder ou quebrar com "removeChild". A chave
      invisível (stega) que vem depois do texto é preservada, senão a ponte perde o elemento. */
   function porTexto(el, valor) {
+    /* A ponte precisa saber que este texto sem chave é nosso, e não o React trocando a frase. */
+    window.__copyEdit?.escrito?.set(el, valor);
     const nos = nosDeTexto(el);
     if (nos.length === 1 && (!valor.includes('\n') || ehReact(el) || guardaQuebra(el))) {
       const velho = nos[0].nodeValue;
@@ -115,7 +117,25 @@
     "esquerda": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64Zm8,48H168a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16Zm176,24H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm-48,40H40a8,8,0,0,0,0,16H168a8,8,0,0,0,0-16Z\"/></svg>",
     "centro": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64ZM64,96a8,8,0,0,0,0,16H192a8,8,0,0,0,0-16Zm152,40H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm-24,40H64a8,8,0,0,0,0,16H192a8,8,0,0,0,0-16Z\"/></svg>",
     "direita": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64ZM216,96H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,40H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,40H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z\"/></svg>",
-    "olho": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z\"/></svg>"
+    "olho": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z\"/></svg>",
+    "tamanho": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M87.24,52.59a8,8,0,0,0-14.48,0l-64,136a8,8,0,1,0,14.48,6.81L39.9,160h80.2l16.66,35.4a8,8,0,1,0,14.48-6.81ZM47.43,144,80,74.79,112.57,144ZM200,96c-12.76,0-22.73,3.47-29.63,10.32a8,8,0,0,0,11.26,11.36c3.8-3.77,10-5.68,18.37-5.68,13.23,0,24,9,24,20v3.22A42.76,42.76,0,0,0,200,128c-22.06,0-40,16.15-40,36s17.94,36,40,36a42.73,42.73,0,0,0,24-7.25,8,8,0,0,0,16-.75V132C240,112.15,222.06,96,200,96Zm0,88c-13.23,0-24-9-24-20s10.77-20,24-20,24,9,24,20S213.23,184,200,184Z\"/></svg>",
+    "linhas": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M165.66,194.34a8,8,0,0,1,0,11.32l-32,32a8,8,0,0,1-11.32,0l-32-32a8,8,0,0,1,11.32-11.32L120,212.69V43.31L101.66,61.66A8,8,0,0,1,90.34,50.34l32-32a8,8,0,0,1,11.32,0l32,32a8,8,0,0,1-11.32,11.32L136,43.31V212.69l18.34-18.35A8,8,0,0,1,165.66,194.34Z\"/></svg>",
+    "letras": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M237.66,133.66l-32,32a8,8,0,0,1-11.32-11.32L212.69,136H43.31l18.35,18.34a8,8,0,0,1-11.32,11.32l-32-32a8,8,0,0,1,0-11.32l32-32a8,8,0,0,1,11.32,11.32L43.31,120H212.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,237.66,133.66Z\"/></svg>",
+    "livre": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,176H48V48H208V208Z\"/></svg>",
+    "linha": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M104,32H64A16,16,0,0,0,48,48V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,104,32Zm0,176H64V48h40ZM192,32H152a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,192,32Zm0,176H152V48h40Z\"/></svg>",
+    "coluna": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M208,136H48a16,16,0,0,0-16,16v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,56H48V152H208v40Zm0-144H48A16,16,0,0,0,32,64v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V64A16,16,0,0,0,208,48Zm0,56H48V64H208v40Z\"/></svg>",
+    "grade": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M200,40H56A16,16,0,0,0,40,56V200a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,80H136V56h64ZM120,56v64H56V56ZM56,136h64v64H56Zm144,64H136V136h64v64Z\"/></svg>",
+    "espalhar": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M208,80H136V48a8,8,0,0,0-16,0V80H48A16,16,0,0,0,32,96v64a16,16,0,0,0,16,16h72v32a8,8,0,0,0,16,0V176h72a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Zm0,80H48V96H208v64Z\"/></svg>",
+    "quebrar": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M200,32V176a8,8,0,0,1-8,8H67.31l34.35,34.34a8,8,0,0,1-11.32,11.32l-48-48a8,8,0,0,1,0-11.32l48-48a8,8,0,0,1,11.32,11.32L67.31,168H184V32a8,8,0,0,1,16,0Z\"/></svg>",
+    "gota": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M224,67.3a35.79,35.79,0,0,0-11.26-25.66c-14-13.28-36.72-12.78-50.62,1.13L142.8,62.2a24,24,0,0,0-33.14.77l-9,9a16,16,0,0,0,0,22.64l2,2.06-51,51a39.75,39.75,0,0,0-10.53,38l-8,18.41A13.68,13.68,0,0,0,36,219.3a15.92,15.92,0,0,0,17.71,3.35L71.23,215a39.89,39.89,0,0,0,37.06-10.75l51-51,2.06,2.06a16,16,0,0,0,22.62,0l9-9a24,24,0,0,0,.74-33.18l19.75-19.87A35.75,35.75,0,0,0,224,67.3ZM97,193a24,24,0,0,1-24,6,8,8,0,0,0-5.55.31l-18.1,7.91L57,189.41a8,8,0,0,0,.25-5.75A23.88,23.88,0,0,1,63,159l51-51,33.94,34ZM202.13,82l-25.37,25.52a8,8,0,0,0,0,11.3l4.89,4.89a8,8,0,0,1,0,11.32l-9,9L112,83.26l9-9a8,8,0,0,1,11.31,0l4.89,4.89a8,8,0,0,0,11.33,0l24.94-25.09c7.81-7.82,20.5-8.18,28.29-.81a20,20,0,0,1,.39,28.7Z\"/></svg>",
+    "mais": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z\"/></svg>",
+    "menos": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z\"/></svg>",
+    "opacidade": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM200,144a70.57,70.57,0,0,1-.46,8H136V136h63.64Q200,140,200,144ZM183.39,88H136V72h36.89A175.85,175.85,0,0,1,183.39,88ZM136,200h37.19A71.67,71.67,0,0,1,136,215.54Zm0-16V168h59.87a72,72,0,0,1-8,16Zm0-64V104h55.39a116.84,116.84,0,0,1,5.45,16Zm23.89-64H136V32.6A257.22,257.22,0,0,1,159.89,56ZM56,144c0-50,42.26-92.71,64-111.4V215.54A72.08,72.08,0,0,1,56,144Z\"/></svg>",
+    "cantos": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M216,48V88a8,8,0,0,1-16,0V56H168a8,8,0,0,1,0-16h40A8,8,0,0,1,216,48ZM88,200H56V168a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H88a8,8,0,0,0,0-16Zm120-40a8,8,0,0,0-8,8v32H168a8,8,0,0,0,0,16h40a8,8,0,0,0,8-8V168A8,8,0,0,0,208,160ZM88,40H48a8,8,0,0,0-8,8V88a8,8,0,0,0,16,0V56H88a8,8,0,0,0,0-16Z\"/></svg>",
+    "canto-top-left": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M197.66,197.66a8,8,0,0,1-11.32,0L72,83.31V168a8,8,0,0,1-16,0V64a8,8,0,0,1,8-8H168a8,8,0,0,1,0,16H83.31L197.66,186.34A8,8,0,0,1,197.66,197.66Z\"/></svg>",
+    "canto-top-right": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z\"/></svg>",
+    "canto-bottom-right": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M200,88V192a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h84.69L58.34,69.66A8,8,0,0,1,69.66,58.34L184,172.69V88a8,8,0,0,1,16,0Z\"/></svg>",
+    "canto-bottom-left": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M197.66,69.66,83.31,184H168a8,8,0,0,1,0,16H64a8,8,0,0,1-8-8V88a8,8,0,0,1,16,0v84.69L186.34,58.34a8,8,0,0,1,11.32,11.32Z\"/></svg>"
   };
   /* ICONES:FIM */
 
@@ -383,6 +403,7 @@
   }
 
   async function abrirCampo(el, { valor, erro } = {}) {
+    if (travado(el)) return;
     if (noCampo) fecharCampo(true);
     esconderCaixa();
     const chave = el.dataset.copy;
@@ -434,7 +455,13 @@
      Só o elemento clicado fica editável, e só enquanto se edita. Antes a página inteira
      vivia com contenteditable, e cada re-render do app brigava com isso. */
   let editando = null;
+  const travado = (el) => {
+    if (!trabalhoEm(el)) return false;
+    diz('O agente está mexendo aqui. Espera ele terminar, ou aperta Parar.');
+    return true;
+  };
   function abrirTexto(el) {
+    if (travado(el)) return;
     if (editando && editando.el === el) return;
     if (editando) fecharTexto(true);
     if (noCampo) fecharCampo(true);
@@ -499,6 +526,7 @@
 
   /* Teclado e busca: abre a edição do jeito certo pra cada elemento. */
   function editar(el) {
+    if (travado(el)) return;
     if (sel !== el) selecionar(el);
     if (ehControle(el) || ehModelo(el)) return abrirCampo(el);
     abrirTexto(el);
@@ -541,7 +569,7 @@
      pedido: uma linha em docs/COMENTARIOS-IA.md com rota e seletor, que o
      Claude executa depois com o `npm run check` como juiz. */
   const UI =
-    '.ce-barra, .ce-aplicar, .ce-caixa, .ce-sel, .ce-medidas, .ce-props, .ce-obra, .ce-pronto, .ce-comeco, .ce-foto, .ce-dica, .ce-painel, .ce-regua-painel, .ce-recado, .ce-campo, .ce-nota, .ce-fila, .ce-pinos, .ce-paleta, .ce-ajuda, .ce-alca, .ce-tela, .ce-previa';
+    '.ce-barra, .ce-aplicar, .ce-popcor, .ce-caixa, .ce-sel, .ce-medidas, .ce-props, .ce-obra, .ce-pronto, .ce-comeco, .ce-foto, .ce-dica, .ce-painel, .ce-regua-painel, .ce-recado, .ce-campo, .ce-nota, .ce-fila, .ce-pinos, .ce-paleta, .ce-ajuda, .ce-alca, .ce-tela, .ce-previa';
 
   /* Seletor curto e estável: para no primeiro id ou data-copy, e usa
      nth-of-type só quando há irmão do mesmo tipo. */
@@ -573,13 +601,11 @@
   const nota = document.createElement('div');
   nota.className = 'ce-nota';
   nota.innerHTML =
-    '<div class="ce-cores"></div>' +
     '<textarea rows="1" placeholder="pedir pra IA…"></textarea>' +
     '<button class="ce-nota-fechar" aria-label="fechar">×</button>' +
     `<button type="button" class="ce-nota-mic" aria-label="Ditar (Alt+M)" title="Ditar (Alt+M)" aria-keyshortcuts="Alt+M" aria-pressed="false">${ICONES.microfone || ''}</button>`;
   document.body.append(nota);
   const notaTxt = nota.querySelector('textarea');
-  const notaCores = nota.querySelector('.ce-cores');
   let alvoNota = null;
   /* O ditado (microfone) nasce no 1º uso; fechar a nota no meio descarta a gravação. */
   let ditado = null;
@@ -608,21 +634,19 @@
 
   /* { seletor, rotulo } ou null. `rotulo` é o que aparece no recado e na chave
      da pendência (sem escape), `seletor` é o que vai pro CSS. */
-  function alvoEstilo(el) {
-    if (porChave()) {
-      const k = el.dataset.copy;
-      return k ? { seletor: `[data-copy="${k}"]`, rotulo: `[data-copy="${k}"]` } : null;
-    }
-    const c = classeDe(el);
-    return c ? { seletor: '.' + CSS.escape(c), rotulo: '.' + c } : null;
-  }
-
   const seletorEstilo = (el) => {
-    if (porChave()) return (alvoEstilo(el) || {}).seletor || null;
-    const c = classeDe(el);
+    const c = !porChave() && classeDe(el);
     if (c) return '.' + CSS.escape(c);
-    return el.dataset.copy ? `[data-copy="${el.dataset.copy}"]` : null;
+    if (el.dataset.copy) return `[data-copy="${el.dataset.copy}"]`;
+    /* Bloco sem nome próprio: dá pra mexer quando tem agente pra achar ele no código. */
+    return agente.disponivel ? seletorDe(el) || null : null;
   };
+  const alvoEstilo = (el) => {
+    const s = seletorEstilo(el);
+    return s ? { seletor: s, rotulo: s } : null;
+  };
+  /* O que o servidor sabe gravar sozinho na folha. O resto é com o agente. */
+  const gravaDireto = (p) => p.tipo === 'token' || (!porChave() && /^(\.[a-z][a-z0-9-]*|\[data-copy="[^"]+"\])$/i.test(p.seletor));
 
   const postar = (url, corpo) =>
     fetch(url, {
@@ -651,21 +675,51 @@
      até virar um balão por cima da página. */
   document.body.append(aplicarBox);
 
+  /* Uma regra por pendência, mexida no lugar: reescrever a folha inteira a cada passo do
+     arraste obrigava o navegador a recalcular o estilo da página toda. */
+  const regras = new Map();
+  let assinatura = '';
+  const cssDe = (p) => `${p.seletor} { ${p.prop}: ${p.valor} !important; }`;
   function pintar() {
-    let css = ':root {';
-    for (const p of pendentes.values()) if (p.tipo === 'token') css += `--${p.nome}: ${p.valor};`;
-    css += '}';
-    for (const p of pendentes.values()) {
-      if (p.tipo === 'estilo') css += `${p.seletor} { ${p.prop}: ${p.valor} !important; }`;
+    const lista = [...pendentes.values()];
+    const nova = lista.map((p) => p.chave).join('|');
+    const folha = preview.sheet;
+    if (nova !== assinatura) {
+      while (folha.cssRules.length) folha.deleteRule(0);
+      regras.clear();
+      for (const p of lista) {
+        try {
+          folha.insertRule(p.tipo === 'token' ? ':root {}' : cssDe(p), folha.cssRules.length);
+          regras.set(p.chave, folha.cssRules[folha.cssRules.length - 1]);
+        } catch {
+          /* seletor que o navegador não aceita: fica sem prévia */
+        }
+      }
+      assinatura = nova;
+      const n = lista.length;
+      aplicarBox.dataset.aberto = n ? '1' : '0';
+      if (n) document.body.dataset.cePend = '1';
+      else delete document.body.dataset.cePend;
+      aplicarBox.querySelector('b').textContent = n === 1 ? '1 ajuste' : n + ' ajustes';
     }
-    preview.textContent = css;
+    for (const p of lista) {
+      const r = regras.get(p.chave);
+      const prop = p.tipo === 'token' ? '--' + p.nome : p.prop;
+      if (r && r.ceValor !== p.valor) r.style.setProperty(prop, (r.ceValor = p.valor), p.tipo === 'token' ? '' : 'important');
+    }
     seguir();
-    const n = pendentes.size;
-    aplicarBox.dataset.aberto = n ? '1' : '0';
-    if (n) document.body.dataset.cePend = '1';
-    else delete document.body.dataset.cePend;
-    aplicarBox.querySelector('b').textContent = n === 1 ? '1 alteração' : n + ' alterações';
     botaoDesfazer().disabled = pilha.length === 0;
+  }
+  /* Tira pendências da lista, e do desfazer junto. */
+  function soltarPendentes(itens) {
+    const chaves = new Set(itens.map((p) => p.chave));
+    for (const k of chaves) pendentes.delete(k);
+    for (let i = pilha.length - 1; i >= 0; i--) {
+      if (pilha[i].tipo !== 'visual') continue;
+      pilha[i].itens = pilha[i].itens.filter((x) => !chaves.has(x.chave));
+      if (!pilha[i].itens.length) pilha.splice(i, 1);
+    }
+    pintar();
   }
 
   /* Cada gesto guarda o estado ANTERIOR da pendência, e o desfazer devolve
@@ -687,12 +741,11 @@
   async function aplicar() {
     if (aplicando) return;
     aplicando = true;
-    const itens = [...pendentes.values()];
-    if (porChave() && agente.disponivel) {
-      await aplicarComAgente(itens);
-      aplicando = false;
-      return;
-    }
+    const todos = [...pendentes.values()];
+    const itens = agente.disponivel ? todos.filter(gravaDireto) : todos;
+    const doAgente = todos.filter((p) => !itens.includes(p));
+    if (doAgente.length) await aplicarComAgente(doAgente);
+    if (!itens.length) return void (aplicando = false);
     const erros = [];
     let naFila = 0;
     for (const p of itens) {
@@ -712,40 +765,49 @@
     }
     /* O styles.css da aba ainda é o velho: recarrega a folha antes de tirar o
        preview, senão a página pisca pro valor antigo no meio. */
-    const link = document.querySelector('link[rel="stylesheet"][href*="styles.css"]');
-    if (link) {
-      const novo = link.cloneNode();
-      novo.href = link.href.split('?')[0] + '?t=' + Date.now();
-      novo.onload = () => {
-        link.remove();
-        pintar();
-      };
-      link.after(novo);
-    } else pintar();
-    for (let i = pilha.length - 1; i >= 0; i--) if (pilha[i].tipo === 'visual') pilha.splice(i, 1);
+    if (!porChave()) await trocarFolhas();
+    pintar();
+    soltarPendentes(itens.filter((p) => !pendentes.has(p.chave)));
     diz(
       erros.length
         ? 'não aplicou: ' + erros.join(' · ')
         : naFila
           ? 'Virou pedido pro agente: neste projeto o estilo mora no componente (F mostra a fila)'
-          : itens.length === 1 ? 'Alteração gravada' : `${itens.length} alterações gravadas`,
+          : itens.length === 1 ? 'Ajuste gravado' : `${itens.length} ajustes gravados`,
       erros.length ? 'erro' : ''
     );
     aplicando = false;
   }
+
+  /* Baixa de novo as folhas do site e troca sem piscar: a velha só sai com a nova pronta. */
+  const trocarFolhas = () =>
+    Promise.all(
+      [...document.querySelectorAll('link[rel="stylesheet"]')]
+        .filter((l) => new URL(l.href, location.href).origin === location.origin && !/\/__copy\//.test(l.href))
+        .map((link) => {
+          const novo = link.cloneNode();
+          novo.href = link.href.split('?')[0] + '?t=' + Date.now();
+          return new Promise((ok) => {
+            novo.onload = () => (link.remove(), ok());
+            novo.onerror = () => (novo.remove(), ok());
+            link.after(novo);
+          });
+        })
+    );
 
   function descartar() {
     pendentes.clear();
     for (let i = pilha.length - 1; i >= 0; i--) if (pilha[i].tipo === 'visual') pilha.splice(i, 1);
     pintar();
     montarProps();
-    diz('Alterações descartadas');
+    diz('Ajustes descartados');
   }
   aplicarBox.querySelector('.ce-ap-sim').onclick = aplicar;
   aplicarBox.querySelector('.ce-ap-nao').onclick = descartar;
   segurar(aplicarBox.querySelector('.ce-ap-antes'), (antes) => {
     preview.disabled = antes;
     seguir();
+    props$?.atualizar();
   });
   addEventListener('beforeunload', (e) => {
     if (pendentes.size || noCampo) e.preventDefault();
@@ -756,12 +818,25 @@
      em bolinha, a atual com anel. Clicar troca a cor DESTE elemento pelo token,
      como pendência. O valor do token não muda, só quem o elemento usa. */
   const pincel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  /* Pelo canvas, e não por regex: o Chrome devolve lab()/oklch() quando o CSS usa. */
-  const hex = (cor) => {
-    pincel.clearRect(0, 0, 1, 1);
-    pincel.fillStyle = cor;
-    pincel.fillRect(0, 0, 1, 1);
-    return '#' + [...pincel.getImageData(0, 0, 1, 1).data].slice(0, 3).map((n) => n.toString(16).padStart(2, '0')).join('');
+  /* Qualquer cor do CSS vira #rrggbb ou #rrggbbaa. Pelo canvas quando não é rgb(): o Chrome
+     devolve lab()/oklch() quando o CSS usa. O resultado fica guardado: a conta é cara. */
+  const cores = new Map();
+  const cor = (v) => {
+    if (cores.has(v)) return cores.get(v);
+    const m = /^rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)$/.exec(v);
+    let c;
+    if (m) c = [+m[1], +m[2], +m[3], m[4] === undefined ? 255 : m[4] * 255];
+    else if (/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(v)) return v.toLowerCase();
+    else {
+      pincel.clearRect(0, 0, 1, 1);
+      pincel.fillStyle = v;
+      pincel.fillRect(0, 0, 1, 1);
+      c = [...pincel.getImageData(0, 0, 1, 1).data];
+    }
+    const h = '#' + (c[3] >= 254.5 ? c.slice(0, 3) : c).map((n) => Math.round(n).toString(16).padStart(2, '0')).join('');
+    if (cores.size > 500) cores.clear();
+    cores.set(v, h);
+    return h;
   };
 
   /* ══ seleção e propriedades, com os gestos do Figma ═══════════════════════════════════
@@ -804,9 +879,9 @@
     montarProps();
     if (el) {
       passo('selecionar');
-      naMao = null;
+      if (pronto.dataset.aberto === '1') naMao = null;
       pronto.dataset.aberto = '0';
-    }
+    } else desenharPronto();
     if (selChave) mirarRegua(selChave);
   }
   /* A caixa acompanha o elemento: rolagem, texto novo, ou o React trocando o nó por outro. */
@@ -815,7 +890,7 @@
       sel = (selChave && daChave(selChave)[0]) || null;
       montarProps();
     }
-    const livre = sel && !editando && !comentando && ligado;
+    const livre = sel && !editando && !comentando && ligado && !trabalhoEm(sel);
     caixaSel.dataset.aberto = livre ? '1' : '0';
     if (!livre) return esconderAlcas();
     const r = sel.getBoundingClientRect();
@@ -915,112 +990,30 @@
     const alvo = seletorEstilo(el);
     return { tipo: 'estilo', chave: 'estilo:' + alvo + ':' + prop, seletor: alvo, prop, valor, ...extra };
   }
-  const PESOS = { 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'Semibold', 700: 'Bold', 800: 'Extrabold' };
   const px = (v) => parseFloat(v) || 0;
-  const casas = (n) => String(Math.round(n * 100) / 100);
-  const CAMPOS = {
-    'max-width': { nome: 'Largura', le: (cs, el) => el.getBoundingClientRect().width, min: 40, max: 4000, passo: 1, valor: (n) => Math.round(n) + 'px' },
-    'font-size': { nome: 'Tamanho', le: (cs) => px(cs.fontSize), min: 8, max: 300, passo: 1, valor: (n) => Math.round(n) + 'px' },
-    'line-height': { nome: 'Linha', le: (cs) => (cs.lineHeight === 'normal' ? 1.2 : px(cs.lineHeight) / px(cs.fontSize)), min: 0.7, max: 3, passo: 0.05, valor: (n) => casas(n) },
-    'letter-spacing': { nome: 'Letras', un: '%', le: (cs) => (px(cs.letterSpacing) / px(cs.fontSize)) * 100, min: -20, max: 50, passo: 0.5, valor: (n) => casas(n / 100 === 0 ? 0 : n / 100).replace(/^(-?)0?\./, '$10.') + 'em' },
-    'margin-top': { nome: 'Acima', le: (cs) => px(cs.marginTop), min: 0, max: 400, passo: 4, valor: (n) => Math.round(n) + 'px' },
-    'margin-bottom': { nome: 'Abaixo', le: (cs) => px(cs.marginBottom), min: 0, max: 400, passo: 4, valor: (n) => Math.round(n) + 'px' },
-  };
-
-  /* Prévia contínua, com UM passo de desfazer no fim do gesto. */
-  function gesto(el, prop) {
-    const c = CAMPOS[prop];
-    const chave = 'estilo:' + seletorEstilo(el) + ':' + prop;
-    const anterior = pendentes.get(chave);
-    const base = px(getComputedStyle(el).fontSize) / ((anterior && anterior.escala) || 1);
-    let mexeu = false;
-    return {
-      vai(n) {
-        n = Math.min(c.max, Math.max(c.min, n));
-        mexeu = true;
-        const extra = prop === 'font-size' ? { escala: Math.round(n) / base } : undefined;
-        pendentes.set(chave, mudar(el, prop, c.valor(n), extra));
-        pintar();
-        return n;
-      },
-      fim() {
-        if (mexeu) pilha.push({ tipo: 'visual', itens: [{ chave, anterior }] });
-        pintar();
-        atualizarRepetir(el);
-        passo('ajustar');
-      },
-    };
+  /* Acende a margem ou o respiro do elemento na página, enquanto o mouse está no campo. */
+  function realce(el, tipo) {
+    limparMedidas();
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    const l = ['Top', 'Right', 'Bottom', 'Left'].map((x) => Math.max(0, px(cs[tipo + x])));
+    const b = tipo === 'padding' ? ['Top', 'Right', 'Bottom', 'Left'].map((x) => px(cs[`border${x}Width`])) : l.map((n) => -n);
+    const d = document.createElement('s');
+    d.style.cssText = `left:${r.left + b[3]}px;top:${r.top + b[0]}px;width:${r.width - b[1] - b[3]}px;height:${r.height - b[0] - b[2]}px;border-width:${l.map((n) => n + 'px').join(' ')}`;
+    medidas.append(d);
   }
-
-  function campoNum(el, prop) {
-    const c = CAMPOS[prop];
-    const atual = () => c.le(getComputedStyle(el), el);
-    const mostra = () => (i.value = casas(c.passo >= 1 ? Math.round(atual()) : atual()) + (c.un || ''));
-    const rot = document.createElement('label');
-    rot.className = 'ce-num';
-    rot.dataset.prop = prop;
-    rot.innerHTML = '<span></span><input type="text" inputmode="decimal" spellcheck="false">';
-    const nome = rot.firstChild;
-    const i = rot.lastChild;
-    nome.textContent = c.nome;
-    mostra();
-    let g = null;
-    let x0 = 0;
-    let v0 = 0;
-    nome.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      arrastou = false;
-      nome.setPointerCapture(e.pointerId);
-      g = gesto(el, prop);
-      x0 = e.clientX;
-      v0 = atual();
+  let props$ = null;
+  import('/__copy/painel.mjs').then((m) => {
+    props$ = m.criarPainel({
+      ICONES, ALVO, pendentes, pilha, mudar, pintar, cor, realce, caixa: props,
+      seletor: seletorEstilo,
+      tokens: () => todosTokens || [],
+      remontar: () => montarProps(),
+      mudou: (el) => (atualizarRepetir(el), passo('ajustar')),
     });
-    nome.addEventListener('pointermove', (e) => {
-      if (!g) return;
-      const passos = Math.round((e.clientX - x0) / 3) * (e.shiftKey ? 10 : 1);
-      if (!passos && !arrastou) return;
-      arrastou = true;
-      g.vai(v0 + passos * c.passo);
-      mostra();
-    });
-    let arrastou = false;
-    const solta = () => {
-      if (g) g.fim();
-      g = null;
-    };
-    /* Soltar o arraste não é clicar no nome (que levaria o foco pro número). */
-    nome.addEventListener('click', (e) => arrastou && e.preventDefault());
-    nome.addEventListener('pointerup', solta);
-    nome.addEventListener('pointercancel', solta);
-    const grava = () => {
-      const n = parseFloat(i.value.replace(',', '.'));
-      if (Number.isFinite(n) && Math.abs(n - atual()) > c.passo / 10) {
-        const h = gesto(el, prop);
-        h.vai(n);
-        h.fim();
-      }
-      mostra();
-    };
-    i.addEventListener('focus', () => i.select());
-    i.addEventListener('change', grava);
-    i.addEventListener('keydown', (e) => {
-      const d = { ArrowUp: 1, ArrowDown: -1 }[e.key];
-      if (d) {
-        e.preventDefault();
-        const h = gesto(el, prop);
-        h.vai(atual() + d * c.passo * (e.shiftKey ? 10 : 1));
-        h.fim();
-        mostra();
-        i.select();
-      }
-      if (e.key === 'Enter') i.blur();
-      if (e.key === 'Escape') {
-        mostra();
-        i.blur();
-      }
-    });
-    return rot;
-  }
+    if (sel) montarProps();
+  });
   props.addEventListener('keydown', (e) => {
     const comando = e.ctrlKey || e.metaKey;
     if (comando && e.key.toLowerCase() === 'z' && e.target.matches('.ce-num input')) {
@@ -1030,39 +1023,6 @@
     }
     if (!(comando && e.key.toLowerCase() === 'k')) e.stopPropagation();
   });
-
-  function escolhas(el, prop, opcoes, ativo) {
-    const linha = document.createElement('div');
-    linha.className = 'ce-linha';
-    linha.dataset.prop = prop;
-    for (const [valor, rotulo, monta] of opcoes) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.title = rotulo;
-      b.setAttribute('aria-label', rotulo);
-      b.setAttribute('aria-pressed', String(!!ativo(valor)));
-      monta(b);
-      b.onclick = () => {
-        pender(mudar(el, prop, valor));
-        montarProps();
-      };
-      linha.append(b);
-    }
-    return linha;
-  }
-  const secao = (titulo, ...filhos) => {
-    const d = document.createElement('section');
-    const h = document.createElement('h3');
-    h.textContent = titulo;
-    d.append(h, ...filhos.filter(Boolean));
-    return d;
-  };
-  const grade = (...f) => {
-    const d = document.createElement('div');
-    d.className = 'ce-grade';
-    d.append(...f);
-    return d;
-  };
 
   /* Segurar o botão mostra o antes; soltar volta. Barra de espaço também. */
   function segurar(bt, fn) {
@@ -1087,6 +1047,7 @@
     const meu = seletorEstilo(el);
     if (!meu) return [];
     preview.disabled = true;
+    /* Pela folha do site, sem a prévia. */
     const jeito = (x) => {
       const c = getComputedStyle(x);
       return [x.tagName, c.fontSize, c.fontWeight, c.fontFamily, c.color, c.display].join('|');
@@ -1248,68 +1209,213 @@
     ].join('\n');
   }
 
-  async function pedir(el, texto, { emObra } = {}) {
+  /* Ajustes que a pessoa já fez na mão e ainda não gravou: vão junto, com os valores exatos,
+     e a prévia fica na tela até o agente escrever. Ninguém passa por cima de ninguém. */
+  const NOME_PROP = { 'max-width': 'largura máxima', width: 'largura', height: 'altura', color: 'cor', 'background-color': 'cor do fundo', 'font-family': 'fonte', 'font-size': 'tamanho', 'font-weight': 'peso', 'line-height': 'altura da linha', 'letter-spacing': 'espaço entre letras', 'text-align': 'alinhamento', 'margin-top': 'espaço acima', 'margin-bottom': 'espaço abaixo', gap: 'espaço entre os itens', opacity: 'opacidade', 'box-shadow': 'sombra' };
+  function levar(itens) {
+    if (!itens.length) return { linhas: '', emObra: null };
+    const porAlvo = new Map();
+    for (const p of itens) porAlvo.set(p.seletor, [...(porAlvo.get(p.seletor) || []), p]);
+    const linhas = [...porAlvo].map(([s, ps]) => `${s}: ` + ps.map((p) => `${NOME_PROP[p.prop] || p.prop} (${p.prop}) = ${p.valor}`).join(', ')).join('; ');
+    const emObra = document.createElement('style');
+    emObra.textContent = itens.map(cssDe).join('');
+    emObra.ceItens = itens;
+    document.head.append(emObra);
+    soltarPendentes(itens);
+    return { linhas, emObra };
+  }
+  const devolver = (emObra) => {
+    if (!emObra) return;
+    pender(...emObra.ceItens);
+    emObra.remove();
+  };
+
+  async function pedir(el, texto, { levando } = {}) {
+    const l = levando || levar([...pendentes.values()].filter((p) => p.tipo === 'estilo' && (p.seletor === seletorEstilo(el) || el.querySelector(p.seletor))));
     const r = await postar('/__copy/comentar', {
-      pagina: PAGINA, seletor: seletorDe(el), trecho: limpar(el.innerText || el.getAttribute('alt') || '').trim(), texto, pos: { x: 100, y: 0 },
+      pagina: PAGINA, seletor: seletorDe(el), trecho: limpar(el.innerText || el.getAttribute('alt') || '').trim(),
+      texto: levando || !l.linhas ? texto : `${texto}. Junto, aplica exatamente estes ajustes, que já fiz na tela: ${l.linhas}`,
+      pos: { x: 100, y: 0 },
     });
-    if (r.erro) return void diz('O pedido não foi: ' + r.erro, 'erro');
+    if (r.erro) return devolver(l.emObra), void diz('O pedido não foi: ' + r.erro, 'erro');
     passo('pedir');
     recarregarFila();
     if (!agente.disponivel) return void diz('Pedido guardado. Pra ele ser feito daqui, instala o Claude Code nesta máquina.');
-    return fazer(r.id, medidasDe(el), emObra);
+    return fazer(r.id, medidasDe(el), l.emObra, el);
   }
-  async function fazer(id, detalhes, emObra) {
+  async function fazer(id, detalhes, emObra, el) {
     fotos.tirar(id);
-    if (emObra) agente.vistos.set(id, { emObra });
+    const base = el && retrato(el);
+    if (base) sessionStorage.setItem('ce-base', JSON.stringify({ id, base }));
+    agente.vistos.set(id, { emObra, base });
+    if (!porChave() && !paginaBase) paginaBase = await lerPagina();
     const f = await postar('/__copy/agente/fazer', { id, detalhes });
-    if (f.erro) {
-      if (emObra) emObra.remove();
-      return void diz(f.erro, 'erro');
-    }
+    if (f.erro) return devolver(emObra), void diz(f.erro, 'erro');
     pronto.dataset.aberto = '0';
-    selecionar(null);
-    olharAgente();
+    await olharAgente();
     return true;
   }
 
-  /* Num app React o estilo mora no componente: os ajustes feitos na mão viram UM pedido com
-     os valores exatos, e a prévia continua na tela até o agente gravar. */
-  const NOME_PROP = { 'max-width': 'largura máxima', color: 'cor', 'font-family': 'fonte', 'font-size': 'tamanho', 'font-weight': 'peso', 'line-height': 'altura da linha', 'letter-spacing': 'espaço entre letras', 'text-align': 'alinhamento', 'margin-top': 'espaço acima', 'margin-bottom': 'espaço abaixo' };
+  /* Num app React o estilo mora no componente: os ajustes viram UM pedido com valores exatos. */
   async function aplicarComAgente(itens) {
-    const porAlvo = new Map();
-    for (const p of itens) if (p.tipo === 'estilo') porAlvo.set(p.seletor, [...(porAlvo.get(p.seletor) || []), p]);
-    if (!porAlvo.size) return;
-    const el = document.querySelector([...porAlvo.keys()][0]);
+    const el = itens.map((p) => document.querySelector(p.seletor)).find(Boolean);
     if (!el) return void diz('Esse elemento saiu da tela. Volta nele e aplica de novo.', 'erro');
-    const linhas = [...porAlvo].map(([s, ps]) => `${s}: ` + ps.map((p) => `${NOME_PROP[p.prop] || p.prop} (${p.prop}) = ${p.valor}`).join(', '));
-    const emObra = document.createElement('style');
-    emObra.textContent = preview.textContent;
-    document.head.append(emObra);
-    const ok = await pedir(el, 'Aplica exatamente estes ajustes, que já fiz na tela, no className de cada elemento: ' + linhas.join('; '), { emObra });
-    if (!ok) return void emObra.remove();
-    pendentes.clear();
-    for (let i = pilha.length - 1; i >= 0; i--) if (pilha[i].tipo === 'visual') pilha.splice(i, 1);
-    pintar();
+    const levando = levar(itens);
+    await pedir(el, 'Aplica exatamente estes ajustes, que já fiz na tela, em cada elemento: ' + levando.linhas, { levando });
   }
 
-  let agenteT = null;
-  async function olharAgente() {
-    clearTimeout(agenteT);
-    const r = await fetch('/__copy/agente').then((x) => x.json()).catch(() => null);
-    if (r && Array.isArray(r.trabalhos)) {
-      const mudouTem = agente.disponivel !== r.disponivel;
-      agente.disponivel = r.disponivel;
-      agente.trabalhos = r.trabalhos;
-      if (mudouTem) montarProps();
-      /* Aba nova: o que terminou antes dela abrir já é passado, menos o que ela mesma pediu. */
-      if (!agente.olhou) for (const x of r.trabalhos) if (x.id !== naMao && x.estado !== 'rodando' && x.estado !== 'espera') avisados.add(marca(x));
-      agente.olhou = true;
-      for (const x of r.trabalhos) await seguirTrabalho(x);
-      desenharObras();
-    }
-    const vivo = agente.trabalhos.some((x) => x.estado === 'rodando' || x.estado === 'espera');
-    agenteT = setTimeout(olharAgente, vivo ? 700 : 5000);
+  /* ── ver o agente mexer ──────────────────────────────────────────────────
+     Um retrato dos valores na hora do pedido, comparado com a tela enquanto ele trabalha. É a
+     tela que diz o que mudou, na língua de quem desenha, e não o código. */
+  const pct = (n) => Math.round(n * 1000) / 10;
+  const VIVOS = [
+    ['Texto', (cs, el) => (el.matches(ALVO) ? ler(el).slice(0, 60) : '')],
+    ['Fonte', (cs) => cs.fontFamily.split(',')[0].replace(/['"]/g, '')],
+    ['Tamanho', (cs) => Math.round(px(cs.fontSize))],
+    ['Peso', (cs) => Math.round(cs.fontWeight / 10) * 10],
+    ['Linha', (cs) => (cs.lineHeight === 'normal' ? 'auto' : Math.round((px(cs.lineHeight) / px(cs.fontSize)) * 100) / 100)],
+    ['Letras', (cs) => pct(px(cs.letterSpacing) / px(cs.fontSize)) + '%'],
+    ['Alinhamento', (cs) => ({ start: 'esquerda', left: 'esquerda', center: 'centro', end: 'direita', right: 'direita' })[cs.textAlign] || cs.textAlign],
+    ['Cor', (cs) => cor(cs.color)],
+    ['Fundo', (cs) => cor(cs.backgroundColor)],
+    ['Espaço acima', (cs) => Math.round(px(cs.marginTop))],
+    ['Espaço abaixo', (cs) => Math.round(px(cs.marginBottom))],
+    ['Respiro', (cs) => ['Top', 'Right', 'Bottom', 'Left'].map((l) => Math.round(px(cs['padding' + l]))).join(' ')],
+    ['Entre itens', (cs) => (cs.rowGap === 'normal' ? 0 : Math.round(px(cs.rowGap)))],
+    ['Cantos', (cs) => Math.round(px(cs.borderTopLeftRadius))],
+    ['Borda', (cs) => Math.round(px(cs.borderTopWidth))],
+    ['Opacidade', (cs) => Math.round(cs.opacity * 100) + '%'],
+    ['Sombra', (cs) => (cs.boxShadow === 'none' ? 'sem' : 'com')],
+  ];
+  function retrato(el) {
+    const cs = getComputedStyle(el);
+    return VIVOS.map(([, f]) => f(cs, el));
   }
+  const diferencas = (base, el) => {
+    if (!base) return [];
+    const agora = retrato(el);
+    return VIVOS.flatMap(([nome], i) => (base[i] === agora[i] ? [] : [{ nome, de: base[i], para: agora[i] }]));
+  };
+
+  /* Elemento em obra é de um só: enquanto o agente está nele, a mão não mexe, e vice-versa. */
+  const emAndamento = (x) => x.estado === 'rodando' || x.estado === 'espera';
+  function trabalhoEm(el) {
+    return el && agente.trabalhos.find((x) => {
+      if (!emAndamento(x) || x.pagina !== PAGINA) return false;
+      const a = elDoTrabalho(x);
+      return a && a.contains(el);
+    });
+  }
+
+  /* Enquanto ele trabalha (e até a tela assentar), olha o elemento 6 vezes por segundo. Fora
+     disso não roda nada. */
+  let olhoT = null;
+  function acompanhar() {
+    if (olhoT) return;
+    olhoT = setInterval(() => {
+      let vivo = false;
+      for (const x of agente.trabalhos) {
+        const v = agente.vistos.get(x.id);
+        if (!v || x.pagina !== PAGINA) continue;
+        const rodando = emAndamento(x);
+        if (!rodando && !(v.ate > Date.now())) continue;
+        vivo = true;
+        const el = elDoTrabalho(x);
+        if (!el) continue;
+        if (!('ceVivo' in el.dataset)) el.dataset.ceVivo = '';
+        v.mudou = diferencas(v.base, el);
+        if (!rodando && v.emObra) soltarObra(v);
+        if (el === sel) props$?.atualizar({ pulsa: true });
+      }
+      desenharObras();
+      if (vivo) return;
+      clearInterval(olhoT);
+      olhoT = null;
+      for (const el of document.querySelectorAll('[data-ce-vivo]')) delete el.dataset.ceVivo;
+      for (const v of agente.vistos.values()) if (v.emObra) (v.emObra.remove(), (v.emObra = null));
+    }, 160);
+  }
+  /* A prévia só sai quando o arquivo já diz a mesma coisa: antes disso a tela piscaria. */
+  function soltarObra(v) {
+    const ler = () => v.emObra.ceItens.map((p) => { const e = document.querySelector(p.seletor); return e ? getComputedStyle(e).getPropertyValue(p.prop) : ''; }).join('|');
+    const vivos = [...document.querySelectorAll('[data-ce-vivo]')];
+    for (const e of vivos) delete e.dataset.ceVivo;
+    const com = ler();
+    v.emObra.disabled = true;
+    const sem = ler();
+    if (com === sem) (v.emObra.remove(), (v.emObra = null));
+    else v.emObra.disabled = false;
+    for (const e of vivos) e.dataset.ceVivo = '';
+  }
+
+  /* HTML estático não troca sozinho. Compara a página de antes com a de agora: folha e texto
+     entram na hora, sem recarregar; só mudança de estrutura pede a página de novo. */
+  let paginaBase = null;
+  const lerPagina = () =>
+    fetch(location.href, { cache: 'no-store' }).then((r) => r.text()).then((h) => new DOMParser().parseFromString(h, 'text/html')).catch(() => null);
+  let precisaRecarregar = false;
+  async function atualizarEstatico() {
+    const [nova] = await Promise.all([lerPagina(), trocarFolhas()]);
+    if (!nova || !paginaBase) return void (precisaRecarregar = true);
+    const textos = (d) => [...d.querySelectorAll('[data-copy]:not([data-copy-attr])')];
+    const a = textos(paginaBase);
+    const b = textos(nova);
+    const guardada = nova.cloneNode(true);
+    if (a.length === b.length)
+      b.forEach((n, i) => {
+        if (n.innerHTML === a[i].innerHTML || n.dataset.copy !== a[i].dataset.copy) return;
+        for (const el of daChave(n.dataset.copy)) if (!('ceEditando' in el.dataset)) el.innerHTML = n.innerHTML;
+        n.innerHTML = a[i].innerHTML = '';
+      });
+    if (nova.body.innerHTML !== paginaBase.body.innerHTML) precisaRecarregar = true;
+    paginaBase = guardada;
+  }
+
+  async function olharAgente() {
+    const r = await fetch('/__copy/agente').then((x) => x.json()).catch(() => null);
+    if (r) await receberAgente(r);
+  }
+  async function receberAgente(r) {
+    if (!Array.isArray(r.trabalhos)) return;
+    const mudouTem = agente.disponivel !== r.disponivel;
+    const travava = sel && !!trabalhoEm(sel);
+    const antes = new Map(agente.trabalhos.map((x) => [x.id, x]));
+    agente.disponivel = r.disponivel;
+    agente.trabalhos = r.trabalhos;
+    /* Aba nova: o que terminou antes dela abrir já é passado, menos o que ela mesma pediu. */
+    if (!agente.olhou) for (const x of r.trabalhos) if (x.id !== naMao && !emAndamento(x)) avisados.add(marca(x));
+    agente.olhou = true;
+    if (mudouTem || (sel && !!trabalhoEm(sel) !== travava)) montarProps(), seguir();
+    if (r.trabalhos.some(emAndamento)) acompanhar();
+    if (!porChave() && r.trabalhos.some((x) => x.edicoes > (antes.get(x.id)?.edicoes || 0) && agente.vistos.has(x.id))) await atualizarEstatico();
+    for (const x of r.trabalhos) await seguirTrabalho(x);
+    desenharObras();
+  }
+
+  /* O servidor avisa; a barra não fica perguntando. Aba escondida solta a conexão, que o
+     navegador só dá seis por endereço. */
+  let aoVivo = false;
+  let canal = null;
+  function ouvir() {
+    if (canal || !window.EventSource || document.hidden) return;
+    canal = new EventSource('/__copy/ao-vivo');
+    canal.onopen = () => (aoVivo = true);
+    canal.onerror = () => (aoVivo = false);
+    canal.addEventListener('agente', (e) => !SO_COMENTARIO && receberAgente(JSON.parse(e.data)));
+    canal.addEventListener('fila', () => recarregarFila());
+    canal.addEventListener('fonte', () => carregarFonte());
+  }
+  addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      canal?.close();
+      canal = null;
+      aoVivo = false;
+    } else {
+      ouvir();
+      recarregarFila();
+      carregarFonte();
+    }
+  });
   const avisados = (() => {
     try {
       return new Set(JSON.parse(sessionStorage.getItem('ce-avisados') || '[]'));
@@ -1320,25 +1426,48 @@
   const marca = (x) => `${x.id}:${x.estado}:${x.texto.length}`;
   let naMao = null;
   async function seguirTrabalho(x) {
-    if (x.estado === 'rodando' || x.estado === 'espera') return void agente.vistos.set(x.id, { ...agente.vistos.get(x.id), viu: true });
-    const v = agente.vistos.get(x.id);
+    if (emAndamento(x)) return void (agente.vistos.has(x.id) || agente.vistos.set(x.id, {}));
+    const v = agente.vistos.get(x.id) || {};
     if (avisados.has(marca(x))) return;
     avisados.add(marca(x));
     sessionStorage.setItem('ce-avisados', JSON.stringify([...avisados].slice(-40)));
     /* HTML estático não troca sozinho: recarrega, e o cartão abre na volta. */
     if (x.estado !== 'desfeito' && x.pagina !== PAGINA) return void diz(`O agente terminou um pedido em ${x.pagina}`, 'agente');
+    agente.vistos.set(x.id, v);
     if (x.arquivos.length && !porChave()) {
-      sessionStorage.setItem('ce-pronto', String(x.id));
-      return location.reload();
+      if (x.estado === 'desfeito') await atualizarEstatico();
+      if (precisaRecarregar) {
+        sessionStorage.setItem('ce-pronto', String(x.id));
+        return recarregarQuandoDer();
+      }
     }
-    if (v && v.emObra) setTimeout(() => v.emObra.remove(), 1200);
+    /* O app React ainda leva um instante pra trocar a tela: segue olhando. */
+    v.ate = Date.now() + (porChave() ? 6000 : 1200);
+    if (x.estado !== 'pronto' && x.estado !== 'desfeito' && v.emObra) (devolver(v.emObra), (v.emObra = null));
+    acompanhar();
+    if (sel === elDoTrabalho(x)) selecionar(null);
+    else if (sel) diz('O agente terminou o outro pedido. Solta a seleção (Esc) pra ver.', 'agente');
     naMao = x.id;
     recarregarFila();
   }
   {
     const id = Number(sessionStorage.getItem('ce-pronto'));
     if (id) naMao = id;
+    const b = JSON.parse(sessionStorage.getItem('ce-base') || 'null');
+    if (id && b && b.id === id) agente.vistos.set(id, { base: b.base, ate: Date.now() + 1500 });
+    if (id) setTimeout(acompanhar, 0);
     sessionStorage.removeItem('ce-pronto');
+  }
+
+  /* Nunca no meio de uma frase ou de um ajuste que ainda não foi gravado. */
+  function recarregarQuandoDer() {
+    if (!editando && !noCampo && !pendentes.size) return location.reload();
+    diz('O agente terminou. Atualizo a página quando tu gravar ou descartar o que está aberto.', 'agente');
+    const t = setInterval(() => {
+      if (editando || noCampo || pendentes.size) return;
+      clearInterval(t);
+      location.reload();
+    }, 500);
   }
 
   const elDoTrabalho = (x) => {
@@ -1364,7 +1493,11 @@
       }
       c.style.cssText = `left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px;color:${el ? getComputedStyle(el).color : '#fff'}`;
       c.dataset.baixo = r.top < 60 ? '1' : '';
-      c.querySelector('span').textContent = x.passo;
+      /* O que já mudou vale mais do que o que ele está fazendo. */
+      const m = (agente.vistos.get(x.id)?.mudou || [])[0];
+      const diz1 = m ? (m.nome === 'Texto' ? 'Mudou o texto' : `${m.nome} ${m.de} → ${m.para}`) : x.passo;
+      const sp = c.querySelector('span');
+      if (sp.textContent !== diz1) sp.textContent = diz1;
     }
     desenharPronto();
   }
@@ -1379,13 +1512,17 @@
 
   function desenharPronto() {
     const x = naMao && agente.trabalhos.findLast((k) => k.id === naMao);
-    if (!x || x.pagina !== PAGINA || !['pronto', 'erro', 'parado', 'desfeito'].includes(x.estado)) return void (pronto.dataset.aberto = '0');
-    const assinatura = marca(x) + (fotos.ler(x.id) ? 'f' : '');
-    if (pronto.dataset.de !== assinatura) {
-      pronto.dataset.de = assinatura;
+    if (!x || sel || x.pagina !== PAGINA || !['pronto', 'erro', 'parado', 'desfeito'].includes(x.estado)) return void (pronto.dataset.aberto = '0');
+    const mudou = x.estado === 'pronto' ? (agente.vistos.get(x.id)?.mudou || []).filter((m) => m.nome !== 'Texto').slice(0, 5) : [];
+    const chips = mudou.map((m) => `${m.nome}|${m.de}|${m.para}`).join(';');
+    if (pronto.dataset.chips !== chips && pronto.dataset.de) pintarChips(mudou, chips);
+    const esta = marca(x) + (fotos.ler(x.id) ? 'f' : '');
+    if (pronto.dataset.de !== esta) {
+      pronto.dataset.de = esta;
       const nada = x.estado === 'pronto' && !x.arquivos.length;
       const titulo = { erro: 'Não deu certo', parado: 'Parei', desfeito: 'Desfeito' }[x.estado] || (nada ? 'O agente respondeu' : 'Pronto');
-      pronto.innerHTML = '<b></b><p></p><div></div>';
+      pronto.innerHTML = '<b></b><p></p><ul></ul><div></div>';
+      pintarChips(mudou, chips);
       pronto.querySelector('b').textContent = titulo;
       pronto.querySelector('p').textContent = x.estado === 'erro' ? x.erro : x.estado === 'desfeito' ? 'Voltou a ser como era.' : x.estado === 'parado' ? 'Nada mais vai mudar por esse pedido.' : x.texto;
       const acoes = pronto.querySelector('div');
@@ -1438,6 +1575,28 @@
     const topo = aoLado ? r.top : r.bottom + 14 + h < innerHeight ? r.bottom + 14 : r.top - h - 14;
     pronto.style.left = (aoLado ? tinta.right + 28 : Math.max(12, Math.min(r.left - 6, innerWidth - w - 80))) + 'px';
     pronto.style.top = Math.max(12, Math.min(topo, innerHeight - h - 12)) + 'px';
+  }
+  /* O que mudou, em número. Cor aparece como cor. */
+  function pintarChips(mudou, chips) {
+    pronto.dataset.chips = chips;
+    const ul = pronto.querySelector('ul');
+    if (!ul) return;
+    ul.replaceChildren(
+      ...mudou.map((m) => {
+        const li = document.createElement('li');
+        const valor = (v) => {
+          if (!/^#[0-9a-f]{6,8}$/.test(v)) return String(v);
+          const i = document.createElement('i');
+          i.style.background = v;
+          i.title = v;
+          return i;
+        };
+        const para = document.createElement('strong');
+        para.append(valor(m.para));
+        li.append(m.nome + ' ', valor(m.de), ' → ', para);
+        return li;
+      })
+    );
   }
   function mostrarFoto(id, sim) {
     const f = sim && fotos.ler(id);
@@ -1505,7 +1664,6 @@
     }
     const texto = el.matches(ALVO);
     const seletor = seletorEstilo(el);
-    const cs = getComputedStyle(el);
     const NOMES = { IMG: 'Imagem', SVG: 'Ícone', A: 'Link', BUTTON: 'Botão', SECTION: 'Seção', VIDEO: 'Vídeo' };
     const cab = document.createElement('header');
     const nome = document.createElement('b');
@@ -1533,6 +1691,21 @@
     };
     cab.append(com);
     const partes = [cab];
+    /* De fora pra dentro: clicar sobe pro bloco que contém. */
+    const trilha = document.createElement('nav');
+    trilha.className = 'ce-trilha';
+    trilha.setAttribute('aria-label', 'Blocos de fora');
+    const nomeDe = (x) => ({ MAIN: 'Página', SECTION: 'Seção', HEADER: 'Topo', FOOTER: 'Rodapé', NAV: 'Menu', UL: 'Lista', OL: 'Lista', LI: 'Item', A: 'Link', BUTTON: 'Botão', FORM: 'Formulário', ARTICLE: 'Card' })[x.tagName] || (/flex/.test(getComputedStyle(x).display) ? (getComputedStyle(x).flexDirection.startsWith('column') ? 'Coluna' : 'Linha') : /grid/.test(getComputedStyle(x).display) ? 'Grade' : 'Bloco');
+    for (let x = el.parentElement, n = 0; x && x !== document.body && n < 3; x = x.parentElement, n++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = nomeDe(x);
+      b.onclick = () => selecionar(x);
+      b.onpointerenter = () => mostrarCaixa(x);
+      b.onpointerleave = esconderCaixa;
+      trilha.prepend(b);
+    }
+    if (trilha.childElementCount) partes.push(trilha);
     const iguais = seletor ? document.querySelectorAll(seletor).length : 0;
     const avisos = [
       texto && ehModelo(el) ? 'Tem variável: o editor abre o texto original.' : '',
@@ -1547,39 +1720,25 @@
     if (!SO_COMENTARIO) partes.push(secaoPedir(el));
     const rep = secaoRepetir(el);
     if (rep) partes.push(rep);
-    if (seletor && texto) {
-      const familia = cs.fontFamily.split(',')[0].replace(/['"]/g, '').trim();
-      const fontes = todosTokens.filter((k) => /^font-/.test(k.nome) && /[a-z]/i.test(k.valor) && !/^[\d.]/.test(k.valor));
-      const peso = document.createElement('select');
-      peso.setAttribute('aria-label', 'Peso');
-      peso.dataset.prop = 'font-weight';
-      const p0 = cs.fontWeight;
-      for (const [v, n] of Object.entries({ ...PESOS, [p0]: PESOS[p0] || p0 })) peso.append(new Option(n, v, false, v === p0));
-      peso.onchange = () => pender(mudar(el, 'font-weight', peso.value));
-      const alinha = { start: 'left', end: 'right' }[cs.textAlign] || cs.textAlign;
-      partes.push(
-        secao(
-          'Texto',
-          fontes.length > 1 &&
-            escolhas(el, 'font-family', fontes.map((k) => [`var(--${k.nome})`, k.nome.replace(/^font-/, ''), (b) => ((b.className = 'ce-op'), (b.textContent = 'Aa'), (b.style.fontFamily = `var(--${k.nome})`))]),
-              (v) => (getComputedStyle(document.documentElement).getPropertyValue(v.slice(4, -1)) || '').split(',')[0].replace(/['"]/g, '').trim() === familia),
-          grade(campoNum(el, 'font-size'), peso, campoNum(el, 'line-height'), campoNum(el, 'letter-spacing')),
-          !emLinha(el) &&
-            escolhas(el, 'text-align', [['left', 'À esquerda', 'esquerda'], ['center', 'No centro', 'centro'], ['right', 'À direita', 'direita']].map(([v, r, i]) => [v, r, (b) => ((b.className = 'ce-bt'), (b.innerHTML = ICONES[i]))]),
-              (v) => v === alinha)
-        )
-      );
-      const cores = todosTokens.filter((k) => /^#[0-9a-f]{6}$/i.test(k.valor));
-      const cor = hex(cs.color);
-      if (cores.length) {
-        const atual = cores.find((k) => k.valor.toLowerCase() === cor);
-        const p = document.createElement('p');
-        p.textContent = atual ? atual.nome.replace(/^color-/, '') : cor;
-        partes.push(secao('Cor', escolhas(el, 'color', cores.map((k) => [`var(--${k.nome})`, k.nome, (b) => ((b.className = 'ce-cor'), (b.style.background = k.valor))]), (v) => atual && v === `var(--${atual.nome})`), p));
-      }
+    const mexe = document.createElement('div');
+    mexe.className = 'ce-mexe';
+    if (seletor && props$) mexe.append(...props$.montar(el));
+    partes.push(mexe);
+    const trab = trabalhoEm(el);
+    props.dataset.travado = trab ? '1' : '';
+    for (const p of partes.slice(1)) p.inert = !!trab;
+    if (trab) {
+      const f = document.createElement('div');
+      f.className = 'ce-travado';
+      f.innerHTML = '<span></span><button type="button">Parar</button>';
+      f.firstChild.textContent = 'O agente está mexendo aqui';
+      f.lastChild.onclick = () => postar('/__copy/agente/parar', { id: trab.id });
+      partes.splice(1, 0, f);
     }
-    if (seletor && !emLinha(el)) partes.push(secao('Espaço', grade(campoNum(el, 'max-width'), document.createElement('i'), campoNum(el, 'margin-top'), campoNum(el, 'margin-bottom'))));
+    const rolado = props.dataset.de === (seletor || '') ? props.scrollTop : 0;
+    props.dataset.de = seletor || '';
     props.replaceChildren(...partes);
+    props.scrollTop = rolado;
     /* Não tapa o que está selecionado: se ele mora desse lado, o painel vai pro outro. */
     const r = tintaDe(el);
     const daDireita = estado.lado !== 'esquerda';
@@ -1649,7 +1808,7 @@
   document.addEventListener('mousemove', (e) => {
     mouse = { x: e.clientX, y: e.clientY };
     if (e.altKey && sel) medir(e.target);
-    else if (!e.target.closest || !e.target.closest('.ce-repetir')) limparMedidas();
+    else if (!e.target.closest || !e.target.closest('.ce-repetir, .ce-lado')) limparMedidas();
     if (!ligado || arrastando || espacando || editando || noCampo || comentando || rabisco.ligado || e.altKey || e.buttons || nota.dataset.aberto === '1')
       return void (naCaixa && esconderCaixa());
     const el = alvoDe(e.target);
@@ -2008,7 +2167,16 @@
         e.stopImmediatePropagation();
         if (tipo === 'pointerdown') return;
         const deNovo = el && el === sel && el.matches(ALVO);
-        if (deNovo && !ehControle(el) && !ehModelo(el)) return abrirTexto(el);
+        if (deNovo && travado(el)) return e.preventDefault();
+        if (deNovo && !ehControle(el) && !ehModelo(el)) {
+          abrirTexto(el);
+          /* O navegador põe o cursor onde a pessoa clicou; se não pôs, a tecla não ia pra lugar nenhum. */
+          return void setTimeout(() => {
+            if (editando?.el !== el || el.contains(getSelection().anchorNode)) return;
+            el.focus();
+            getSelection().selectAllChildren(el);
+          }, 0);
+        }
         e.preventDefault();
         fecharTexto(true);
         if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
@@ -2713,7 +2881,7 @@
       ja.onclick = () => {
         const el = elDe(c);
         abrirFila(false);
-        fazer(c.id, el ? medidasDe(el) : '');
+        fazer(c.id, el ? medidasDe(el) : '', null, el);
       };
       topo.append(ja);
     }
@@ -2876,7 +3044,8 @@
      mapa do arquivo precisa acompanhar. */
   let fonteT = null;
   new MutationObserver((ms) => {
-    if (ms.every((m) => (m.target.nodeType === 1 ? m.target : m.target.parentElement)?.closest(UI + ', [data-ce-editando]'))) return;
+    /* Com o aviso do servidor não precisa; sem ele, só quando muda um texto do editor. */
+    if (aoVivo || !ms.some((m) => (m.target.nodeType === 1 ? m.target : m.target.parentElement)?.closest('[data-copy]:not([data-ce-editando])'))) return;
     clearTimeout(fonteT);
     fonteT = setTimeout(carregarFonte, 500);
   }).observe(document.body, { subtree: true, childList: true, characterData: true });
@@ -2885,8 +3054,11 @@
 
   recarregarFila();
   setInterval(() => {
-    if (document.visibilityState === 'visible') recarregarFila();
+    if (document.hidden || aoVivo) return;
+    recarregarFila();
+    if (!SO_COMENTARIO) olharAgente();
   }, 5000);
+  ouvir();
 
   /* ── command palette (⌘K) ───────────────────────────────────────────────
      Uma caixa, três tipos de resultado: ações da barra, textos editáveis da página (pela

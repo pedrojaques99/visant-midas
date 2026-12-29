@@ -16,7 +16,7 @@
 
 /* O CSS do site não entra aqui: regra dele pra `section`, `p` ou `button` abria buraco no
    painel. Fica no topo de propósito: as regras do editor, abaixo, vencem no empate. */
-:is(.ce-barra, .ce-aplicar, .ce-props, .ce-pronto, .ce-comeco, .ce-obra, .ce-campo, .ce-nota, .ce-painel, .ce-fila, .ce-paleta, .ce-ajuda, .ce-regua-painel) :is(section, header, div, p, span, b, i, h3, ol, li, dl, dt, dd, label, button, input, textarea, select) {
+:is(.ce-barra, .ce-aplicar, .ce-props, .ce-pronto, .ce-comeco, .ce-obra, .ce-campo, .ce-nota, .ce-painel, .ce-fila, .ce-paleta, .ce-ajuda, .ce-regua-painel, .ce-popcor) :is(section, header, div, p, span, b, i, h3, ol, li, dl, dt, dd, label, button, input, textarea, select) {
   min-height: 0;
   max-width: none;
   margin: 0;
@@ -701,6 +701,7 @@ body[data-ce-lado='esquerda'] .ce-ajuda { left: 72px; }
 body:has(.ce-painel[data-aberto='1']) .ce-barra[data-lado='direita'] { right: calc(min(420px, 92vw) + 12px); }
 body.ce-com-regua .ce-barra[data-lado='direita'] { right: calc(min(460px, 96vw) + 12px); }
 body:has(.ce-painel[data-aberto='1']) .ce-recado,
+body:has(.ce-props[data-lado='direita'][data-aberto='1']) .ce-recado,
 body.ce-com-regua .ce-recado { right: auto; left: 16px; }
 @media (prefers-reduced-motion: reduce) { .ce-barra { transition: none; } }
 
@@ -1276,9 +1277,12 @@ body[data-ce-lado='esquerda'] .ce-painel {
   top: 12px;
   display: none;
   box-sizing: border-box;
-  width: 240px;
+  width: 264px;
   max-height: calc(100vh - 24px);
   overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a40 transparent;
   background: var(--ce-card);
   border: 1px solid var(--ce-line);
   border-radius: 14px;
@@ -1300,6 +1304,12 @@ body:has(:is(.ce-painel, .ce-fila, .ce-regua-painel)[data-aberto='1']) .ce-props
 .ce-props > p { margin: 0; padding: 0 14px 10px; color: var(--ce-muted); }
 .ce-props section { display: grid; gap: 8px; margin: 0; padding: 12px 14px 14px; background: none; border-top: 1px solid var(--ce-line); }
 .ce-props section p { margin: 0; color: var(--ce-muted); }
+.ce-props > header { position: sticky; top: 0; z-index: 2; background: var(--ce-card); }
+.ce-props .ce-sec { min-height: 22px; padding: 0; }
+.ce-props .ce-sec h3 { flex: 1; }
+.ce-props .ce-sec .ce-bt { width: 24px; height: 24px; margin: -1px -5px -1px 0; }
+.ce-props .ce-sec .ce-bt svg { width: 14px; height: 14px; }
+.ce-props section:has(> .ce-sec:only-child) { padding-block: 9px; }
 .ce-props h3 { margin: 0; color: var(--ce-fg); font: 500 12px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: normal; text-transform: none; }
 .ce-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .ce-num, .ce-props select {
@@ -1333,6 +1343,130 @@ body:has(:is(.ce-painel, .ce-fila, .ce-regua-painel)[data-aberto='1']) .ce-props
   text-align: right;
   outline: none;
 }
+.ce-num-icone svg { display: block; width: 14px; height: 14px; }
+.ce-num span.ce-num-icone { display: grid; place-items: center; height: 100%; padding-right: 2px; }
+.ce-props select { cursor: pointer; color-scheme: dark; text-overflow: ellipsis; }
+/* Mexido e ainda não gravado: o ponto. Duplo clique no nome volta ao original. */
+.ce-props [data-prop] { position: relative; }
+.ce-props :is(.ce-num, .ce-campo-cor, .ce-seg, .ce-matriz)[data-mudou='1']::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ce-fg);
+  box-shadow: 0 0 0 2px var(--ce-card);
+}
+.ce-props select[data-mudou='1'] { border-color: #55555d; }
+.ce-props [data-pulsa='1'] { animation: ce-pulsa 0.9s ease-out; }
+@keyframes ce-pulsa { from { box-shadow: 0 0 0 2px var(--ce-fg); } }
+
+.ce-seg { display: flex; gap: 1px; padding: 2px; border-radius: 7px; background: #222226; }
+.ce-seg button {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  height: 26px;
+  min-width: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--ce-muted);
+  font: 500 12px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+.ce-seg svg { width: 16px; height: 16px; }
+.ce-seg button:hover { color: var(--ce-fg); }
+.ce-seg button[aria-pressed='true'] { background: #3a3a40; color: var(--ce-fg); }
+
+.ce-organiza { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ce-pilha { display: grid; gap: 6px; align-content: start; }
+.ce-matriz { display: grid; grid-template-columns: repeat(3, 1fr); min-height: 66px; padding: 4px; border-radius: 7px; background: #222226; }
+.ce-matriz button { display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+.ce-matriz button::before { content: ''; width: 4px; height: 4px; border-radius: 1px; background: #5c5c64; }
+.ce-matriz button:hover { background: #2e2e33; }
+.ce-matriz button[aria-pressed='true']::before { width: 12px; height: 12px; border-radius: 3px; background: var(--ce-fg); }
+
+.ce-caixa-esp, .ce-caixa-dentro { position: relative; display: grid; grid-template: 24px 1fr 24px / 34px 1fr 34px; border-radius: 8px; }
+.ce-caixa-esp { background: #1b1b1f; border: 1px dashed #3a3a40; }
+.ce-caixa-dentro { grid-area: 2 / 2; background: #29292e; }
+.ce-caixa-dentro em { grid-area: 2 / 2; min-height: 18px; border-radius: 4px; background: #45454d; }
+.ce-caixa-esp small { position: absolute; top: 5px; left: 7px; color: var(--ce-muted); font: 10px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; pointer-events: none; }
+.ce-props .ce-lado { place-self: center; width: 34px; height: 22px; background: none; border-radius: 5px; }
+.ce-lado[data-lado='top'] { grid-area: 1 / 2; }
+.ce-lado[data-lado='right'] { grid-area: 2 / 3; }
+.ce-lado[data-lado='bottom'] { grid-area: 3 / 2; }
+.ce-lado[data-lado='left'] { grid-area: 2 / 1; }
+.ce-lado:hover { background: #3a3a40; }
+.ce-lado input { width: 100%; padding: 0; text-align: center; cursor: ew-resize; touch-action: none; }
+.ce-lado input:focus { cursor: text; }
+
+.ce-duas-cores { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 12px; }
+.ce-duas-cores small { color: var(--ce-muted); font: inherit; }
+.ce-campo-cor button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px 0 5px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: #222226;
+  color: var(--ce-fg);
+  font: inherit;
+  cursor: pointer;
+}
+.ce-campo-cor button:hover { border-color: var(--ce-line); }
+.ce-campo-cor span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ce-campo-cor i {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  background: linear-gradient(var(--ce-amostra), var(--ce-amostra)), repeating-conic-gradient(#666 0 25%, #999 0 50%) 0 0 / 8px 8px;
+}
+.ce-popcor {
+  position: fixed;
+  z-index: 10002;
+  display: none;
+  box-sizing: border-box;
+  width: 224px;
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  padding: 12px;
+  background: var(--ce-card);
+  border: 1px solid var(--ce-line);
+  border-radius: 14px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.4);
+  color: var(--ce-fg);
+  font: 12px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.ce-popcor[data-aberto='1'] { display: grid; gap: 8px; }
+.ce-popcor > b { font-weight: 500; }
+.ce-popcor-tokens { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px; }
+.ce-popcor hex-alpha-color-picker { width: 100%; height: 170px; }
+.ce-popcor-base { display: flex; gap: 6px; }
+.ce-popcor-base input { flex: 1; min-width: 0; height: 30px; padding: 0 8px; border: 1px solid transparent; border-radius: 7px; background: #222226; color: var(--ce-fg); font: inherit; outline: none; }
+.ce-popcor-base input:focus { border-color: var(--ce-muted); }
+.ce-popcor .ce-cor[aria-pressed='true'] { outline: 2px solid var(--ce-fg); outline-offset: 2px; }
+.ce-props :is(.ce-seg, .ce-matriz, .ce-campo-cor, .ce-trilha, .ce-travado, .ce-sec) button:focus-visible, .ce-popcor button:focus-visible { outline: 2px solid var(--ce-fg); outline-offset: 1px; }
+
+.ce-trilha { display: flex; align-items: center; padding: 0 8px 8px; color: var(--ce-muted); }
+.ce-trilha button { padding: 2px 6px; border: 0; border-radius: 5px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ce-trilha button:hover { background: #222226; color: var(--ce-fg); }
+.ce-trilha button + button::before { content: '›'; margin-right: 8px; margin-left: -4px; color: #5c5c64; }
+.ce-travado { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 14px; border-top: 1px solid var(--ce-line); background: #1d1d21; }
+.ce-travado button { height: 26px; padding: 0 10px; border: 0; border-radius: 999px; background: #2e2e33; color: var(--ce-fg); font: inherit; cursor: pointer; }
+/* Travado continua legível: é ali que se vê o número mudar. */
+.ce-props[data-travado='1'] .ce-pedir { display: none; }
+.ce-props[data-travado='1'] .ce-mexe { opacity: 0.8; }
+.ce-medidas s { position: fixed; box-sizing: border-box; border: 0 solid rgb(139 139 147 / 0.45); }
+
 .ce-num:focus-within, .ce-props select:focus-visible { border-color: var(--ce-muted); }
 .ce-props .ce-op[aria-pressed='true'] { background: var(--ce-fg); color: var(--ce-card) !important; }
 .ce-props .ce-op { background: none; }
@@ -1455,6 +1589,17 @@ body:has(:is(.ce-painel, .ce-fila, .ce-regua-painel)[data-aberto='1']) .ce-props
 .ce-pronto[data-aberto='1'] { display: block; animation: ce-chega 0.22s cubic-bezier(0.32, 0.72, 0, 1); }
 @keyframes ce-chega { from { opacity: 0; translate: 0 6px; } }
 .ce-pronto b { font-weight: 600; }
+.ce-pronto ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; }
+.ce-pronto ul:empty { display: none; }
+.ce-pronto li { display: flex; align-items: center; gap: 4px; margin: 0; padding: 3px 8px; border-radius: 6px; background: #222226; color: var(--ce-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.ce-pronto li strong { color: var(--ce-fg); font-weight: 500; }
+.ce-pronto li i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25); vertical-align: -2px; }
+/* O agente gravou: a mudança acontece na frente da pessoa, em vez de pular. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-ce-vivo], [data-ce-vivo] * {
+    transition: font-size 0.5s, font-weight 0.5s, letter-spacing 0.5s, line-height 0.5s, color 0.5s, background-color 0.5s, margin 0.5s, padding 0.5s, gap 0.5s, border-radius 0.5s, opacity 0.5s, box-shadow 0.5s !important;
+  }
+}
 .ce-pronto p { margin: 2px 0 12px; color: var(--ce-muted); overflow-wrap: anywhere; }
 .ce-pronto div { display: flex; justify-content: flex-end; gap: 2px; margin-top: 10px; }
 .ce-pronto button { height: 30px; }
@@ -1500,3 +1645,4 @@ body[data-ce-lado='esquerda'] .ce-comeco { left: auto; right: 16px; }
   .ce-obra > div::before { animation: none; background: currentColor; }
   .ce-pronto[data-aberto='1'] { animation: none; }
 }
+.ce-popcor hex-alpha-color-picker::part(saturation-pointer), .ce-popcor hex-alpha-color-picker::part(hue-pointer), .ce-popcor hex-alpha-color-picker::part(alpha-pointer) { width: 18px; height: 18px; }

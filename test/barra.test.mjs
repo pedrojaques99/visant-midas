@@ -53,13 +53,15 @@ before(async () => {
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 let p = ''; for await (const c of process.stdin) p += c;
 const diz = (o) => console.log(JSON.stringify(o));
-const usa = (name, input) => diz({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input }] } });
+const usa = (name, input) => diz({ type: 'assistant', message: { content: [{ type: 'tool_use', id: name === 'Edit' ? 't2' : 't1', name, input }] } });
 usa('Read', { file_path: 'styles.css' }); await espera(500);
 if (p.includes('DEMORA')) await espera(20000);
 if (!p.includes('PERGUNTA')) {
   usa('Edit', { file_path: 'styles.css', old_string: 'red', new_string: 'green' });
   await espera(100);
   writeFileSync('styles.css', readFileSync('styles.css', 'utf8').replace('red', 'green'));
+  diz({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't2' }] } });
+  if (p.includes('DEVAGAR')) await espera(4000);
 }
 diz({ type: 'result', is_error: false, result: 'Deixei o título verde.' });
 `
@@ -101,6 +103,9 @@ const caso = (nome, fn) =>
       assert.deepEqual(erros, []);
     } finally {
       await p.close();
+      /* Agente que um teste deixou rodando não pode travar o próximo. */
+      const { trabalhos } = await (await fetch(base + '/__copy/agente')).json();
+      for (const x of trabalhos.filter((k) => /rodando|espera/.test(k.estado))) await fetch(base + '/__copy/agente/parar', { method: 'POST', body: JSON.stringify({ id: x.id }) });
     }
   });
 const alvo = (k) => `[data-copy="${k}"]`;
@@ -260,6 +265,14 @@ caso('ponte: a chave invisível não vai pro arquivo, e texto trocado perde a ma
   assert.equal(await p.evaluate(() => document.querySelector('h1').firstChild === window.no), true);
   await p.waitForTimeout(300);
   assert.equal(await p.getAttribute('h1', 'data-copy'), 'hero.titulo');
+  /* O app põe a frase dentro de outro bloco: ela é lida de novo, já limpa, e continua editável. */
+  await p.evaluate(() => {
+    const d = document.createElement('div');
+    d.append(document.querySelector('h1'));
+    document.body.prepend(d);
+  });
+  await p.waitForTimeout(200);
+  assert.equal(await p.getAttribute('h1', 'data-copy'), 'hero.titulo');
   await p.evaluate(() => (window.no.nodeValue = 'Nome da pessoa'));
   await p.waitForFunction(() => !document.querySelector('h1').dataset.copy);
 });
@@ -292,7 +305,7 @@ caso('tamanho pelo painel: prévia, um passo de desfazer, e o clamp continua cla
   const r = await campo.locator('span').boundingBox();
   await p.mouse.move(r.x + 10, r.y + 10);
   await p.mouse.down();
-  await p.mouse.move(r.x + 70, r.y + 10, { steps: 6 });
+  await p.mouse.move(r.x + 50, r.y + 10, { steps: 6 });
   await p.mouse.up();
   assert.equal(await tam(), '60px');
   await p.keyboard.press('Control+Z');
@@ -306,7 +319,11 @@ caso('tamanho pelo painel: prévia, um passo de desfazer, e o clamp continua cla
 
 caso('cor pelo painel grava o token', async (p) => {
   await p.click(alvo('hero.titulo'));
-  await p.click('.ce-cor[title="azul"]');
+  await p.click('.ce-campo-cor[data-prop="color"] button');
+  await p.click('.ce-popcor .ce-cor[title="azul"]');
+  await p.keyboard.press('Escape');
+  assert.equal(await p.locator('.ce-popcor[data-aberto="1"]').count(), 0);
+  assert.equal(await p.locator('.ce-props[data-aberto="1"]').count(), 1);
   assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('h1')).color), 'rgb(0, 0, 255)');
   await p.click('.ce-ap-sim');
   await ate(() => assert.match(css(), /color: var\(--azul\);/));
@@ -367,4 +384,72 @@ caso('POST de outro site é recusado', async () => {
   });
   assert.equal(r.status, 403);
   assert.equal(lerCopy()['hero.titulo'], 'Título velho');
+});
+
+caso('o agente muda e a tela mostra antes de ele terminar; o elemento fica travado e o resto livre', async (p) => {
+  let cargas = 0;
+  p.on('load', () => cargas++);
+  await p.click(alvo('hero.titulo'));
+  await p.fill('.ce-pedir textarea', 'DEVAGAR');
+  await p.keyboard.press('Enter');
+  await p.waitForSelector('.ce-props[data-travado="1"] .ce-travado');
+  await p.waitForFunction(() => getComputedStyle(document.querySelector('.titulo')).color === 'rgb(0, 128, 0)', null, { timeout: 4000 });
+  assert.equal(await p.locator('.ce-pronto[data-aberto="1"]').count(), 0);
+  await p.dblclick(alvo('hero.titulo'));
+  assert.equal(await p.locator('[contenteditable]').count(), 0);
+  await p.dblclick(alvo('fim.texto'));
+  await p.keyboard.press('Control+A');
+  await p.keyboard.type('Outra coisa');
+  await p.keyboard.press('Enter');
+  await ate(() => assert.equal(lerCopy()['fim.texto'], 'Outra coisa'));
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('.ce-pronto[data-aberto="1"] li:has-text("Cor")', { timeout: 9000 });
+  assert.equal(cargas, 0);
+  await p.click('.ce-pronto button:text("Desfazer")');
+  await ate(() => assert.equal(css(), CSS0));
+  assert.equal(lerCopy()['fim.texto'], 'Outra coisa');
+});
+
+caso('desfazer o agente guarda o ajuste que a pessoa fez no mesmo arquivo', async (p) => {
+  await p.click(alvo('hero.titulo'));
+  await p.fill('.ce-pedir textarea', 'DEVAGAR');
+  await p.keyboard.press('Enter');
+  await p.waitForSelector('.ce-props[data-travado="1"]');
+  await p.evaluate(() => fetch('/__copy/estilo', { method: 'POST', body: JSON.stringify({ seletor: '.up', prop: 'margin-top', valor: '33px' }) }));
+  await p.waitForSelector('.ce-pronto[data-aberto="1"], .ce-obra > div', { state: 'attached' });
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('.ce-pronto[data-aberto="1"]', { timeout: 9000 });
+  await p.click('.ce-pronto button:text("Desfazer")');
+  await ate(() => assert.match(css(), /color: red/));
+  assert.match(css(), /margin-top: 33px/);
+});
+
+caso('painel: conta no campo, Alt muda os dois lados, e aplicar grava na regra', async (p) => {
+  await p.click(alvo('hero.titulo'));
+  const v = (prop) => p.$eval('.titulo', (e, x) => getComputedStyle(e)[x], prop);
+  await p.fill('.ce-num[data-prop="padding-left"] input', '8*3');
+  await p.keyboard.press('Enter');
+  await ate(async () => assert.equal(await v('paddingLeft'), '24px'));
+  const r = await p.locator('.ce-num[data-prop="padding-top"] input').boundingBox();
+  await p.keyboard.down('Alt');
+  await p.mouse.move(r.x + 10, r.y + 10);
+  await p.mouse.down();
+  await p.mouse.move(r.x + 40, r.y + 10, { steps: 4 });
+  await p.mouse.up();
+  await p.keyboard.up('Alt');
+  await ate(async () => assert.notEqual(await v('paddingTop'), '0px'));
+  assert.equal(await v('paddingTop'), await v('paddingBottom'));
+  await p.keyboard.press('Control+Z');
+  await ate(async () => assert.equal(await v('paddingTop'), '0px'));
+  assert.equal(await v('paddingBottom'), '0px');
+  await p.click('.ce-ap-sim');
+  await ate(() => assert.match(css(), /\.titulo \{[^}]*padding-left: 24px;/));
+});
+
+caso('vídeo e imagem saem em pedaços e com cache', async () => {
+  const r = await fetch(base + '/styles.css', { headers: { range: 'bytes=0-4' } });
+  assert.equal(r.status, 206);
+  const t = (await fetch(base + '/styles.css')).headers.get('etag');
+  assert.equal((await fetch(base + '/styles.css', { headers: { 'if-none-match': t } })).status, 304);
+  assert.equal((await fetch(base + '/.env')).status, 404);
 });

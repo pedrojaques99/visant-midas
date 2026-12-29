@@ -19,7 +19,7 @@ import { criarAgente } from './agente.mjs';
 import { createServer, request as pedirHttp } from 'node:http';
 import { request as pedirHttps } from 'node:https';
 import { readFile } from 'node:fs/promises';
-import { readFileSync, writeFileSync, existsSync, unlinkSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, unlinkSync, mkdirSync, watchFile, unwatchFile, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
@@ -72,9 +72,17 @@ function esmDe(pacote, rel) {
   }
 }
 
+/* O seletor de cor (vanilla-colorful) é um punhado de módulos que se importam entre si. */
+const COR = esmDe('vanilla-colorful/hex-alpha-color-picker.js', '.');
+const arquivoDaCor = (caminho) => {
+  const m = caminho.match(/^\/__copy\/cor\/([\w-]+(?:\/[\w-]+)*\.js)$/);
+  return m && COR ? join(COR, m[1]) : null;
+};
+
 export const ARQUIVOS_CLIENTE = {
   '/__copy/editor.js': join(CLIENTE, 'barra.js'),
   '/__copy/editor.css': join(CLIENTE, 'barra.css'),
+  '/__copy/painel.mjs': join(CLIENTE, 'painel.mjs'),
   '/__copy/ponte-stega.js': join(CLIENTE, 'ponte-stega.js'),
   '/__copy/stega.mjs': caminhoStega(),
   '/__copy/freehand.mjs': esmDe('perfect-freehand', '../esm/index.mjs'),
@@ -547,7 +555,32 @@ export function criarServidor(root, adapter) {
     dica: adapter.dicaComentarios,
     limpar: adapter.limpar,
   });
-  const agente = criarAgente(root, { config: adapter.agente, fila, depois: adapter.aposAgente });
+  /* Avisos pra página (SSE): a barra perguntava o estado a cada poucos segundos, e num app
+     Next cada pergunta passa pelo servidor do app inteiro. Agora ela só escuta. */
+  const ouvintes = new Set();
+  const avisar = (tipo, dados = {}) => {
+    for (const r of ouvintes) r.write(`event: ${tipo}\ndata: ${JSON.stringify(dados)}\n\n`);
+  };
+  const estadoAgente = () => ({ disponivel: agente.disponivel(), trabalhos: agente.listar() });
+  const agente = criarAgente(root, {
+    config: adapter.agente,
+    fila,
+    depois: adapter.aposAgente,
+    mudou: () => avisar('agente', estadoAgente()),
+  });
+  /* watchFile e não watch: o mesmo comportamento em Windows, Mac e disco de rede. */
+  const vigiados = [];
+  const vigiar = (arq, tipo) => {
+    watchFile(arq, { interval: 700, persistent: false }, (a, b) => a.mtimeMs !== b.mtimeMs && avisar(tipo));
+    vigiados.push(arq);
+  };
+  let vigiando = false;
+  const comecarAVigiar = () => {
+    if (vigiando) return;
+    vigiando = true;
+    vigiar(fila.arquivo, 'fila');
+    for (const a of (adapter.vigiar && adapter.vigiar()) || []) vigiar(a, 'fonte');
+  };
 
   const server = createServer(async (req, res) => {
     const url = req.url || '/';
@@ -567,16 +600,21 @@ export function criarServidor(root, adapter) {
       return json(res, 403, { erro: 'pedido de outra origem' });
     }
 
-    if (ARQUIVOS_CLIENTE[caminho] !== undefined) {
-      const f = ARQUIVOS_CLIENTE[caminho];
+    const daCor = arquivoDaCor(caminho);
+    if (daCor || ARQUIVOS_CLIENTE[caminho] !== undefined) {
+      const f = daCor || ARQUIVOS_CLIENTE[caminho];
       try {
         if (!f) throw new Error('ausente');
+        /* Mudou, baixa; não mudou, responde "é o mesmo" sem mandar de novo. */
+        const st = statSync(f);
+        const etag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}${adapter.modo ? '-m' : ''}"`;
+        if (req.headers['if-none-match'] === etag) return void res.writeHead(304, { etag }).end();
         let corpo = await readFile(f);
         /* O modo vai junto da barra, na 1ª linha: ela monta síncrona e já nasce sem os
            botões que o adapter não atende (só comentário: sem editar, textos, desfazer). */
         if (caminho === '/__copy/editor.js' && adapter.modo)
           corpo = `window.__copyEditModo = ${JSON.stringify(adapter.modo)};\n` + corpo;
-        res.writeHead(200, { 'content-type': MIME[extname(f)], 'cache-control': 'no-store' });
+        res.writeHead(200, { 'content-type': MIME[extname(f)], 'cache-control': 'no-cache', etag });
         res.end(corpo);
       } catch {
         res.writeHead(404).end('ausente');
@@ -613,8 +651,17 @@ export function criarServidor(root, adapter) {
     if (caminho === '/__copy/tokens') {
       return json(res, 200, { tokens: adapter.tokens() });
     }
-    if (caminho === '/__copy/agente') {
-      return json(res, 200, { disponivel: agente.disponivel(), trabalhos: agente.listar() });
+    if (caminho === '/__copy/agente') return json(res, 200, estadoAgente());
+    if (caminho === '/__copy/ao-vivo') {
+      comecarAVigiar();
+      /* no-transform: sem ele o gzip do Next segura os avisos. */
+      res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache, no-transform', connection: 'keep-alive', 'x-accel-buffering': 'no' });
+      res.write('retry: 1500\n\n');
+      ouvintes.add(res);
+      const vivo = setInterval(() => res.write(': \n\n'), 15000);
+      const sai = () => (clearInterval(vivo), ouvintes.delete(res));
+      res.on('close', sai);
+      return res.write(`event: agente\ndata: ${JSON.stringify(estadoAgente())}\n\n`);
     }
     if (req.method !== 'POST') {
       res.writeHead(404).end('não existe');
@@ -662,7 +709,7 @@ export function criarServidor(root, adapter) {
     if (caminho === '/__copy/token') {
       let r;
       try {
-        r = await adapter.token(dados);
+        r = await agente.porFora(() => adapter.token(dados));
       } catch (e) {
         r = { erro: e.message };
       }
@@ -671,19 +718,27 @@ export function criarServidor(root, adapter) {
     if (caminho === '/__copy/estilo') {
       let r;
       try {
-        r = adapter.estilo(dados);
+        r = await agente.porFora(() => adapter.estilo(dados));
       } catch (e) {
         r = { erro: e.message };
       }
       return json(res, r.erro ? 400 : 200, r);
     }
     if (caminho === '/__copy/salvar') {
-      const r = await adapter.salvar(dados);
+      const r = await agente.porFora(() => adapter.salvar(dados));
       return json(res, r.status, r.corpo);
     }
     res.writeHead(404).end('não existe');
   });
-  server.on('close', agente.encerrar);
+  server.on('close', () => {
+    agente.encerrar();
+    for (const a of vigiados) unwatchFile(a);
+  });
+  const fechar = server.close.bind(server);
+  server.close = (f) => {
+    for (const r of ouvintes) r.end();
+    return fechar(f);
+  };
   /* Websocket do app (HMR do Vite/Next) atrás do proxy do so-comentario. */
   if (adapter.aoUpgrade) server.on('upgrade', adapter.aoUpgrade);
   return server;

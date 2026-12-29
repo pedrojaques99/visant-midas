@@ -47,6 +47,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, isAbsolute, join, relative } from 'node:path';
+import postcss from 'postcss';
 
 /* ── leitura ───────────────────────────────────────────────────────────── */
 
@@ -157,21 +158,45 @@ export function salvarToken(dados, { root, css, origem, aoGravar, checar }) {
 
 /* ── estilo ────────────────────────────────────────────────────────────── */
 
-/* A lista fechada. Cor e fonte só entram como token: a amostra do editor é a
-   paleta da marca, não um hex solto. Um editor visual que escreve CSS
-   arbitrário vira gerador de regra morta. */
+/* A lista fechada: o que o painel sabe mexer, e nada além. A cor da marca (token) vem
+   primeiro no painel; hex solto entra porque designer experimenta antes de virar token. */
+const VAR = 'var\\(--[a-z0-9-]+\\)';
+const NUM = '-?\\d{1,4}(?:\\.\\d{1,3})?';
+const MEDIDA = `(?:0|${NUM}(?:px|rem|em|%|vw|vh|ch)|${VAR})`;
+const COR = `(?:${VAR}|#[0-9a-f]{6}(?:[0-9a-f]{2})?|transparent|currentcolor)`;
+const so = (...xs) => new RegExp(`^(?:${xs.join('|')})$`, 'i');
+const lados = (f) => Object.fromEntries(['top', 'right', 'bottom', 'left'].map((l) => [f(l), so(MEDIDA, 'auto')]));
+
 export const PROPS_ESTILO = {
-  'max-width': /^\d{1,4}(\.\d+)?(px|ch|rem|em|%|vw)$/,
-  color: /^var\(--[a-z0-9-]+\)$/i,
+  'max-width': so(MEDIDA, 'none'),
+  width: so(MEDIDA, 'auto', 'fit-content'),
+  height: so(MEDIDA, 'auto', 'fit-content'),
+  color: so(COR),
+  'background-color': so(COR),
   'font-family': /^var\(--font-[a-z0-9-]+\)$/i,
-  'font-size': /^(\d{1,3}px|var\(--[a-z0-9-]+\))$/i,
+  'font-size': so('\\d{1,3}px', VAR),
   'font-weight': /^[1-9]00$/,
+  'font-style': so('normal', 'italic'),
   'line-height': /^\d(\.\d{1,2})?$/,
-  'letter-spacing': /^-?\d(\.\d{1,3})?em$/,
-  'text-align': /^(left|center|right)$/,
-  /* Espaço entre blocos (alça de baixo da barra v3): px na grade de 4, ou token de espaço. */
-  'margin-top': /^(\d{1,3}px|var\(--[a-z0-9-]+\))$/i,
-  'margin-bottom': /^(\d{1,3}px|var\(--[a-z0-9-]+\))$/i,
+  'letter-spacing': /^-?\d?(\.\d{1,3})?em$|^0$/,
+  'text-align': so('left', 'center', 'right', 'justify'),
+  'text-transform': so('none', 'uppercase', 'lowercase', 'capitalize'),
+  'text-decoration-line': so('none', 'underline', 'line-through'),
+  display: so('block', 'flex', 'grid', 'inline-flex'),
+  'flex-direction': so('row', 'column'),
+  'flex-wrap': so('nowrap', 'wrap'),
+  'justify-content': so('flex-start', 'center', 'flex-end', 'space-between'),
+  'align-items': so('flex-start', 'center', 'flex-end', 'stretch'),
+  gap: so(MEDIDA),
+  ...lados((l) => `margin-${l}`),
+  ...lados((l) => `padding-${l}`),
+  'border-width': so(MEDIDA),
+  'border-style': so('none', 'solid', 'dashed', 'dotted'),
+  'border-color': so(COR),
+  ...Object.fromEntries(['top-left', 'top-right', 'bottom-right', 'bottom-left'].map((c) => [`border-${c}-radius`, so(MEDIDA)])),
+  opacity: /^(0(\.\d{1,2})?|1)$/,
+  'box-shadow': new RegExp(`^(?:none|${NUM}px ${NUM}px ${NUM}px ${NUM}px ${COR})$`, 'i'),
+  'object-fit': so('cover', 'contain', 'fill'),
 };
 
 /* .classe, ou [data-copy="chave"] pro texto que não tem classe. */
@@ -189,33 +214,35 @@ export function estiloNaFolha(dados, { root, css }) {
   if (!PROPS_ESTILO[prop]) return { erro: 'propriedade fora da lista' };
   if (valor && !PROPS_ESTILO[prop].test(valor)) return { erro: 'valor inválido' };
   const texto = readFileSync(css, 'utf8');
+  /* postcss e não regex: a regra pode estar numa linha só, e o que não mudou sai igual. */
+  const folha = postcss.parse(texto);
   const nl = texto.includes('\r\n') ? '\r\n' : '\n';
-  const esc = seletor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const m = texto.match(new RegExp('^' + esc + ' \\{\\r?\\n([\\s\\S]*?)^\\}', 'm'));
-  if (!m) {
-    if (!valor) return { ok: true, arquivo: arq, antes: '', depois: '' };
+  const regra = folha.nodes.find((n) => n.type === 'rule' && n.selector === seletor);
+  const ok = (antes, depois) => ({ ok: true, arquivo: arq, antes, depois });
+  if (!regra) {
+    if (!valor) return ok('', '');
     const sep = texto.endsWith(nl) ? '' : nl;
     writeFileSync(css, texto + sep + `${seletor} {${nl}  ${prop}: ${valor};${nl}}${nl}`);
-    return { ok: true, arquivo: arq, antes: '', depois: `${prop}: ${valor};` };
+    return ok('', `${prop}: ${valor};`);
   }
-  const decl = new RegExp('^(\\s*)' + prop + ':[^;]*;', 'm');
-  const antes = (m[1].match(decl) || [''])[0].trim();
+  const decls = regra.nodes.filter((n) => n.type === 'decl');
+  const decl = decls.filter((n) => n.prop === prop).at(-1);
+  const antes = decl ? `${prop}: ${decl.value};` : '';
   /* Tamanho que se ajusta à tela (clamp) continua se ajustando: um número fixo por cima
      deixaria o título de desktop enorme no celular. Todos os limites crescem juntos. */
   const escala = Number(dados.escala);
-  if (prop === 'font-size' && escala > 0 && /clamp\(/.test(antes)) {
-    valor = antes
-      .slice(prop.length + 1, -1)
-      .trim()
-      .replace(/(\d*\.?\d+)(px|rem|em|vw|vh|vi|ch)/g, (_, n, u) => Math.round(n * escala * 100) / 100 + u);
+  if (prop === 'font-size' && escala > 0 && decl && /clamp\(/.test(decl.value))
+    valor = decl.value.replace(/(\d*\.?\d+)(px|rem|em|vw|vh|vi|ch)/g, (_, n, u) => Math.round(n * escala * 100) / 100 + u);
+  if (!valor) decl && decl.remove();
+  else if (decl && !decls.slice(decls.indexOf(decl) + 1).some((d) => prop.startsWith(d.prop + '-'))) decl.value = valor;
+  else {
+    /* Depois de um atalho (`padding: 20px`) o lado específico tem que vir por último. */
+    if (decl) decl.remove();
+    regra.append({ prop, value: valor });
+    if (!regra.raws.semicolon) regra.raws.semicolon = true;
   }
-  const corpo = !valor
-    ? m[1].replace(new RegExp('^\\s*' + prop + ':[^;]*;\\r?\\n', 'm'), '')
-    : decl.test(m[1])
-      ? m[1].replace(decl, `$1${prop}: ${valor};`)
-      : m[1] + `  ${prop}: ${valor};${nl}`;
-  writeFileSync(css, texto.replace(m[0], `${seletor} {${nl}${corpo}}`));
-  return { ok: true, arquivo: arq, antes, depois: valor ? `${prop}: ${valor};` : '' };
+  writeFileSync(css, folha.toString());
+  return ok(antes, valor ? `${prop}: ${valor};` : '');
 }
 
 const SELETOR_CHAVE = /^\[data-copy="([A-Za-z0-9._-]+)"\]$/;
@@ -224,6 +251,8 @@ const SELETOR_CHAVE = /^\[data-copy="([A-Za-z0-9._-]+)"\]$/;
    óbvio: é o que a IA vai escrever no className. */
 function classeTailwind(prop, nome) {
   if (prop === 'color' && nome.startsWith('color-')) return 'text-' + nome.slice(6);
+  if (prop === 'background-color' && nome.startsWith('color-')) return 'bg-' + nome.slice(6);
+  if (prop === 'border-color' && nome.startsWith('color-')) return 'border-' + nome.slice(6);
   if (prop === 'font-family' && nome.startsWith('font-')) return nome;
   return '';
 }
@@ -255,7 +284,7 @@ export function estiloNaFila(dados, { css, fila, cabecalho = '', chaveExiste, pa
     if (css) {
       const t = listarTokens({ css }).find((k) => k.nome === token);
       if (!t) return { erro: `token --${token} não existe na folha` };
-      if (prop === 'color' && t.grupo !== 'cor') return { erro: `--${token} não é cor` };
+      if (/color$/.test(prop) && t.grupo !== 'cor') return { erro: `--${token} não é cor` };
     }
   }
 
