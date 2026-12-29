@@ -43,10 +43,10 @@
  *   dicaComentarios  última frase do cabeçalho da fila
  */
 import { readFile, stat } from 'node:fs/promises';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, extname, normalize } from 'node:path';
 import { MIME, guardaEscritaCega, normalizarValor, rodarLint, rodarNode } from '../server/nucleo.mjs';
-import { estiloNaFolha } from '../writers/css-token.mjs';
+import { estiloNaFolha, listarTokens } from '../writers/css-token.mjs';
 
 /* ── injeção ───────────────────────────────────────────────────────────────
    Duas tags e nada mais. O editor vai como ARQUIVO e não como <script> inline
@@ -127,7 +127,8 @@ export function criar(root, op) {
   /* Token: escreve no tokens.json (o SSoT) e roda o build de tokens, que regera
      o :root da folha. Nunca no CSS direto, senão o tokens:check reprova. */
   function tokens() {
-    if (!op.tokens) return [];
+    /* Sem SSoT de token, a paleta é o :root da folha (só pra escolher, não pra editar). */
+    if (!op.tokens) return op.css && existsSync(join(ROOT, op.css)) ? listarTokens({ css: join(ROOT, op.css) }) : [];
     const t = JSON.parse(readFileSync(join(ROOT, op.tokens.arquivo), 'utf8'));
     return t.grupos.flatMap((g) =>
       g.tokens.map((k) => ({ grupo: g.titulo, nome: k.nome, valor: k.valor }))
@@ -252,6 +253,15 @@ export function criar(root, op) {
     salvar,
     tokens,
     token,
+    agente: op.agente,
+    /* O agente mexe no JSON ou no modelo: a página só muda depois do build. */
+    aposAgente: async () => {
+      const [script, ...args] = op.build || [];
+      if (!script) return;
+      const r = rodarNode(ROOT, [join(ROOT, script), ...args]);
+      if (r.code !== 0) throw new Error('o build falhou depois da mudança: ' + r.out.trim().split('\n')[0]);
+    },
+    origens: op.origens,
     estilo,
     aoSubir,
     /* Porta ocupada é o erro mais provável nesta máquina (o hub local sobe ~22

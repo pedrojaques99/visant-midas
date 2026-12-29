@@ -1,8 +1,8 @@
 # copy-edit
 
-Edita o texto do teu site clicando nele. O que muda na tela vai direto pro arquivo do projeto.
+Mexe no teu site como se fosse o Figma, direto na página. Ajusta na mão o que tu já sabe e pede pro agente o resto.
 
-![Clicar no título, escrever, salvar e desfazer](docs/demo.gif)
+![Selecionar o título, ajustar o tamanho, pedir uma mudança e ver o antes](docs/demo.gif)
 
 Roda só na tua máquina, durante o desenvolvimento. Nada dele vai pro site publicado.
 
@@ -19,22 +19,35 @@ npm run exemplo
 
 Abre o endereço que aparece no terminal, clica num texto, escreve e aperta Enter. Depois olha o `exemplo/copy.json`.
 
-## O que ele faz
+## Como se usa
 
-| Tecla | Faz |
+Os gestos são os do Figma.
+
+| Gesto | Faz |
 |---|---|
-| Clique | Edita o texto. Enter salva, Esc cancela |
-| C | Comenta num ponto da tela |
-| R | Rabisca em cima da página e manda junto com o pedido |
-| F | Abre os comentários |
-| K | Lista todos os textos, inclusive os que não aparecem na tela |
-| M | Mostra a página na largura do celular |
-| E | Pausa o editor pra usar o site normal |
-| ⌘Z ou Ctrl+Z | Desfaz o último texto salvo |
+| Clique | Seleciona e abre as propriedades |
+| Clique de novo, ou Enter | Edita o texto. Enter salva, Esc cancela |
+| Arrastar o nome de um campo | Muda o número (tamanho, linha, espaço) |
+| Segurar Alt | Mede a distância até o que está no mouse |
+| Tab | Vai pro próximo texto |
+| Shift+Enter | Seleciona o bloco de fora |
+| ⌘Z ou Ctrl+Z | Desfaz |
 
-Os comentários ficam em `docs/COMENTARIOS-IA.md`. O Claude Code, ou outro agente, lê o arquivo, faz a mudança e responde ali mesmo.
+Ajuste de estilo é prévia até tu apertar **Aplicar**. Dá pra segurar um botão e ver o antes.
 
-Passar o mouse num texto também mostra duas alças: uma muda a largura, a outra o espaço até o próximo bloco.
+**Repetir nos parecidos.** Ajustou um título? O painel mostra quantos parecidos existem na página e repete o ajuste em todos.
+
+**Pedir pro agente.** Escreve o que tu quer mudar no elemento selecionado. O agente trabalha ali mesmo, conta o que fez e tu escolhe: ficou bom, desfazer ou pedir mais um ajuste.
+
+Mais teclas: C comenta, R rabisca na tela, F abre os comentários, K lista todos os textos, M mostra no celular, E pausa o editor.
+
+## O agente
+
+É o [Claude Code](https://claude.com/claude-code) instalado na tua máquina, com a tua conta. Ele só roda quando tu aperta o botão, e cada pedido gasta do teu plano.
+
+Ele lê e edita arquivos dentro da pasta do projeto. Não usa o terminal e não abre arquivos `.env`. Sem o Claude Code, o resto funciona igual, e os pedidos ficam guardados em `docs/COMENTARIOS-IA.md` pra outro agente ler.
+
+Pra desligar, põe `agente: false` nas `opcoes` da config.
 
 ## Usa no teu projeto
 

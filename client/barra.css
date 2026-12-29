@@ -14,6 +14,18 @@
   --ce-erro: #ff6b6b;
 }
 
+/* O CSS do site não entra aqui: regra dele pra `section`, `p` ou `button` abria buraco no
+   painel. Fica no topo de propósito: as regras do editor, abaixo, vencem no empate. */
+:is(.ce-barra, .ce-aplicar, .ce-props, .ce-pronto, .ce-comeco, .ce-obra, .ce-campo, .ce-nota, .ce-painel, .ce-fila, .ce-paleta, .ce-ajuda, .ce-regua-painel) :is(section, header, div, p, span, b, i, h3, ol, li, dl, dt, dd, label, button, input, textarea, select) {
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  letter-spacing: normal;
+  text-indent: 0;
+  text-shadow: none;
+  text-transform: none;
+}
+
 /* ── caixa de hover ───────────────────────────────────────────────────────
    Uma só, por cima da página, no texto debaixo do mouse. Não encosta no elemento: contorno
    e ::after postos nele brigavam com o CSS do site e deixavam a tela toda tracejada. */
@@ -28,26 +40,13 @@
   pointer-events: none;
 }
 .ce-caixa[data-aberto='1'] { display: block; }
-.ce-caixa span {
-  position: absolute;
-  left: -1px;
-  bottom: calc(100% + 4px);
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: var(--ce-card);
-  color: var(--ce-fg);
-  box-shadow: 0 0 0 1px var(--ce-line);
-  font: 11px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
-  white-space: nowrap;
-}
-.ce-caixa[data-perto='baixo'] span { bottom: auto; top: calc(100% + 4px); }
 [data-ce-editando] {
   outline: 1px solid currentColor !important;
   outline-offset: 3px;
   border-radius: 2px;
   cursor: text;
 }
-body:not(.ce-off) [data-copy]:not([data-copy-attr]) { cursor: text; }
+body:not(.ce-off) [data-copy]:not([data-copy-attr]):not([data-ce-editando]) { cursor: default; }
 
 /* ── barra v2 (PLAN-BARRA-V2.md) ──────────────────────────────────────────
    Pílula vertical de ícones, no canto que a pessoa escolher (arrastando o menu). Cinza e
@@ -248,7 +247,7 @@ body[data-ce-lado='esquerda'] .ce-ajuda { left: 72px; }
 .ce-ajuda dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0; align-items: center; }
 .ce-ajuda dd { margin: 0; color: var(--ce-muted); }
 
-.ce-off .ce-caixa { display: none; }
+.ce-off :is(.ce-caixa, .ce-sel, .ce-props) { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .ce-bt,
@@ -468,10 +467,6 @@ body[data-ce-lado='esquerda'] .ce-ajuda { left: 72px; }
   outline-offset: 2px;
   cursor: crosshair !important;
 }
-.ce-comentado {
-  outline: 1px dotted var(--ce-muted);
-  outline-offset: 4px;
-}
 .ce-nota {
   position: fixed;
   z-index: 10002;
@@ -581,7 +576,7 @@ body[data-ce-lado='esquerda'] .ce-ajuda { left: 72px; }
 /* ── alça de largura ────────────────────────────────────────────────────── */
 .ce-alca {
   position: fixed;
-  z-index: 10002;
+  z-index: 9998;
   display: none;
   width: 6px;
   height: 20px;
@@ -1235,3 +1230,273 @@ body[data-ce-lado='esquerda'] .ce-painel {
 .ce-painel:not([data-aberto='1']),
 .ce-regua-painel:not([data-aberto='1']),
 .ce-fila:not([data-aberto='1']) { box-shadow: none; }
+
+/* ── seleção, medidas e propriedades ─────────────────────────────────────────────────── */
+.ce-sel {
+  position: fixed;
+  z-index: 9997;
+  display: none;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.ce-sel[data-aberto='1'] { display: block; }
+.ce-sel span {
+  position: absolute;
+  right: -2px;
+  top: calc(100% + 5px);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--ce-card);
+  box-shadow: 0 0 0 1px var(--ce-line);
+  color: var(--ce-fg);
+  font: 11px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ce-medidas { position: fixed; inset: 0; z-index: 9997; pointer-events: none; }
+.ce-medidas i, .ce-medidas u { position: fixed; display: block; }
+.ce-medidas i { background: #e5383b; }
+.ce-medidas u { box-sizing: border-box; border: 1px dashed #e5383b; }
+.ce-medidas b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #c1121f;
+  color: #fff;
+  font: 600 11px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.ce-props {
+  position: fixed;
+  z-index: 9999;
+  top: 12px;
+  display: none;
+  box-sizing: border-box;
+  width: 240px;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  background: var(--ce-card);
+  border: 1px solid var(--ce-line);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  color: var(--ce-fg);
+  font: 12px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  text-align: left;
+  letter-spacing: normal;
+}
+.ce-props[data-aberto='1'] { display: block; }
+.ce-props[data-lado='direita'] { right: 16px; }
+.ce-props[data-lado='esquerda'] { left: 16px; }
+body[data-ce-lado='direita'] .ce-props[data-lado='direita'] { right: 72px; }
+body[data-ce-lado='esquerda'] .ce-props[data-lado='esquerda'] { left: 72px; }
+body:has(:is(.ce-painel, .ce-fila, .ce-regua-painel)[data-aberto='1']) .ce-props { display: none; }
+.ce-props header { display: flex; align-items: center; gap: 2px; padding: 8px 8px 8px 14px; }
+.ce-props header b { flex: 1; overflow: hidden; font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.ce-props .ce-bt { width: 30px; height: 30px; flex: none; }
+.ce-props > p { margin: 0; padding: 0 14px 10px; color: var(--ce-muted); }
+.ce-props section { display: grid; gap: 8px; margin: 0; padding: 12px 14px 14px; background: none; border-top: 1px solid var(--ce-line); }
+.ce-props section p { margin: 0; color: var(--ce-muted); }
+.ce-props h3 { margin: 0; color: var(--ce-fg); font: 500 12px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: normal; text-transform: none; }
+.ce-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ce-num, .ce-props select {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: #222226;
+  color: var(--ce-fg);
+  font: inherit;
+}
+.ce-props select { padding: 0 6px; }
+.ce-num span { padding-left: 8px; color: var(--ce-muted); cursor: ew-resize; line-height: 28px; user-select: none; touch-action: none; }
+.ce-num span:hover { color: var(--ce-fg); }
+.ce-num input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  outline: none;
+}
+.ce-num:focus-within, .ce-props select:focus-visible { border-color: var(--ce-muted); }
+.ce-props .ce-op[aria-pressed='true'] { background: var(--ce-fg); color: var(--ce-card) !important; }
+.ce-props .ce-op { background: none; }
+.ce-props .ce-cor[aria-pressed='true'] { outline: 2px solid var(--ce-fg); outline-offset: 2px; }
+.ce-props :is(.ce-op, .ce-cor):focus-visible { outline: 2px solid var(--ce-fg); outline-offset: 2px; }
+@media (max-width: 700px) {
+  .ce-props, body[data-ce-lado] .ce-props[data-lado] { top: auto; bottom: 12px; left: 12px; right: 72px; width: auto; max-height: 38vh; }
+}
+
+/* ── pedir, agente trabalhando, pronto, primeiros passos ─────────────────────────────── */
+.ce-acao {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ce-fg);
+  color: var(--ce-card);
+  font: 500 12px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+.ce-acao:disabled { background: #222226; color: var(--ce-muted); cursor: default; }
+.ce-acao:focus-visible, .ce-pronto button:focus-visible, .ce-comeco button:focus-visible, .ce-ideias button:focus-visible { outline: 2px solid var(--ce-fg); outline-offset: 2px; }
+.ce-pedir textarea, .ce-pronto input {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--ce-line);
+  border-radius: 8px;
+  background: #0d0d10;
+  color: var(--ce-fg);
+  font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  outline: none;
+  resize: none;
+  field-sizing: content;
+  max-height: 160px;
+}
+.ce-pedir textarea::placeholder, .ce-pronto input::placeholder { color: var(--ce-muted); opacity: 1; }
+.ce-pedir textarea:focus, .ce-pronto input:focus { border-color: var(--ce-muted); }
+.ce-ideias { display: flex; flex-wrap: wrap; gap: 4px; }
+.ce-pedir:has(textarea:not(:placeholder-shown)) .ce-ideias { display: none; }
+.ce-ideias button {
+  padding: 4px 9px;
+  border: 1px solid var(--ce-line);
+  border-radius: 999px;
+  background: none;
+  color: var(--ce-muted);
+  font: 12px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+.ce-ideias button:hover { border-color: var(--ce-muted); color: var(--ce-fg); }
+.ce-medidas .ce-parecido { border: 2px dashed currentColor; border-radius: 4px; }
+
+.ce-obra { position: fixed; inset: 0; z-index: 9998; pointer-events: none; }
+.ce-obra > div {
+  position: fixed;
+  box-sizing: border-box;
+  border-radius: 8px;
+  overflow: visible;
+}
+/* A luz corre pela borda: dá pra ver de longe onde o agente está mexendo. */
+@property --ce-volta { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.ce-obra > div::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--ce-volta), color-mix(in srgb, currentColor 18%, transparent) 0 55%, currentColor 85%, color-mix(in srgb, currentColor 18%, transparent) 100%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: ce-volta 1.8s linear infinite;
+}
+@keyframes ce-volta { to { --ce-volta: 360deg; } }
+.ce-obra p {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 3px 3px 3px 12px;
+  border-radius: 999px;
+  background: var(--ce-card);
+  box-shadow: 0 0 0 1px var(--ce-line), 0 6px 20px rgba(0, 0, 0, 0.35);
+  color: var(--ce-fg);
+  font: 12px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.ce-obra > div[data-baixo='1'] p { bottom: auto; top: calc(100% + 6px); }
+.ce-obra button, .ce-pronto button, .ce-comeco button {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ce-muted);
+  font: 12px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+.ce-obra button:hover, .ce-pronto button:hover, .ce-comeco button:hover { background: #222226; color: var(--ce-fg); }
+
+.ce-pronto {
+  position: fixed;
+  z-index: 10001;
+  display: none;
+  box-sizing: border-box;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  padding: 14px;
+  background: var(--ce-card);
+  border: 1px solid var(--ce-line);
+  border-radius: 14px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.4);
+  color: var(--ce-fg);
+  font: 13px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  text-align: left;
+}
+.ce-pronto[data-aberto='1'] { display: block; animation: ce-chega 0.22s cubic-bezier(0.32, 0.72, 0, 1); }
+@keyframes ce-chega { from { opacity: 0; translate: 0 6px; } }
+.ce-pronto b { font-weight: 600; }
+.ce-pronto p { margin: 2px 0 12px; color: var(--ce-muted); overflow-wrap: anywhere; }
+.ce-pronto div { display: flex; justify-content: flex-end; gap: 2px; margin-top: 10px; }
+.ce-pronto button { height: 30px; }
+.ce-pronto .ce-antes { margin-left: -10px; margin-right: auto; }
+.ce-pronto .ce-sim, .ce-pronto .ce-sim:hover { background: var(--ce-fg); color: var(--ce-card); }
+.ce-antes, .ce-ap-antes { touch-action: none; user-select: none; }
+.ce-foto { position: fixed; inset: 0; z-index: 9999; display: none; background: top left / 100% auto no-repeat; pointer-events: none; }
+.ce-foto[data-aberto='1'] { display: block; }
+
+.ce-comeco {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 9999;
+  display: none;
+  width: 300px;
+  box-sizing: border-box;
+  padding: 14px 14px 10px;
+  background: var(--ce-card);
+  border: 1px solid var(--ce-line);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  color: var(--ce-fg);
+  font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  text-align: left;
+}
+body[data-ce-lado='esquerda'] .ce-comeco { left: auto; right: 16px; }
+.ce-comeco[data-aberto='1'] { display: block; }
+.ce-comeco b { font-weight: 600; }
+.ce-comeco ol { display: grid; gap: 6px; margin: 10px 0 8px; padding: 0; list-style: none; }
+.ce-comeco li { display: flex; align-items: center; gap: 8px; margin: 0; }
+.ce-comeco li[data-feito='1'] { color: var(--ce-muted); }
+.ce-comeco i { display: grid; place-items: center; flex: none; width: 18px; height: 18px; box-sizing: border-box; border: 1px solid var(--ce-muted); border-radius: 50%; }
+.ce-comeco li[data-feito='1'] i { border-color: var(--ce-fg); background: var(--ce-fg); color: var(--ce-card); }
+.ce-comeco i svg { width: 11px; height: 11px; }
+.ce-comeco button { margin-left: -10px; }
+.ce-off :is(.ce-comeco) { display: none; }
+@media (max-width: 700px) {
+  .ce-comeco { width: auto; right: 72px; }
+  body:has(:is(.ce-props, .ce-pronto, .ce-aplicar)[data-aberto='1']) .ce-comeco { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ce-obra > div::before { animation: none; background: currentColor; }
+  .ce-pronto[data-aberto='1'] { animation: none; }
+}

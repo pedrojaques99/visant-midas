@@ -20,7 +20,7 @@ const COPY = {
   'aba.texto': 'Apareceu depois',
   'fim.texto': 'Lá embaixo',
 };
-const PAGINA = `<!doctype html><html><head><style>body{font:16px sans-serif;margin:60px}
+const PAGINA = `<!doctype html><html><head><link rel="stylesheet" href="styles.css"><style>body{font:16px sans-serif;margin:60px}
 .up{text-transform:uppercase}.rola{height:120px;overflow:auto}.rola div{height:600px}</style></head><body>
 <p class="up"><span data-copy="hero.rotulo">Carteira de membro</span></p>
 <h1 class="titulo" data-copy="hero.titulo">Título velho</h1>
@@ -31,6 +31,7 @@ const PAGINA = `<!doctype html><html><head><style>body{font:16px sans-serif;marg
 <main></main>
 </body></html>`;
 
+const CSS0 = ':root {\n  --tinta: #112233;\n  --azul: #0000ff;\n}\n.titulo {\n  color: red;\n  font-size: clamp(20px, 5vw, 40px);\n}\n';
 let nav, server, base, root, semChrome;
 const lerCopy = (arq = 'copy.json') => JSON.parse(readFileSync(join(root, arq), 'utf8'));
 
@@ -45,7 +46,24 @@ before(async () => {
   mkdirSync(join(root, 'docs'));
   writeFileSync(join(root, 'index.html'), PAGINA);
   writeFileSync(join(root, 'outra.html'), PAGINA);
-  writeFileSync(join(root, 'styles.css'), '.titulo {\n  color: red;\n}\n');
+  /* Faz o papel do Claude Code: mesmos eventos, uma edição de verdade. */
+  writeFileSync(
+    join(root, 'agente-falso.mjs'),
+    `import { readFileSync, writeFileSync } from 'node:fs';
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+let p = ''; for await (const c of process.stdin) p += c;
+const diz = (o) => console.log(JSON.stringify(o));
+const usa = (name, input) => diz({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input }] } });
+usa('Read', { file_path: 'styles.css' }); await espera(500);
+if (p.includes('DEMORA')) await espera(20000);
+if (!p.includes('PERGUNTA')) {
+  usa('Edit', { file_path: 'styles.css', old_string: 'red', new_string: 'green' });
+  await espera(100);
+  writeFileSync('styles.css', readFileSync('styles.css', 'utf8').replace('red', 'green'));
+}
+diz({ type: 'result', is_error: false, result: 'Deixei o título verde.' });
+`
+  );
   server = criarServidor(
     root,
     htmlJson(root, {
@@ -54,6 +72,7 @@ before(async () => {
         { copy: 'outra.json', html: 'outra.html' },
       ],
       css: 'styles.css',
+      agente: { comando: [process.execPath, join(root, 'agente-falso.mjs')] },
     })
   );
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -70,6 +89,7 @@ const caso = (nome, fn) =>
     if (semChrome) return t.skip('sem Chrome');
     writeFileSync(join(root, 'copy.json'), JSON.stringify(COPY, null, 2) + '\n');
     writeFileSync(join(root, 'outra.json'), JSON.stringify({ ...COPY, 'hero.titulo': 'Título da outra' }, null, 2) + '\n');
+    writeFileSync(join(root, 'styles.css'), CSS0);
     const p = await nav.newPage({ viewport: { width: 1200, height: 800 } });
     const erros = [];
     p.on('pageerror', (e) => erros.push(e.message));
@@ -97,7 +117,7 @@ const ate = async (f, ms = 3000) => {
 };
 
 caso('clica, digita, Enter: grava no arquivo; Ctrl+Z devolve', async (p) => {
-  await p.click(alvo('hero.titulo'));
+  await p.dblclick(alvo('hero.titulo'));
   await p.keyboard.press('Control+A');
   await p.keyboard.type('Título novo');
   await p.keyboard.press('Enter');
@@ -110,7 +130,7 @@ caso('clica, digita, Enter: grava no arquivo; Ctrl+Z devolve', async (p) => {
 });
 
 caso('Esc cancela sem gravar', async (p) => {
-  await p.click(alvo('hero.titulo'));
+  await p.dblclick(alvo('hero.titulo'));
   await p.keyboard.type('xxx');
   await p.keyboard.press('Escape');
   assert.equal(await p.textContent(alvo('hero.titulo')), 'Título velho');
@@ -118,7 +138,7 @@ caso('Esc cancela sem gravar', async (p) => {
 });
 
 caso('rótulo em maiúscula por CSS grava como foi escrito', async (p) => {
-  await p.click(alvo('hero.rotulo'));
+  await p.dblclick(alvo('hero.rotulo'));
   await p.keyboard.press('End');
   await p.keyboard.type(' novo');
   await p.keyboard.press('Enter');
@@ -126,7 +146,7 @@ caso('rótulo em maiúscula por CSS grava como foi escrito', async (p) => {
 });
 
 caso('frase com variável abre o texto do arquivo e mantém a variável', async (p) => {
-  await p.click(alvo('hero.sub'));
+  await p.dblclick(alvo('hero.sub'));
   await p.waitForSelector('.ce-campo[data-aberto="1"]');
   assert.equal(await p.inputValue('.ce-campo textarea'), 'Olá, {nome}');
   await p.fill('.ce-campo textarea', 'Oi, {nome}');
@@ -136,7 +156,7 @@ caso('frase com variável abre o texto do arquivo e mantém a variável', async 
 
 caso('botão edita no campo, mantém o ícone e não dispara o clique', async (p) => {
   await p.evaluate(() => (document.querySelector('#b').onclick = () => (window.clicou = 1)));
-  await p.click(alvo('hero.botao'));
+  await p.dblclick(alvo('hero.botao'));
   await p.waitForSelector('.ce-campo[data-aberto="1"]');
   await p.fill('.ce-campo textarea', 'Acessar');
   await p.keyboard.press('Enter');
@@ -147,7 +167,7 @@ caso('botão edita no campo, mantém o ícone e não dispara o clique', async (p
 
 caso('texto que apareceu depois também edita', async (p) => {
   await p.evaluate(() => (document.querySelector('main').innerHTML = '<p data-copy="aba.texto">Apareceu depois</p>'));
-  await p.click(alvo('aba.texto'));
+  await p.dblclick(alvo('aba.texto'));
   await p.keyboard.press('Control+A');
   await p.keyboard.type('Editado');
   await p.keyboard.press('Enter');
@@ -160,7 +180,7 @@ caso('trocou de rota sem recarregar: grava no arquivo da página nova', async (p
     document.querySelector(k).textContent = 'Título da outra';
   }, alvo('hero.titulo'));
   await p.waitForTimeout(600);
-  await p.click(alvo('hero.titulo'));
+  await p.dblclick(alvo('hero.titulo'));
   await p.keyboard.press('Control+A');
   await p.keyboard.type('Outra editada');
   await p.keyboard.press('Enter');
@@ -170,7 +190,7 @@ caso('trocou de rota sem recarregar: grava no arquivo da página nova', async (p
 
 caso('save recusado: a tela volta, e o que foi digitado fica no campo com o motivo', async (p) => {
   await p.route('**/__copy/salvar', (r) => r.fulfill({ status: 400, json: { erro: 'mudou no disco' } }));
-  await p.click(alvo('hero.titulo'));
+  await p.dblclick(alvo('hero.titulo'));
   await p.keyboard.press('Control+A');
   await p.keyboard.type('Perdido?');
   await p.keyboard.press('Enter');
@@ -190,7 +210,7 @@ caso('rolagem de um painel interno esconde a caixa', async (p) => {
 
 caso('alteração pendente não estica a barra, e aplicar grava no CSS', async (p) => {
   const antes = (await p.locator('.ce-barra').boundingBox()).width;
-  await p.hover(alvo('hero.titulo'));
+  await p.click(alvo('hero.titulo'));
   const a = await p.locator('.ce-alca-espaco').boundingBox();
   await p.mouse.move(a.x + 5, a.y + 3);
   await p.mouse.down();
@@ -203,7 +223,7 @@ caso('alteração pendente não estica a barra, e aplicar grava no CSS', async (
 });
 
 caso('pausado: o link navega; depois do F5 continua pausado', async (p) => {
-  await p.click(alvo('card.texto'));
+  await p.dblclick(alvo('card.texto'));
   assert.match(p.url(), /index/);
   await p.keyboard.press('Escape');
   await p.keyboard.press('e');
@@ -230,7 +250,7 @@ caso('ponte: a chave invisível não vai pro arquivo, e texto trocado perde a ma
   await p.goto(base + '/app.html');
   await p.waitForSelector('.ce-barra');
   await p.evaluate(() => (window.no = document.querySelector('h1').firstChild));
-  await p.click('h1');
+  await p.dblclick('h1');
   await p.keyboard.press('End');
   await p.keyboard.press('Backspace');
   await p.keyboard.press('Enter');
@@ -242,4 +262,109 @@ caso('ponte: a chave invisível não vai pro arquivo, e texto trocado perde a ma
   assert.equal(await p.getAttribute('h1', 'data-copy'), 'hero.titulo');
   await p.evaluate(() => (window.no.nodeValue = 'Nome da pessoa'));
   await p.waitForFunction(() => !document.querySelector('h1').dataset.copy);
+});
+
+const css = () => readFileSync(join(root, 'styles.css'), 'utf8');
+caso('um clique seleciona sem editar; Enter edita; Esc solta', async (p) => {
+  await p.click(alvo('hero.titulo'));
+  await p.waitForSelector('.ce-props[data-aberto="1"] .ce-num');
+  assert.equal(await p.locator('[data-ce-editando]').count(), 0);
+  await p.keyboard.press('Enter');
+  await p.waitForSelector('[data-ce-editando]');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('.ce-props[data-aberto="0"]', { state: 'attached' });
+});
+
+caso('Tab vai pro próximo texto; Shift+Enter sobe pro bloco de fora', async (p) => {
+  await p.click(alvo('hero.rotulo'));
+  await p.keyboard.press('Tab');
+  await p.waitForFunction(() => document.querySelector('.ce-props header b')?.textContent === 'Título velho');
+  await p.click(alvo('hero.rotulo'));
+  await p.keyboard.press('Shift+Enter');
+  await p.waitForFunction(() => document.querySelector('.ce-props header b')?.textContent === 'Bloco');
+});
+
+caso('tamanho pelo painel: prévia, um passo de desfazer, e o clamp continua clamp', async (p) => {
+  const tam = () => p.evaluate(() => getComputedStyle(document.querySelector('h1')).fontSize);
+  await p.click(alvo('hero.titulo'));
+  const campo = p.locator('.ce-num[data-prop="font-size"]');
+  const r = await campo.locator('span').boundingBox();
+  await p.mouse.move(r.x + 10, r.y + 10);
+  await p.mouse.down();
+  await p.mouse.move(r.x + 70, r.y + 10, { steps: 6 });
+  await p.mouse.up();
+  assert.equal(await tam(), '60px');
+  await p.keyboard.press('Control+Z');
+  await ate(async () => assert.equal(await tam(), '40px'));
+  await campo.locator('input').fill('60');
+  await p.keyboard.press('Enter');
+  assert.equal(await tam(), '60px');
+  await p.click('.ce-ap-sim');
+  await ate(() => assert.match(css(), /font-size: clamp\(30px, 7.5vw, 60px\);/));
+});
+
+caso('cor pelo painel grava o token', async (p) => {
+  await p.click(alvo('hero.titulo'));
+  await p.click('.ce-cor[title="azul"]');
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('h1')).color), 'rgb(0, 0, 255)');
+  await p.click('.ce-ap-sim');
+  await ate(() => assert.match(css(), /color: var\(--azul\);/));
+});
+
+caso('Alt mede a distância entre dois elementos', async (p) => {
+  await p.click(alvo('hero.titulo'));
+  await p.hover(alvo('hero.sub'));
+  await p.keyboard.down('Alt');
+  await p.waitForSelector('.ce-medidas b');
+  const certo = await p.evaluate(() => {
+    const y = (k) => document.querySelector(`[data-copy="${k}"]`).getBoundingClientRect();
+    return String(Math.round(y('hero.sub').top - y('hero.titulo').bottom));
+  });
+  assert.equal(await p.textContent('.ce-medidas b'), certo);
+  await p.keyboard.up('Alt');
+  await p.waitForFunction(() => !document.querySelector('.ce-medidas').childElementCount);
+});
+
+caso('pedido: o agente mexe, o cartão conta o que mudou, e desfazer devolve o arquivo', async (p) => {
+  await p.click(alvo('hero.titulo'));
+  await p.fill('.ce-pedir textarea', 'Deixa verde');
+  await p.keyboard.press('Enter');
+  await p.waitForSelector('.ce-obra > div p');
+  await p.waitForSelector('.ce-pronto[data-aberto="1"]', { timeout: 15000 });
+  assert.match(await p.textContent('.ce-pronto'), /Deixei o título verde/);
+  assert.match(css(), /green/);
+  await p.click('.ce-pronto button:text("Desfazer")');
+  await ate(() => assert.equal(css(), CSS0));
+});
+
+caso('parar o agente no meio não muda nada', async (p) => {
+  await p.click(alvo('hero.titulo'));
+  await p.fill('.ce-pedir textarea', 'DEMORA');
+  await p.click('.ce-pedir .ce-acao');
+  await p.click('.ce-obra button', { timeout: 8000 });
+  await p.waitForSelector('.ce-pronto[data-aberto="1"] b:text("Parei")', { timeout: 8000 });
+  assert.equal(css(), CSS0);
+});
+
+caso('ajustou um, repete nos parecidos, e um Ctrl+Z volta todos', async (p) => {
+  await p.evaluate(() => (document.querySelector('main').innerHTML = '<h4 class="um" data-copy="x.a">Um</h4><h4 class="dois" data-copy="x.b">Dois</h4><h4 class="tres" data-copy="x.c">Três</h4>'));
+  const tam = () => p.$$eval('h4', (x) => x.map((e) => getComputedStyle(e).fontSize));
+  await p.click('.um');
+  await p.fill('.ce-num[data-prop="font-size"] input', '30');
+  await p.keyboard.press('Enter');
+  await p.click('.ce-repetir .ce-acao');
+  assert.deepEqual(await tam(), ['30px', '30px', '30px']);
+  await p.keyboard.press('Control+Z');
+  await ate(async () => assert.deepEqual(await tam(), ['30px', '16px', '16px']));
+});
+
+caso('POST de outro site é recusado', async () => {
+  const r = await fetch(base + '/__copy/salvar', {
+    method: 'POST',
+    headers: { origin: 'https://outro-site.com' },
+    body: JSON.stringify({ pagina: '/index.html', chave: 'hero.titulo', valor: 'invadido' }),
+  });
+  assert.equal(r.status, 403);
+  assert.equal(lerCopy()['hero.titulo'], 'Título velho');
 });

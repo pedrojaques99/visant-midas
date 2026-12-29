@@ -186,6 +186,8 @@ export function criar(root, op = {}) {
     salvar,
     tokens: () => (CSS && existsSync(CSS) ? listarTokens({ css: CSS, origem: T.origem }) : []),
     token: (dados) => (CSS ? salvarToken(dados, { root, css: CSS, origem: T.origem, aoGravar: T.aoGravar, checar: T.checar }) : { erro: AVISO }),
+    agente: op.agente,
+    origens: op.origens,
     estilo: (dados) =>
       estiloNaFila(dados, {
         css: CSS && existsSync(CSS) ? CSS : null,

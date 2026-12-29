@@ -137,6 +137,8 @@ export function criar(root, op = {}) {
     salvar: () => ({ status: 409, corpo: SO_COMENTARIO }),
     tokens: () => [],
     token: () => SO_COMENTARIO,
+    agente: op.agente,
+    origens: op.origens,
     estilo: () => SO_COMENTARIO,
     aoSubir,
     portaOcupada: (p) => `A porta ${p} já está ocupada. Troque a \`porta\` no copy-edit.config.mjs ou use 0.`,

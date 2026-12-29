@@ -259,6 +259,8 @@ export function criar(root, op = {}) {
     salvar,
     tokens,
     token,
+    agente: op.agente,
+    origens: op.origens,
     estilo,
     aoSubir,
     portaOcupada: (pt) => `A porta ${pt} está ocupada. Rode com COPY_EDIT_PORTA=<outra>.`,

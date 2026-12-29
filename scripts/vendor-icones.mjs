@@ -35,6 +35,10 @@ const ICONES = {
   apagar: 'trash',
   rabiscar: 'scribble',
   microfone: 'microphone',
+  esquerda: 'text-align-left',
+  centro: 'text-align-center',
+  direita: 'text-align-right',
+  olho: 'eye',
 };
 
 const mapa = Object.fromEntries(

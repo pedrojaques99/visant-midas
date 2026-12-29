@@ -111,7 +111,11 @@
     "enviar": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M231.87,114l-168-95.89A16,16,0,0,0,40.92,37.34L71.55,128,40.92,218.67A16,16,0,0,0,56,240a16.15,16.15,0,0,0,7.93-2.1l167.92-96.05a16,16,0,0,0,.05-27.89ZM56,224a.56.56,0,0,0,0-.12L85.74,136H144a8,8,0,0,0,0-16H85.74L56.06,32.16A.46.46,0,0,0,56,32l168,95.83Z\"/></svg>",
     "apagar": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z\"/></svg>",
     "rabiscar": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M205.67,189.66a14.61,14.61,0,0,0,0,20.68,8,8,0,0,1-11.32,11.32,30.64,30.64,0,0,1,0-43.32l9.38-9.37A14.63,14.63,0,0,0,183,148.28L116.28,215A30.63,30.63,0,0,1,73,171.72L171.72,73A14.63,14.63,0,0,0,151,52.28L84.28,119A30.63,30.63,0,0,1,41,75.72L82.34,34.34A8,8,0,0,1,93.65,45.66L52.27,87A14.63,14.63,0,0,0,73,107.72L139.72,41A30.63,30.63,0,0,1,183,84.28L84.28,183A14.63,14.63,0,0,0,105,203.72L171.72,137A30.63,30.63,0,0,1,215,180.28Z\"/></svg>",
-    "microfone": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z\"/></svg>"
+    "microfone": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z\"/></svg>",
+    "esquerda": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64Zm8,48H168a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16Zm176,24H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm-48,40H40a8,8,0,0,0,0,16H168a8,8,0,0,0,0-16Z\"/></svg>",
+    "centro": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64ZM64,96a8,8,0,0,0,0,16H192a8,8,0,0,0,0-16Zm152,40H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm-24,40H64a8,8,0,0,0,0,16H192a8,8,0,0,0,0-16Z\"/></svg>",
+    "direita": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64ZM216,96H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,40H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,40H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z\"/></svg>",
+    "olho": "<svg aria-hidden=\"true\" focusable=\"false\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z\"/></svg>"
   };
   /* ICONES:FIM */
 
@@ -128,7 +132,7 @@
     '<div class="ce-grupo">' +
     botao('ce-toggle', 'pausar', 'Pausar edição', 'E', 'aria-pressed="false"') +
     botao('ce-comentar', 'comentar', 'Comentar', 'C', 'aria-pressed="false"') +
-    botao('ce-chaves', 'textos', 'Textos sem cara', 'K') +
+    botao('ce-chaves', 'textos', 'Todos os textos', 'K') +
     botao('ce-regua', 'celular', 'Ver no celular', 'M') +
     botao('ce-desfazer', 'desfazer', 'Desfazer', '⌘Z', 'disabled') +
     '<span class="ce-sep" aria-hidden="true"></span>' +
@@ -382,7 +386,8 @@
     if (noCampo) fecharCampo(true);
     esconderCaixa();
     const chave = el.dataset.copy;
-    await carregarFonte();
+    /* Abre na hora com o que já se sabe: esperar a rede aqui comia as primeiras teclas. */
+    if (erro || fonte[chave] === undefined) await carregarFonte();
     const antes = fonte[chave] !== undefined ? limpar(fonte[chave]) : ler(el);
     noCampo = { el, chave, antes, inicial: valor ?? antes, erro };
     campoTxt.value = valor ?? antes;
@@ -448,6 +453,7 @@
     el.spellcheck = true;
     el.dataset.ceEditando = '1';
     esconderCaixa();
+    seguir();
     mirarRegua(el.dataset.copy);
   }
   function fecharTexto(gravar) {
@@ -463,6 +469,7 @@
     for (const [nome, v] of [['contenteditable', x.attr], ['spellcheck', x.spell]])
       v === null ? el.removeAttribute(nome) : el.setAttribute(nome, v);
     if (document.activeElement === el) el.blur();
+    seguir();
     if (!gravar || valor === x.antes) return;
     if (!valor) return diz('Texto vazio não grava. Pra tirar a linha, comenta (C) e pede pro agente.', 'erro');
     /* `antes` é o do arquivo quando ele bate com a tela: espaço e quebra vêm de lá. */
@@ -492,6 +499,7 @@
 
   /* Teclado e busca: abre a edição do jeito certo pra cada elemento. */
   function editar(el) {
+    if (sel !== el) selecionar(el);
     if (ehControle(el) || ehModelo(el)) return abrirCampo(el);
     abrirTexto(el);
     el.focus();
@@ -504,9 +512,7 @@
      tracejada, e o ::after apagava o do próprio site. */
   const caixa = document.createElement('div');
   caixa.className = 'ce-caixa';
-  caixa.innerHTML = '<span></span>';
   document.body.append(caixa);
-  const caixaRotulo = caixa.querySelector('span');
   let naCaixa = null;
   let caixaT = null;
   function mostrarCaixa(el) {
@@ -515,12 +521,7 @@
     naCaixa = el;
     const r = el.getBoundingClientRect();
     caixa.style.cssText = `left:${r.left - 4}px;top:${r.top - 3}px;width:${r.width + 8}px;height:${r.height + 6}px;color:${getComputedStyle(el).color}`;
-    caixa.dataset.perto = r.top < 28 ? 'baixo' : 'cima';
-    caixaRotulo.textContent = el.dataset.copy + (ehModelo(el) ? ' · com variável' : '');
     caixa.dataset.aberto = '1';
-    const alcas = !ehControle(el) && !!alvoEstilo(el);
-    if (alcas) (porAlca(el), porAlcaEspaco(el));
-    else esconderAlcas();
   }
   function esconderAlcas() {
     if (arrastando || espacando) return;
@@ -532,7 +533,6 @@
     caixaT = null;
     naCaixa = null;
     caixa.dataset.aberto = '0';
-    esconderAlcas();
   }
 
   /* ── comentário pra IA ───────────────────────────────────────────────────
@@ -541,7 +541,7 @@
      pedido: uma linha em docs/COMENTARIOS-IA.md com rota e seletor, que o
      Claude executa depois com o `npm run check` como juiz. */
   const UI =
-    '.ce-barra, .ce-aplicar, .ce-caixa, .ce-dica, .ce-painel, .ce-regua-painel, .ce-recado, .ce-campo, .ce-nota, .ce-fila, .ce-pinos, .ce-paleta, .ce-ajuda, .ce-alca, .ce-tela, .ce-previa';
+    '.ce-barra, .ce-aplicar, .ce-caixa, .ce-sel, .ce-medidas, .ce-props, .ce-obra, .ce-pronto, .ce-comeco, .ce-foto, .ce-dica, .ce-painel, .ce-regua-painel, .ce-recado, .ce-campo, .ce-nota, .ce-fila, .ce-pinos, .ce-paleta, .ce-ajuda, .ce-alca, .ce-tela, .ce-previa';
 
   /* Seletor curto e estável: para no primeiro id ou data-copy, e usa
      nth-of-type só quando há irmão do mesmo tipo. */
@@ -646,7 +646,7 @@
   const aplicarBox = document.createElement('div');
   aplicarBox.className = 'ce-aplicar';
   aplicarBox.innerHTML =
-    '<b></b><button class="ce-ap-sim">aplicar</button><button class="ce-ap-nao">descartar</button>';
+    '<b></b><button class="ce-ap-antes">Segura pra ver o antes</button><button class="ce-ap-nao">Descartar</button><button class="ce-ap-sim">Aplicar</button>';
   /* Fora da barra: dentro dela, que é uma pílula vertical estreita, os botões a esticavam
      até virar um balão por cima da página. */
   document.body.append(aplicarBox);
@@ -659,8 +659,11 @@
       if (p.tipo === 'estilo') css += `${p.seletor} { ${p.prop}: ${p.valor} !important; }`;
     }
     preview.textContent = css;
+    seguir();
     const n = pendentes.size;
     aplicarBox.dataset.aberto = n ? '1' : '0';
+    if (n) document.body.dataset.cePend = '1';
+    else delete document.body.dataset.cePend;
     aplicarBox.querySelector('b').textContent = n === 1 ? '1 alteração' : n + ' alterações';
     botaoDesfazer().disabled = pilha.length === 0;
   }
@@ -677,6 +680,7 @@
     pilha.push({ tipo: 'visual', itens });
     for (const v of novos) pendentes.set(v.chave, v);
     pintar();
+    passo('ajustar');
   }
 
   let aplicando = false;
@@ -684,13 +688,18 @@
     if (aplicando) return;
     aplicando = true;
     const itens = [...pendentes.values()];
+    if (porChave() && agente.disponivel) {
+      await aplicarComAgente(itens);
+      aplicando = false;
+      return;
+    }
     const erros = [];
     let naFila = 0;
     for (const p of itens) {
       const r =
         p.tipo === 'token'
           ? await postar('/__copy/token', { nome: p.nome, valor: p.valor })
-          : await postar('/__copy/estilo', { seletor: p.seletor, prop: p.prop, valor: p.valor });
+          : await postar('/__copy/estilo', { seletor: p.seletor, prop: p.prop, valor: p.valor, escala: p.escala });
       if (r.erro) erros.push(r.erro);
       else {
         if (/COMENTARIOS-IA/.test(r.arquivo || '')) naFila++;
@@ -729,11 +738,15 @@
     pendentes.clear();
     for (let i = pilha.length - 1; i >= 0; i--) if (pilha[i].tipo === 'visual') pilha.splice(i, 1);
     pintar();
-    if (alvoNota) montarCores(alvoNota);
+    montarProps();
     diz('Alterações descartadas');
   }
   aplicarBox.querySelector('.ce-ap-sim').onclick = aplicar;
   aplicarBox.querySelector('.ce-ap-nao').onclick = descartar;
+  segurar(aplicarBox.querySelector('.ce-ap-antes'), (antes) => {
+    preview.disabled = antes;
+    seguir();
+  });
   addEventListener('beforeunload', (e) => {
     if (pendentes.size || noCampo) e.preventDefault();
   });
@@ -751,92 +764,827 @@
     return '#' + [...pincel.getImageData(0, 0, 1, 1).data].slice(0, 3).map((n) => n.toString(16).padStart(2, '0')).join('');
   };
 
-  /* Uma linha por propriedade, todas no mesmo gesto: clicar na opção grava
-     `prop: var(--token)` no seletor do elemento, como pendência. */
-  function linhaOpcoes(el, seletor, prop, tokens, ativo, desenhar) {
+  /* ══ seleção e propriedades, com os gestos do Figma ═══════════════════════════════════
+     Clique seleciona, clique de novo edita o texto, Enter também edita, Esc solta,
+     Shift+Enter sobe pro elemento de fora, Tab anda entre os textos, Alt mede a distância. */
+  let sel = null;
+  let selChave = null;
+  let mouse = { x: 0, y: 0 };
+  const caixaSel = document.createElement('div');
+  caixaSel.className = 'ce-sel';
+  caixaSel.innerHTML = '<span></span>';
+  const medidas = document.createElement('div');
+  medidas.className = 'ce-medidas';
+  const props = document.createElement('aside');
+  props.className = 'ce-props';
+  props.setAttribute('aria-label', 'propriedades');
+  document.body.append(caixaSel, medidas, props);
+
+  /* O que o mouse aponta: o texto, se houver; senão o próprio elemento. Fundo que ocupa a
+     tela inteira não conta: clicar nele solta a seleção. */
+  function alvoDe(no) {
+    if (!no || !no.closest || no.closest(UI) || no.closest('input, textarea, select')) return null;
+    const texto = no.closest(ALVO);
+    if (texto) return texto;
+    const svg = no.closest('svg');
+    const el = svg || no;
+    const r = el.getBoundingClientRect();
+    if (el === document.body || el === document.documentElement || (r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.6)) return null;
+    return el;
+  }
+  const emLinha = (el) => getComputedStyle(el).display === 'inline';
+
+  function selecionar(el) {
+    if (props.contains(document.activeElement)) document.activeElement.blur();
+    sel = el;
+    selChave = el && el.matches(ALVO) ? el.dataset.copy : null;
+    esconderCaixa();
+    limparMedidas();
+    seguir();
+    montarProps();
+    if (el) {
+      passo('selecionar');
+      naMao = null;
+      pronto.dataset.aberto = '0';
+    }
+    if (selChave) mirarRegua(selChave);
+  }
+  /* A caixa acompanha o elemento: rolagem, texto novo, ou o React trocando o nó por outro. */
+  function seguir() {
+    if (sel && !sel.isConnected) {
+      sel = (selChave && daChave(selChave)[0]) || null;
+      montarProps();
+    }
+    const livre = sel && !editando && !comentando && ligado;
+    caixaSel.dataset.aberto = livre ? '1' : '0';
+    if (!livre) return esconderAlcas();
+    const r = sel.getBoundingClientRect();
+    caixaSel.style.cssText = `left:${r.left - 4}px;top:${r.top - 3}px;width:${r.width + 8}px;height:${r.height + 6}px;color:${getComputedStyle(sel).color}`;
+    caixaSel.firstChild.textContent = Math.round(r.width) + ' × ' + Math.round(r.height);
+    if (arrastando || espacando) return;
+    if (!noCampo && nota.dataset.aberto !== '1' && !emLinha(sel) && alvoEstilo(sel)) (porAlca(sel), porAlcaEspaco(sel));
+    else esconderAlcas();
+  }
+  setInterval(() => sel && seguir(), 250);
+
+  /* ── Alt: distância entre o selecionado e o que está sob o mouse ───────── */
+  const limparMedidas = () => medidas.childElementCount && medidas.replaceChildren();
+  function medir(no) {
+    limparMedidas();
+    const outro = alvoDe(no) || document.body;
+    if (!sel || outro === sel) return;
+    const a = sel.getBoundingClientRect();
+    const b = outro.getBoundingClientRect();
+    const risca = (x, y, w, h) => {
+      const px = Math.round(Math.max(w, h));
+      if (px < 1) return;
+      const d = document.createElement('i');
+      d.style.cssText = `left:${x}px;top:${y}px;width:${w || 1}px;height:${h || 1}px`;
+      const n = document.createElement('b');
+      n.textContent = px;
+      d.append(n);
+      medidas.append(d);
+    };
+    const contorno = document.createElement('u');
+    contorno.style.cssText = `left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;
+    medidas.append(contorno);
+    const meio = (i, f, i2, f2) => (Math.max(i, i2) < Math.min(f, f2) ? (Math.max(i, i2) + Math.min(f, f2)) / 2 : (i + f) / 2);
+    const cx = meio(a.left, a.right, b.left, b.right);
+    const cy = meio(a.top, a.bottom, b.top, b.bottom);
+    const dentro = (p, q) => p.left >= q.left - 1 && p.right <= q.right + 1 && p.top >= q.top - 1 && p.bottom <= q.bottom + 1;
+    if (dentro(a, b) || dentro(b, a)) {
+      const [m, M] = dentro(a, b) ? [a, b] : [b, a];
+      const mx = (m.left + m.right) / 2;
+      const my = (m.top + m.bottom) / 2;
+      risca(mx, M.top, 0, m.top - M.top);
+      risca(mx, m.bottom, 0, M.bottom - m.bottom);
+      risca(M.left, my, m.left - M.left, 0);
+      risca(m.right, my, M.right - m.right, 0);
+      return;
+    }
+    if (b.top >= a.bottom) risca(cx, a.bottom, 0, b.top - a.bottom);
+    else if (a.top >= b.bottom) risca(cx, b.bottom, 0, a.top - b.bottom);
+    if (b.left >= a.right) risca(a.right, cy, b.left - a.right, 0);
+    else if (a.left >= b.right) risca(b.right, cy, a.left - b.right, 0);
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Alt' || !sel || editando) return;
+    e.preventDefault(); /* no Windows, Alt sozinho abre o menu do navegador */
+    esconderCaixa();
+    medir(document.elementFromPoint(mouse.x, mouse.y));
+  });
+  document.addEventListener('keyup', (e) => {
+    if (e.key !== 'Alt') return;
+    if (sel) e.preventDefault();
+    limparMedidas();
+  });
+
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (!sel || !ligado || comentando || e.ctrlKey || e.metaKey || e.altKey || emCampo()) return;
+      const a = document.activeElement;
+      if (a && a !== document.body && a.closest(UI)) return;
+      const textos = () => editaveis().filter((el) => el.checkVisibility() && el.getBoundingClientRect().width);
+      let feito = true;
+      if (e.key === 'Enter' && e.shiftKey) {
+        const pai = sel.parentElement;
+        if (pai && alvoDe(pai) && pai !== document.body) selecionar(pai);
+      } else if (e.key === 'Enter' && sel.matches(ALVO)) editar(sel);
+      else if (e.key === 'Tab') {
+        const t = textos();
+        const i = t.indexOf(sel);
+        const prox = t[(i + (e.shiftKey ? -1 : 1) + t.length) % t.length];
+        if (prox) {
+          prox.scrollIntoView({ block: 'nearest' });
+          selecionar(prox);
+        }
+      } else feito = false;
+      if (feito) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    },
+    true
+  );
+
+  /* ── painel de propriedades ──────────────────────────────────────────────
+     Tudo é prévia até o "aplicar". Arrastar o nome do campo muda o valor, como no Figma;
+     seta pra cima e pra baixo também (Shift anda de 10 em 10). */
+  function mudar(el, prop, valor, extra) {
+    const alvo = seletorEstilo(el);
+    return { tipo: 'estilo', chave: 'estilo:' + alvo + ':' + prop, seletor: alvo, prop, valor, ...extra };
+  }
+  const PESOS = { 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'Semibold', 700: 'Bold', 800: 'Extrabold' };
+  const px = (v) => parseFloat(v) || 0;
+  const casas = (n) => String(Math.round(n * 100) / 100);
+  const CAMPOS = {
+    'max-width': { nome: 'Largura', le: (cs, el) => el.getBoundingClientRect().width, min: 40, max: 4000, passo: 1, valor: (n) => Math.round(n) + 'px' },
+    'font-size': { nome: 'Tamanho', le: (cs) => px(cs.fontSize), min: 8, max: 300, passo: 1, valor: (n) => Math.round(n) + 'px' },
+    'line-height': { nome: 'Linha', le: (cs) => (cs.lineHeight === 'normal' ? 1.2 : px(cs.lineHeight) / px(cs.fontSize)), min: 0.7, max: 3, passo: 0.05, valor: (n) => casas(n) },
+    'letter-spacing': { nome: 'Letras', un: '%', le: (cs) => (px(cs.letterSpacing) / px(cs.fontSize)) * 100, min: -20, max: 50, passo: 0.5, valor: (n) => casas(n / 100 === 0 ? 0 : n / 100).replace(/^(-?)0?\./, '$10.') + 'em' },
+    'margin-top': { nome: 'Acima', le: (cs) => px(cs.marginTop), min: 0, max: 400, passo: 4, valor: (n) => Math.round(n) + 'px' },
+    'margin-bottom': { nome: 'Abaixo', le: (cs) => px(cs.marginBottom), min: 0, max: 400, passo: 4, valor: (n) => Math.round(n) + 'px' },
+  };
+
+  /* Prévia contínua, com UM passo de desfazer no fim do gesto. */
+  function gesto(el, prop) {
+    const c = CAMPOS[prop];
+    const chave = 'estilo:' + seletorEstilo(el) + ':' + prop;
+    const anterior = pendentes.get(chave);
+    const base = px(getComputedStyle(el).fontSize) / ((anterior && anterior.escala) || 1);
+    let mexeu = false;
+    return {
+      vai(n) {
+        n = Math.min(c.max, Math.max(c.min, n));
+        mexeu = true;
+        const extra = prop === 'font-size' ? { escala: Math.round(n) / base } : undefined;
+        pendentes.set(chave, mudar(el, prop, c.valor(n), extra));
+        pintar();
+        return n;
+      },
+      fim() {
+        if (mexeu) pilha.push({ tipo: 'visual', itens: [{ chave, anterior }] });
+        pintar();
+        atualizarRepetir(el);
+        passo('ajustar');
+      },
+    };
+  }
+
+  function campoNum(el, prop) {
+    const c = CAMPOS[prop];
+    const atual = () => c.le(getComputedStyle(el), el);
+    const mostra = () => (i.value = casas(c.passo >= 1 ? Math.round(atual()) : atual()) + (c.un || ''));
+    const rot = document.createElement('label');
+    rot.className = 'ce-num';
+    rot.dataset.prop = prop;
+    rot.innerHTML = '<span></span><input type="text" inputmode="decimal" spellcheck="false">';
+    const nome = rot.firstChild;
+    const i = rot.lastChild;
+    nome.textContent = c.nome;
+    mostra();
+    let g = null;
+    let x0 = 0;
+    let v0 = 0;
+    nome.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      arrastou = false;
+      nome.setPointerCapture(e.pointerId);
+      g = gesto(el, prop);
+      x0 = e.clientX;
+      v0 = atual();
+    });
+    nome.addEventListener('pointermove', (e) => {
+      if (!g) return;
+      const passos = Math.round((e.clientX - x0) / 3) * (e.shiftKey ? 10 : 1);
+      if (!passos && !arrastou) return;
+      arrastou = true;
+      g.vai(v0 + passos * c.passo);
+      mostra();
+    });
+    let arrastou = false;
+    const solta = () => {
+      if (g) g.fim();
+      g = null;
+    };
+    /* Soltar o arraste não é clicar no nome (que levaria o foco pro número). */
+    nome.addEventListener('click', (e) => arrastou && e.preventDefault());
+    nome.addEventListener('pointerup', solta);
+    nome.addEventListener('pointercancel', solta);
+    const grava = () => {
+      const n = parseFloat(i.value.replace(',', '.'));
+      if (Number.isFinite(n) && Math.abs(n - atual()) > c.passo / 10) {
+        const h = gesto(el, prop);
+        h.vai(n);
+        h.fim();
+      }
+      mostra();
+    };
+    i.addEventListener('focus', () => i.select());
+    i.addEventListener('change', grava);
+    i.addEventListener('keydown', (e) => {
+      const d = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+      if (d) {
+        e.preventDefault();
+        const h = gesto(el, prop);
+        h.vai(atual() + d * c.passo * (e.shiftKey ? 10 : 1));
+        h.fim();
+        mostra();
+        i.select();
+      }
+      if (e.key === 'Enter') i.blur();
+      if (e.key === 'Escape') {
+        mostra();
+        i.blur();
+      }
+    });
+    return rot;
+  }
+  props.addEventListener('keydown', (e) => {
+    const comando = e.ctrlKey || e.metaKey;
+    if (comando && e.key.toLowerCase() === 'z' && e.target.matches('.ce-num input')) {
+      e.preventDefault();
+      e.stopPropagation();
+      return void desfazer();
+    }
+    if (!(comando && e.key.toLowerCase() === 'k')) e.stopPropagation();
+  });
+
+  function escolhas(el, prop, opcoes, ativo) {
     const linha = document.createElement('div');
     linha.className = 'ce-linha';
-    for (const t of tokens) {
+    linha.dataset.prop = prop;
+    for (const [valor, rotulo, monta] of opcoes) {
       const b = document.createElement('button');
-      b.title = '--' + t.nome;
-      b.dataset.ativo = ativo(t) ? '1' : '0';
-      desenhar(b, t);
+      b.type = 'button';
+      b.title = rotulo;
+      b.setAttribute('aria-label', rotulo);
+      b.setAttribute('aria-pressed', String(!!ativo(valor)));
+      monta(b);
       b.onclick = () => {
-        const chave = 'estilo:' + seletor + ':' + prop;
-        pender({ tipo: 'estilo', chave, seletor, prop, valor: `var(--${t.nome})` });
-        diz(`--${t.nome}. Aplica pra gravar.`);
-        setTimeout(() => montarCores(el), 0);
+        pender(mudar(el, prop, valor));
+        montarProps();
       };
       linha.append(b);
     }
     return linha;
   }
+  const secao = (titulo, ...filhos) => {
+    const d = document.createElement('section');
+    const h = document.createElement('h3');
+    h.textContent = titulo;
+    d.append(h, ...filhos.filter(Boolean));
+    return d;
+  };
+  const grade = (...f) => {
+    const d = document.createElement('div');
+    d.className = 'ce-grade';
+    d.append(...f);
+    return d;
+  };
 
-  /* Tamanho do token em px, medido no próprio documento: clamp() só resolve
-     com o viewport de verdade. */
-  function pxDoToken(nome) {
-    const s = document.createElement('span');
-    s.style.cssText = `position:absolute;visibility:hidden;font-size:var(--${nome})`;
-    document.body.append(s);
-    const px = parseFloat(getComputedStyle(s).fontSize);
-    s.remove();
-    return px;
+  /* Segurar o botão mostra o antes; soltar volta. Barra de espaço também. */
+  function segurar(bt, fn) {
+    const liga = (e) => {
+      if (e.type === 'keydown' && (e.key !== ' ' || e.repeat)) return;
+      e.preventDefault();
+      fn(true);
+      const solta = () => {
+        fn(false);
+        for (const n of ['pointerup', 'pointercancel', 'keyup', 'blur']) removeEventListener(n, solta, true);
+      };
+      for (const n of ['pointerup', 'pointercancel', 'keyup', 'blur']) addEventListener(n, solta, true);
+    };
+    bt.addEventListener('pointerdown', liga);
+    bt.addEventListener('keydown', liga);
   }
 
-  async function montarCores(el) {
-    if (!todosTokens) {
-      todosTokens = await fetch('/__copy/tokens')
-        .then((x) => x.json())
-        .then((r) => r.tokens)
-        .catch(() => []);
+  /* ── ensinar pelo exemplo ────────────────────────────────────────────────
+     Ajustou um na mão: os parecidos na página ganham o mesmo ajuste de uma vez. Parecido é
+     o mesmo tipo de elemento, com o mesmo estilo de texto antes do ajuste. */
+  function parecidos(el) {
+    const meu = seletorEstilo(el);
+    if (!meu) return [];
+    preview.disabled = true;
+    const jeito = (x) => {
+      const c = getComputedStyle(x);
+      return [x.tagName, c.fontSize, c.fontWeight, c.fontFamily, c.color, c.display].join('|');
+    };
+    const ref = jeito(el);
+    const vistos = new Set([meu]);
+    const achados = [];
+    for (const x of el.matches(ALVO) ? editaveis() : document.querySelectorAll(el.tagName)) {
+      if (x === el || x.closest(UI) || !x.getBoundingClientRect().width || jeito(x) !== ref) continue;
+      const s = seletorEstilo(x);
+      if (!s || vistos.has(s)) continue;
+      vistos.add(s);
+      achados.push(x);
     }
-    notaCores.innerHTML = '';
-    const seletor = seletorEstilo(el);
-    if (!seletor) {
-      notaCores.textContent = porChave() ? 'sem chave, peça pra IA' : 'sem classe, peça pra IA';
-      return;
-    }
-    const cs = getComputedStyle(el);
-    const cor = hex(cs.color);
-    const familia = cs.fontFamily.split(',')[0].replace(/['"]/g, '').trim();
-    const tamanho = parseFloat(cs.fontSize);
+    preview.disabled = false;
+    return achados;
+  }
+  const meusPendentes = (el) => [...pendentes.values()].filter((p) => p.tipo === 'estilo' && p.seletor === seletorEstilo(el));
+  function secaoRepetir(el) {
+    const meus = meusPendentes(el);
+    if (!meus.length) return null;
+    const outros = parecidos(el).filter((x) => {
+      const s = seletorEstilo(x);
+      return meus.some((m) => (pendentes.get('estilo:' + s + ':' + m.prop) || {}).valor !== m.valor);
+    });
+    if (!outros.length) return null;
+    const d = document.createElement('section');
+    d.className = 'ce-repetir';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ce-acao';
+    b.textContent = outros.length === 1 ? 'Repetir em 1 parecido' : `Repetir em ${outros.length} parecidos`;
+    const marcar = (sim) => medidas.replaceChildren(...(sim ? outros : []).map((x) => {
+      const r = x.getBoundingClientRect();
+      const u = document.createElement('u');
+      u.className = 'ce-parecido';
+      u.style.cssText = `left:${r.left - 4}px;top:${r.top - 3}px;width:${r.width + 8}px;height:${r.height + 6}px;color:${getComputedStyle(x).color}`;
+      return u;
+    }));
+    b.onpointerenter = b.onfocus = () => marcar(true);
+    b.onpointerleave = b.onblur = () => marcar(false);
+    b.onclick = () => {
+      marcar(false);
+      pender(...outros.flatMap((x) => meus.map((m) => mudar(x, m.prop, m.valor, m.escala ? { escala: m.escala } : undefined))));
+      montarProps();
+      diz(`Repetido em ${outros.length}. Ctrl+Z volta.`);
+    };
+    d.append(b);
+    return d;
+  }
+  function atualizarRepetir(el) {
+    if (sel !== el) return;
+    const velho = props.querySelector('.ce-repetir');
+    const novo = secaoRepetir(el);
+    if (velho) novo ? velho.replaceWith(novo) : velho.remove();
+    else if (novo) props.querySelector('.ce-pedir')?.after(novo);
+  }
 
-    notaCores.append(
-      linhaOpcoes(
-        el,
-        seletor,
-        'color',
-        todosTokens.filter((k) => /^#[0-9a-f]{6}$/i.test(k.valor)),
-        (t) => t.valor.toLowerCase() === cor,
-        (b, t) => {
-          b.className = 'ce-cor';
-          b.style.background = t.valor;
-        }
-      ),
-      linhaOpcoes(
-        el,
-        seletor,
-        'font-family',
-        todosTokens.filter((k) => k.nome.startsWith('font-')),
-        (t) => t.valor.split(',')[0].replace(/['"]/g, '').trim() === familia,
-        (b, t) => {
-          b.className = 'ce-op';
-          b.style.fontFamily = t.valor;
-          b.textContent = 'Aa';
-        }
-      ),
-      linhaOpcoes(
-        el,
-        seletor,
-        'font-size',
-        todosTokens.filter((k) => /^(display|h\d|text-|fs-)/.test(k.nome)),
-        (t) => Math.abs(pxDoToken(t.nome) - tamanho) < 0.5,
-        (b, t) => {
-          b.className = 'ce-op';
-          b.textContent = t.nome;
-        }
-      )
+  /* ── pedir com as próprias palavras ──────────────────────────────────────
+     As sugestões só preenchem o campo: mostram como se pede, e a pessoa completa. */
+  const IDEIAS = {
+    texto: [['Encurtar', 'Deixa este texto mais curto'], ['Destacar', 'Dá mais destaque pra este texto'], ['Respiro', 'Deixa mais respiro em volta deste texto']],
+    bloco: [['Respiro', 'Deixa mais respiro entre os itens'], ['Alinhar', 'Alinha tudo pela esquerda'], ['Simplificar', 'Simplifica este bloco, tirando o que sobra']],
+  };
+  const rascunhos = new WeakMap();
+  function secaoPedir(el) {
+    const d = document.createElement('section');
+    d.className = 'ce-pedir';
+    const campoP = document.createElement('textarea');
+    campoP.rows = 2;
+    campoP.placeholder = 'Diz o que tu quer mudar aqui';
+    campoP.setAttribute('aria-label', 'Pedir uma mudança');
+    campoP.value = rascunhos.get(el) || '';
+    const envia = document.createElement('button');
+    envia.type = 'button';
+    envia.className = 'ce-acao';
+    envia.textContent = agente.disponivel ? 'Pedir pro agente' : 'Guardar pedido';
+    const estadoEnvia = () => {
+      rascunhos.set(el, campoP.value);
+      envia.disabled = !campoP.value.trim();
+    };
+    const ideias = document.createElement('div');
+    ideias.className = 'ce-ideias';
+    for (const [curto, txt] of IDEIAS[el.matches(ALVO) ? 'texto' : 'bloco']) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = curto;
+      b.title = txt;
+      b.onclick = () => {
+        campoP.value = txt;
+        estadoEnvia();
+        campoP.focus();
+      };
+      ideias.append(b);
+    }
+    const manda = async () => {
+      const texto = campoP.value.trim();
+      if (!texto) return;
+      campoP.value = '';
+      estadoEnvia();
+      await pedir(el, texto);
+    };
+    campoP.oninput = estadoEnvia;
+    campoP.onkeydown = (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        manda();
+      }
+      if (e.key === 'Escape') campoP.blur();
+    };
+    envia.onclick = manda;
+    estadoEnvia();
+    d.append(campoP, ideias, envia);
+    return d;
+  }
+
+  /* ── o agente trabalhando, no próprio elemento ───────────────────────── */
+  const agente = { disponivel: false, trabalhos: [], vistos: new Map() };
+  const obras = document.createElement('div');
+  obras.className = 'ce-obra';
+  const pronto = document.createElement('div');
+  pronto.className = 'ce-pronto';
+  pronto.setAttribute('role', 'status');
+  const foto = document.createElement('div');
+  foto.className = 'ce-foto';
+  document.body.append(obras, pronto, foto);
+
+  /* A tela de antes, guardada na hora do pedido. Fica na aba: a página pode recarregar. */
+  const fotos = {
+    chave: (id) => 'ce-foto-' + id,
+    async tirar(id) {
+      try {
+        const cv = await fotoDaTela();
+        const dados = JSON.stringify({ src: cv.toDataURL('image/jpeg', 0.82), y: scrollY, w: innerWidth, pagina: PAGINA });
+        for (const k of Object.keys(sessionStorage)) if (k.startsWith('ce-foto-')) sessionStorage.removeItem(k);
+        sessionStorage.setItem(fotos.chave(id), dados);
+      } catch {
+        /* sem foto, o cartão só não oferece o antes */
+      }
+      desenharObras();
+    },
+    ler(id) {
+      try {
+        const f = JSON.parse(sessionStorage.getItem(fotos.chave(id)));
+        return f && f.w === innerWidth && f.pagina === PAGINA ? f : null;
+      } catch {
+        return null;
+      }
+    },
+  };
+
+  function medidasDe(el) {
+    const cs = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    return [
+      `largura da tela ${innerWidth}px, elemento ${Math.round(r.width)} x ${Math.round(r.height)}px`,
+      `tamanho do texto ${cs.fontSize}, peso ${cs.fontWeight}, linha ${cs.lineHeight}, cor ${cs.color}`,
+      `margem acima ${cs.marginTop}, abaixo ${cs.marginBottom}, espaço interno ${cs.padding}`,
+    ].join('\n');
+  }
+
+  async function pedir(el, texto, { emObra } = {}) {
+    const r = await postar('/__copy/comentar', {
+      pagina: PAGINA, seletor: seletorDe(el), trecho: limpar(el.innerText || el.getAttribute('alt') || '').trim(), texto, pos: { x: 100, y: 0 },
+    });
+    if (r.erro) return void diz('O pedido não foi: ' + r.erro, 'erro');
+    passo('pedir');
+    recarregarFila();
+    if (!agente.disponivel) return void diz('Pedido guardado. Pra ele ser feito daqui, instala o Claude Code nesta máquina.');
+    return fazer(r.id, medidasDe(el), emObra);
+  }
+  async function fazer(id, detalhes, emObra) {
+    fotos.tirar(id);
+    if (emObra) agente.vistos.set(id, { emObra });
+    const f = await postar('/__copy/agente/fazer', { id, detalhes });
+    if (f.erro) {
+      if (emObra) emObra.remove();
+      return void diz(f.erro, 'erro');
+    }
+    pronto.dataset.aberto = '0';
+    selecionar(null);
+    olharAgente();
+    return true;
+  }
+
+  /* Num app React o estilo mora no componente: os ajustes feitos na mão viram UM pedido com
+     os valores exatos, e a prévia continua na tela até o agente gravar. */
+  const NOME_PROP = { 'max-width': 'largura máxima', color: 'cor', 'font-family': 'fonte', 'font-size': 'tamanho', 'font-weight': 'peso', 'line-height': 'altura da linha', 'letter-spacing': 'espaço entre letras', 'text-align': 'alinhamento', 'margin-top': 'espaço acima', 'margin-bottom': 'espaço abaixo' };
+  async function aplicarComAgente(itens) {
+    const porAlvo = new Map();
+    for (const p of itens) if (p.tipo === 'estilo') porAlvo.set(p.seletor, [...(porAlvo.get(p.seletor) || []), p]);
+    if (!porAlvo.size) return;
+    const el = document.querySelector([...porAlvo.keys()][0]);
+    if (!el) return void diz('Esse elemento saiu da tela. Volta nele e aplica de novo.', 'erro');
+    const linhas = [...porAlvo].map(([s, ps]) => `${s}: ` + ps.map((p) => `${NOME_PROP[p.prop] || p.prop} (${p.prop}) = ${p.valor}`).join(', '));
+    const emObra = document.createElement('style');
+    emObra.textContent = preview.textContent;
+    document.head.append(emObra);
+    const ok = await pedir(el, 'Aplica exatamente estes ajustes, que já fiz na tela, no className de cada elemento: ' + linhas.join('; '), { emObra });
+    if (!ok) return void emObra.remove();
+    pendentes.clear();
+    for (let i = pilha.length - 1; i >= 0; i--) if (pilha[i].tipo === 'visual') pilha.splice(i, 1);
+    pintar();
+  }
+
+  let agenteT = null;
+  async function olharAgente() {
+    clearTimeout(agenteT);
+    const r = await fetch('/__copy/agente').then((x) => x.json()).catch(() => null);
+    if (r && Array.isArray(r.trabalhos)) {
+      const mudouTem = agente.disponivel !== r.disponivel;
+      agente.disponivel = r.disponivel;
+      agente.trabalhos = r.trabalhos;
+      if (mudouTem) montarProps();
+      /* Aba nova: o que terminou antes dela abrir já é passado, menos o que ela mesma pediu. */
+      if (!agente.olhou) for (const x of r.trabalhos) if (x.id !== naMao && x.estado !== 'rodando' && x.estado !== 'espera') avisados.add(marca(x));
+      agente.olhou = true;
+      for (const x of r.trabalhos) await seguirTrabalho(x);
+      desenharObras();
+    }
+    const vivo = agente.trabalhos.some((x) => x.estado === 'rodando' || x.estado === 'espera');
+    agenteT = setTimeout(olharAgente, vivo ? 700 : 5000);
+  }
+  const avisados = (() => {
+    try {
+      return new Set(JSON.parse(sessionStorage.getItem('ce-avisados') || '[]'));
+    } catch {
+      return new Set();
+    }
+  })();
+  const marca = (x) => `${x.id}:${x.estado}:${x.texto.length}`;
+  let naMao = null;
+  async function seguirTrabalho(x) {
+    if (x.estado === 'rodando' || x.estado === 'espera') return void agente.vistos.set(x.id, { ...agente.vistos.get(x.id), viu: true });
+    const v = agente.vistos.get(x.id);
+    if (avisados.has(marca(x))) return;
+    avisados.add(marca(x));
+    sessionStorage.setItem('ce-avisados', JSON.stringify([...avisados].slice(-40)));
+    /* HTML estático não troca sozinho: recarrega, e o cartão abre na volta. */
+    if (x.estado !== 'desfeito' && x.pagina !== PAGINA) return void diz(`O agente terminou um pedido em ${x.pagina}`, 'agente');
+    if (x.arquivos.length && !porChave()) {
+      sessionStorage.setItem('ce-pronto', String(x.id));
+      return location.reload();
+    }
+    if (v && v.emObra) setTimeout(() => v.emObra.remove(), 1200);
+    naMao = x.id;
+    recarregarFila();
+  }
+  {
+    const id = Number(sessionStorage.getItem('ce-pronto'));
+    if (id) naMao = id;
+    sessionStorage.removeItem('ce-pronto');
+  }
+
+  const elDoTrabalho = (x) => {
+    try {
+      return document.querySelector(x.seletor);
+    } catch {
+      return null;
+    }
+  };
+  function desenharObras() {
+    const vivos = agente.trabalhos.filter((x) => (x.estado === 'rodando' || x.estado === 'espera') && x.pagina === PAGINA);
+    for (const f of [...obras.children]) if (!vivos.some((x) => String(x.id) === f.dataset.id)) f.remove();
+    for (const x of vivos) {
+      const el = elDoTrabalho(x);
+      const r = el ? el.getBoundingClientRect() : { left: innerWidth / 2 - 100, top: innerHeight - 90, width: 200, height: 0 };
+      let c = obras.querySelector(`[data-id="${x.id}"]`);
+      if (!c) {
+        c = document.createElement('div');
+        c.dataset.id = x.id;
+        c.innerHTML = '<p><span></span><button type="button">Parar</button></p>';
+        c.querySelector('button').onclick = () => postar('/__copy/agente/parar', { id: x.id }).then(olharAgente);
+        obras.append(c);
+      }
+      c.style.cssText = `left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px;color:${el ? getComputedStyle(el).color : '#fff'}`;
+      c.dataset.baixo = r.top < 60 ? '1' : '';
+      c.querySelector('span').textContent = x.passo;
+    }
+    desenharPronto();
+  }
+
+  /* Onde o texto termina de verdade: a caixa do título costuma ir até a borda da coluna. */
+  function tintaDe(el) {
+    const g = document.createRange();
+    g.selectNodeContents(el);
+    const r = g.getBoundingClientRect();
+    return r.width ? r : el.getBoundingClientRect();
+  }
+
+  function desenharPronto() {
+    const x = naMao && agente.trabalhos.findLast((k) => k.id === naMao);
+    if (!x || x.pagina !== PAGINA || !['pronto', 'erro', 'parado', 'desfeito'].includes(x.estado)) return void (pronto.dataset.aberto = '0');
+    const assinatura = marca(x) + (fotos.ler(x.id) ? 'f' : '');
+    if (pronto.dataset.de !== assinatura) {
+      pronto.dataset.de = assinatura;
+      const nada = x.estado === 'pronto' && !x.arquivos.length;
+      const titulo = { erro: 'Não deu certo', parado: 'Parei', desfeito: 'Desfeito' }[x.estado] || (nada ? 'O agente respondeu' : 'Pronto');
+      pronto.innerHTML = '<b></b><p></p><div></div>';
+      pronto.querySelector('b').textContent = titulo;
+      pronto.querySelector('p').textContent = x.estado === 'erro' ? x.erro : x.estado === 'desfeito' ? 'Voltou a ser como era.' : x.estado === 'parado' ? 'Nada mais vai mudar por esse pedido.' : x.texto;
+      const acoes = pronto.querySelector('div');
+      const bt = (txt, cls, fn) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = txt;
+        b.className = cls;
+        if (fn) b.onclick = fn;
+        acoes.append(b);
+        return b;
+      };
+      if (x.arquivos.length && x.estado !== 'desfeito') {
+        if (fotos.ler(x.id)) segurar(bt('Segura pra ver o antes', 'ce-antes'), (sim) => mostrarFoto(x.id, sim));
+        bt('Desfazer', '', async () => {
+          const r = await postar('/__copy/agente/desfazer', { id: x.id });
+          if (r.erro) return diz(r.erro, 'erro');
+          olharAgente();
+        });
+      }
+      if (x.estado === 'pronto') {
+        const de = document.createElement('input');
+        de.placeholder = nada ? 'Responder' : 'Quase? Diz o que falta';
+        de.setAttribute('aria-label', de.placeholder);
+        de.onkeydown = (e) => {
+          e.stopPropagation();
+          if (e.key === 'Escape') de.blur();
+          if (e.key !== 'Enter' || !de.value.trim()) return;
+          const el = elDoTrabalho(x);
+          if (!el) return diz('Esse elemento saiu da tela. Seleciona ele e pede de novo.', 'erro');
+          const texto = de.value.trim();
+          naMao = null;
+          pedir(el, `${texto} (continuação: antes pedi "${x.pedido.slice(0, 300)}" e tu respondeu "${x.texto.slice(0, 300)}")`);
+        };
+        pronto.insertBefore(de, acoes);
+      }
+      bt(x.estado === 'pronto' && !nada ? 'Ficou bom' : 'Fechar', 'ce-sim', () => {
+        naMao = null;
+        desenharPronto();
+      });
+    }
+    pronto.dataset.aberto = '1';
+    const el = elDoTrabalho(x);
+    const r = el ? el.getBoundingClientRect() : { left: innerWidth / 2 - 160, bottom: innerHeight - 220, top: 0 };
+    const h = pronto.offsetHeight;
+    const w = pronto.offsetWidth;
+    /* De preferência ao lado, pra não tapar o que mudou nem o que vem logo abaixo. */
+    const tinta = el ? tintaDe(el) : r;
+    const aoLado = el && tinta.right + 28 + w < innerWidth - 72;
+    const topo = aoLado ? r.top : r.bottom + 14 + h < innerHeight ? r.bottom + 14 : r.top - h - 14;
+    pronto.style.left = (aoLado ? tinta.right + 28 : Math.max(12, Math.min(r.left - 6, innerWidth - w - 80))) + 'px';
+    pronto.style.top = Math.max(12, Math.min(topo, innerHeight - h - 12)) + 'px';
+  }
+  function mostrarFoto(id, sim) {
+    const f = sim && fotos.ler(id);
+    foto.dataset.aberto = f ? '1' : '0';
+    if (!f) return;
+    scrollTo({ top: f.y, behavior: 'instant' });
+    foto.style.backgroundImage = `url(${f.src})`;
+  }
+  addEventListener('scroll', () => (obras.childElementCount || pronto.dataset.aberto === '1') && desenharObras(), { passive: true, capture: true });
+
+  /* ── primeiros passos: aprende fazendo ───────────────────────────────── */
+  const PASSOS = [
+    ['selecionar', 'Clica num texto da página'],
+    ['ajustar', 'Arrasta um número no painel'],
+    ['pedir', 'Pede uma mudança com as tuas palavras'],
+  ];
+  const comeco = document.createElement('div');
+  comeco.className = 'ce-comeco';
+  document.body.append(comeco);
+  /* O selo do Next mora no mesmo canto. */
+  if (document.querySelector('nextjs-portal')) comeco.style.marginLeft = '52px';
+  function desenharComeco() {
+    const feitos = estado.passos || [];
+    const abre = !estado.viu && ligado && !SO_COMENTARIO;
+    comeco.dataset.aberto = abre ? '1' : '0';
+    if (!abre) return;
+    comeco.innerHTML = '<b>Mexe na página de verdade</b><ol></ol><button type="button">Já sei usar</button>';
+    comeco.querySelector('ol').append(
+      ...PASSOS.map(([k, txt]) => {
+        const li = document.createElement('li');
+        li.dataset.feito = feitos.includes(k) ? '1' : '';
+        li.innerHTML = '<i></i>';
+        li.firstChild.innerHTML = feitos.includes(k) ? ICONES.check : '';
+        li.append(txt);
+        return li;
+      })
     );
+    comeco.querySelector('button').onclick = () => {
+      estado.viu = true;
+      guardar();
+      desenharComeco();
+    };
+  }
+  function passo(k) {
+    if (estado.viu || (estado.passos || []).includes(k)) return;
+    estado.passos = [...(estado.passos || []), k];
+    guardar();
+    desenharComeco();
+    if (estado.passos.length === PASSOS.length) {
+      estado.viu = true;
+      guardar();
+      setTimeout(desenharComeco, 1500);
+    }
+  }
+
+  let montagem = 0;
+  async function montarProps() {
+    const vez = ++montagem;
+    const el = sel;
+    props.dataset.aberto = el ? '1' : '0';
+    if (!el) return props.replaceChildren();
+    if (!todosTokens) {
+      todosTokens = await fetch('/__copy/tokens').then((x) => x.json()).then((r) => r.tokens || []).catch(() => []);
+      if (vez !== montagem) return;
+    }
+    const texto = el.matches(ALVO);
+    const seletor = seletorEstilo(el);
+    const cs = getComputedStyle(el);
+    const NOMES = { IMG: 'Imagem', SVG: 'Ícone', A: 'Link', BUTTON: 'Botão', SECTION: 'Seção', VIDEO: 'Vídeo' };
+    const cab = document.createElement('header');
+    const nome = document.createElement('b');
+    nome.textContent = texto ? ler(el).replace(/\s+/g, ' ') : NOMES[el.tagName.toUpperCase()] || 'Bloco';
+    cab.append(nome);
+    if (texto) {
+      const bt = document.createElement('button');
+      bt.type = 'button';
+      bt.className = 'ce-bt ce-props-editar';
+      bt.innerHTML = ICONES.editar;
+      bt.title = 'Editar texto (Enter)';
+      bt.setAttribute('aria-label', bt.title);
+      bt.onclick = () => editar(el);
+      cab.append(bt);
+    }
+    const com = document.createElement('button');
+    com.type = 'button';
+    com.className = 'ce-bt ce-props-comentar';
+    com.innerHTML = ICONES.comentar;
+    com.title = 'Comentar';
+    com.setAttribute('aria-label', com.title);
+    com.onclick = () => {
+      const r = el.getBoundingClientRect();
+      abrirNota(el, Math.min(r.right, innerWidth - 40), Math.max(30, r.top));
+    };
+    cab.append(com);
+    const partes = [cab];
+    const iguais = seletor ? document.querySelectorAll(seletor).length : 0;
+    const avisos = [
+      texto && ehModelo(el) ? 'Tem variável: o editor abre o texto original.' : '',
+      iguais > 1 ? `Muda os ${iguais} iguais nesta página.` : '',
+      seletor ? '' : 'Pra mudar este bloco, deixa um comentário.',
+    ].filter(Boolean);
+    if (avisos.length) {
+      const p = document.createElement('p');
+      p.textContent = avisos.join(' ');
+      partes.push(p);
+    }
+    if (!SO_COMENTARIO) partes.push(secaoPedir(el));
+    const rep = secaoRepetir(el);
+    if (rep) partes.push(rep);
+    if (seletor && texto) {
+      const familia = cs.fontFamily.split(',')[0].replace(/['"]/g, '').trim();
+      const fontes = todosTokens.filter((k) => /^font-/.test(k.nome) && /[a-z]/i.test(k.valor) && !/^[\d.]/.test(k.valor));
+      const peso = document.createElement('select');
+      peso.setAttribute('aria-label', 'Peso');
+      peso.dataset.prop = 'font-weight';
+      const p0 = cs.fontWeight;
+      for (const [v, n] of Object.entries({ ...PESOS, [p0]: PESOS[p0] || p0 })) peso.append(new Option(n, v, false, v === p0));
+      peso.onchange = () => pender(mudar(el, 'font-weight', peso.value));
+      const alinha = { start: 'left', end: 'right' }[cs.textAlign] || cs.textAlign;
+      partes.push(
+        secao(
+          'Texto',
+          fontes.length > 1 &&
+            escolhas(el, 'font-family', fontes.map((k) => [`var(--${k.nome})`, k.nome.replace(/^font-/, ''), (b) => ((b.className = 'ce-op'), (b.textContent = 'Aa'), (b.style.fontFamily = `var(--${k.nome})`))]),
+              (v) => (getComputedStyle(document.documentElement).getPropertyValue(v.slice(4, -1)) || '').split(',')[0].replace(/['"]/g, '').trim() === familia),
+          grade(campoNum(el, 'font-size'), peso, campoNum(el, 'line-height'), campoNum(el, 'letter-spacing')),
+          !emLinha(el) &&
+            escolhas(el, 'text-align', [['left', 'À esquerda', 'esquerda'], ['center', 'No centro', 'centro'], ['right', 'À direita', 'direita']].map(([v, r, i]) => [v, r, (b) => ((b.className = 'ce-bt'), (b.innerHTML = ICONES[i]))]),
+              (v) => v === alinha)
+        )
+      );
+      const cores = todosTokens.filter((k) => /^#[0-9a-f]{6}$/i.test(k.valor));
+      const cor = hex(cs.color);
+      if (cores.length) {
+        const atual = cores.find((k) => k.valor.toLowerCase() === cor);
+        const p = document.createElement('p');
+        p.textContent = atual ? atual.nome.replace(/^color-/, '') : cor;
+        partes.push(secao('Cor', escolhas(el, 'color', cores.map((k) => [`var(--${k.nome})`, k.nome, (b) => ((b.className = 'ce-cor'), (b.style.background = k.valor))]), (v) => atual && v === `var(--${atual.nome})`), p));
+      }
+    }
+    if (seletor && !emLinha(el)) partes.push(secao('Espaço', grade(campoNum(el, 'max-width'), document.createElement('i'), campoNum(el, 'margin-top'), campoNum(el, 'margin-bottom'))));
+    props.replaceChildren(...partes);
+    /* Não tapa o que está selecionado: se ele mora desse lado, o painel vai pro outro. */
+    const r = tintaDe(el);
+    const daDireita = estado.lado !== 'esquerda';
+    const tapa = daDireita ? r.right > innerWidth - 72 - 240 && r.left > 270 : r.left < 72 + 240 && r.right < innerWidth - 270;
+    props.dataset.lado = tapa === daDireita ? 'esquerda' : 'direita';
   }
 
   /* Ponto do clique em % do elemento: é ali que o pin fica, mesmo com a página rolando ou
@@ -873,10 +1621,6 @@
     notaTxt.value = '';
     notaTxt.placeholder = 'Pedir pro agente… (Enter envia, Shift+Enter quebra linha)';
     notaTxt.focus();
-    /* As cores carregam depois (async) e mexem no DOM do balão: o foco volta pro campo. */
-    Promise.resolve(montarCores(el)).finally(() => {
-      if (nota.dataset.aberto === '1' && document.activeElement !== notaTxt) notaTxt.focus();
-    });
   }
 
   /* ── alça de largura ─────────────────────────────────────────────────────
@@ -903,24 +1647,27 @@
   }
 
   document.addEventListener('mousemove', (e) => {
+    mouse = { x: e.clientX, y: e.clientY };
+    if (e.altKey && sel) medir(e.target);
+    else if (!e.target.closest || !e.target.closest('.ce-repetir')) limparMedidas();
     if (!ligado || arrastando || espacando || editando || noCampo || comentando || rabisco.ligado || e.altKey || e.buttons || nota.dataset.aberto === '1')
-      return void (naCaixa && !arrastando && !espacando && esconderCaixa());
-    if (e.target === alca || e.target === alcaEspaco) return void (clearTimeout(caixaT), (caixaT = null));
-    const el = e.target.closest && !e.target.closest(UI) && e.target.closest(ALVO);
-    if (el) return void ((el !== naCaixa || caixaT) && mostrarCaixa(el));
-    /* Um respiro antes de sumir: é o tempo de o mouse atravessar até a alça. */
-    if (naCaixa && !caixaT) caixaT = setTimeout(esconderCaixa, 250);
+      return void (naCaixa && esconderCaixa());
+    const el = alvoDe(e.target);
+    if (el && el !== sel) return void (el !== naCaixa && mostrarCaixa(el));
+    if (naCaixa) esconderCaixa();
   });
   /* Em captura: rolagem de um painel interno também tira o elemento do lugar. */
   addEventListener(
     'scroll',
     () => {
-      if (!arrastando && !espacando) esconderCaixa();
+      esconderCaixa();
+      limparMedidas();
+      seguir();
       posicionarCampo();
     },
     { passive: true, capture: true }
   );
-  addEventListener('resize', () => (esconderCaixa(), posicionarCampo()));
+  addEventListener('resize', () => (esconderCaixa(), limparMedidas(), seguir(), posicionarCampo()));
 
   alca.addEventListener('pointerdown', (e) => {
     if (!alvoAlca) return;
@@ -974,7 +1721,7 @@
     arrastando = null;
     el.style.width = el.style.maxWidth = '';
     if (pai) pai.style.maxWidth = '';
-    esconderCaixa();
+    seguir();
   });
   alca.addEventListener('pointerup', () => {
     if (!arrastando) return;
@@ -1015,7 +1762,7 @@
       });
     }
     pender(...mudancas);
-    porAlca(el);
+    montarProps();
     diz(`Largura ${w}px. Aplica pra gravar.`);
   });
 
@@ -1063,7 +1810,7 @@
     if (!espacando) return;
     espacando.el.style.removeProperty('margin-bottom');
     espacando = null;
-    esconderCaixa();
+    seguir();
   });
   alcaEspaco.addEventListener('pointerup', () => {
     if (!espacando) return;
@@ -1088,7 +1835,7 @@
       prop: 'margin-bottom',
       valor: m + 'px',
     });
-    porAlcaEspaco(el);
+    montarProps();
     diz(`Espaço abaixo ${m}px. Aplica pra gravar.`);
   });
 
@@ -1234,33 +1981,39 @@
         setTimeout(() => (passaProSite = false), 0);
         return;
       }
-      const el = alvoDoClique(e);
-      if (!el) return;
+      if (!doEditor(e)) return;
       /* O clique é da edição, nunca do site: texto dentro de card ou link não navega. */
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (editando && editando.el === el) return;
-      if (ehControle(el) || ehModelo(el)) abrirCampo(el);
+      if (abrirNoClique) abrirCampo(abrirNoClique);
+      abrirNoClique = null;
     },
     true
   );
-  function alvoDoClique(e) {
-    if (!ligado || comentando || e.altKey || e.ctrlKey || e.metaKey || e.button) return null;
-    if (!e.target.closest || e.target.closest(UI)) return null;
-    return e.target.closest(ALVO);
-  }
-  /* No apertar, antes do clique: menu que abre no pointerdown (Radix) não pode abrir, e o
-     texto precisa ficar editável aqui pra o cursor cair onde a pessoa clicou. */
+  /* Campo de formulário fica fora: continua dando pra digitar no site. */
+  const doEditor = (e) =>
+    ligado && !comentando && !e.altKey && !e.ctrlKey && !e.metaKey && !e.button &&
+    !!e.target.closest && !e.target.closest(UI) && !e.target.closest('input, textarea, select');
+  let abrirNoClique = null;
+  /* Como no Figma: o primeiro clique seleciona, clicar de novo no selecionado edita. No
+     apertar, antes do clique: menu que abre no pointerdown (Radix) não pode abrir, e o texto
+     precisa ficar editável aqui pra o cursor cair onde a pessoa clicou. */
   for (const tipo of ['pointerdown', 'mousedown'])
     document.addEventListener(
       tipo,
       (e) => {
-        const el = alvoDoClique(e);
-        if (!el) return;
+        if (!doEditor(e)) return;
+        const el = alvoDe(e.target);
+        if (editando && el === editando.el) return void e.stopImmediatePropagation();
         e.stopImmediatePropagation();
         if (tipo === 'pointerdown') return;
-        if (ehControle(el) || ehModelo(el)) e.preventDefault();
-        else abrirTexto(el);
+        const deNovo = el && el === sel && el.matches(ALVO);
+        if (deNovo && !ehControle(el) && !ehModelo(el)) return abrirTexto(el);
+        e.preventDefault();
+        fecharTexto(true);
+        if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+        if (deNovo) abrirNoClique = el;
+        else selecionar(el);
       },
       true
     );
@@ -1271,6 +2024,11 @@
     },
     true
   );
+
+  setTimeout(() => {
+    desenharComeco();
+    if (!SO_COMENTARIO) olharAgente();
+  }, 0);
 
   /* A dobra que o site esconde até o clique (`[data-isca]`, a amostra da
      /ebook) fica aberta no editor: texto fechado não se clica, e o atalho do
@@ -1290,7 +2048,7 @@
         else pendentes.delete(i.chave);
       }
       pintar();
-      if (alvoNota) montarCores(alvoNota);
+      montarProps();
       return diz('Desfeito');
     }
     const agora = fonte[ultimo.chave];
@@ -1302,6 +2060,7 @@
       return;
     }
     els.forEach((e) => porTexto(e, ultimo.valor));
+    montarProps();
     diz('Desfeito');
   }
   botaoDesfazer().onclick = desfazer;
@@ -1347,7 +2106,7 @@
 
   barra.querySelector('.ce-toggle').onclick = () => ligar(!ligado);
   function ligar(sim, mudo) {
-    if (!sim) (fecharTexto(true), fecharCampo(true), esconderCaixa());
+    if (!sim) (fecharTexto(true), fecharCampo(true), selecionar(null));
     ligado = sim;
     document.body.classList.toggle('ce-off', !ligado);
     const bt = barra.querySelector('.ce-toggle');
@@ -1358,7 +2117,8 @@
     if (!ligado) modoComentar(false);
     estado.pausado = !ligado;
     guardar();
-    if (!mudo) diz(ligado ? 'Clica num texto pra editar' : 'Pausado: o site funciona normal. E retoma.');
+    desenharComeco();
+    if (!mudo) diz(ligado ? 'Clica pra selecionar, clica de novo pra editar' : 'Pausado: o site funciona normal. E retoma.');
   }
 
   /* ── painel ────────────────────────────────────────────────────────────
@@ -1558,8 +2318,12 @@
   ajuda.setAttribute('role', 'dialog');
   ajuda.setAttribute('aria-label', 'atalhos do editor');
   const ATALHOS = [
-    ['Clique no texto', 'editar'],
-    ['Enter', 'salvar'],
+    ['Clique', 'selecionar'],
+    ['Clique de novo', 'editar o texto (ou Enter)'],
+    ['Enter', 'salvar o texto'],
+    ['Alt', 'medir até o que está no mouse'],
+    ['Tab', 'ir pro próximo texto'],
+    ['⇧ Enter', 'selecionar o bloco de fora'],
     ['Esc', 'cancelar ou fechar'],
     ['Shift+Enter', 'quebrar linha'],
     ['E', 'pausar ou retomar'],
@@ -1571,7 +2335,7 @@
     ['?', 'esta lista'],
   ];
   if (SO_COMENTARIO) {
-    const DE_TEXTO = ['Clique no texto', 'Enter', 'E', 'K', '⌘/Ctrl+Z'];
+    const DE_TEXTO = ['Clique', 'Clique de novo', 'Enter', 'Alt', 'Tab', '⇧ Enter', 'Shift+Enter', 'E', 'K', '⌘/Ctrl+Z'];
     for (let i = ATALHOS.length - 1; i >= 0; i--) if (DE_TEXTO.includes(ATALHOS[i][0])) ATALHOS.splice(i, 1);
     ATALHOS[0] = ['Esc', 'fechar'];
   }
@@ -1606,6 +2370,7 @@
       if (ajuda.dataset.aberto === '1') return ajudaAberta(false);
       if (painel.dataset.aberto === '1') return (painel.dataset.aberto = '0');
       if (reguaAberta()) return regua.querySelector('.ce-regua-fechar').click();
+      if (sel && !emCampo()) selecionar(null);
       return;
     }
     if (e.ctrlKey || e.metaKey || e.altKey || emCampo()) return;
@@ -1939,7 +2704,20 @@
     chip.className = 'ce-estado';
     chip.dataset.estado = c.estado;
     chip.textContent = ROTULO_ESTADO[c.estado];
-    topo.append(n, onde, chip, st);
+    topo.append(n, onde, chip);
+    if (agente.disponivel && !c.feito && !c.semThread) {
+      const ja = document.createElement('button');
+      ja.type = 'button';
+      ja.className = 'ce-card-status ce-card-ja';
+      ja.textContent = 'Pedir agora';
+      ja.onclick = () => {
+        const el = elDe(c);
+        abrirFila(false);
+        fazer(c.id, el ? medidasDe(el) : '');
+      };
+      topo.append(ja);
+    }
+    topo.append(st);
 
     const msgs = document.createElement('div');
     msgs.className = 'ce-thread';
@@ -2081,6 +2859,7 @@
     fecharCampo(true);
     fecharNota();
     esconderCaixa();
+    selecionar(null);
     PAGINA = location.pathname;
     fila.itens = [];
     pinos.innerHTML = '';
@@ -2387,6 +3166,13 @@
      pintados por cima. Se a captura falhar (raro: canvas sujo, fonte de outro domínio),
      vai só o rabisco sobre fundo escuro, e o seletor e o ponto continuam no comentário. */
   async function fotoRabisco() {
+    const cv = await fotoDaTela();
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = COR_RABISCO;
+    for (const t of rabisco.tracos) ctx.fill(new Path2D(pathDe(t.pts)));
+    return cv.toDataURL('image/png');
+  }
+  async function fotoDaTela() {
     const lib = await libsRabisco();
     const W = innerWidth;
     const H = innerHeight;
@@ -2405,11 +3191,9 @@
       const k = base.width / Math.max(raiz.scrollWidth, W);
       ctx.drawImage(base, scrollX * k, scrollY * k, W * k, H * k, 0, 0, W, H);
     } catch (e) {
-      diz('foto da tela falhou, vai só o rabisco: ' + e.message, 'erro');
+      diz('A foto da tela falhou: ' + e.message, 'erro');
     }
-    ctx.fillStyle = COR_RABISCO;
-    for (const t of rabisco.tracos) ctx.fill(new Path2D(pathDe(t.pts)));
-    return cv.toDataURL('image/png');
+    return cv;
   }
 
   function miniRabisco(c) {

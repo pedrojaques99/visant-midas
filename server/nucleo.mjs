@@ -15,6 +15,7 @@
  * · Não commita. Quem decide o que entra no repo é quem escreve o commit.
  * · Não escuta fora de 127.0.0.1. Ele grava arquivo no teu disco.
  */
+import { criarAgente } from './agente.mjs';
 import { createServer, request as pedirHttp } from 'node:http';
 import { request as pedirHttps } from 'node:https';
 import { readFile } from 'node:fs/promises';
@@ -168,6 +169,19 @@ export function trancar(root, { pasta, pid = process.pid } = {}) {
    tamanho do texto e do MTU), e o estrago é silencioso: o acento sai da
    copy, o build passa, e o site publica "voc?" numa headline. */
 /* 12 MB: o maior corpo legítimo é o PNG do rabisco em base64. */
+/* Sem Origin é linha de comando (o agente, curl). Navegador sempre manda no POST. */
+export function origemLocal(h, extras = []) {
+  if (h['sec-fetch-site'] === 'cross-site') return false;
+  if (!h.origin) return true;
+  if (extras.includes(h.origin)) return true;
+  try {
+    const { hostname } = new URL(h.origin);
+    return /^(localhost|127\.0\.0\.1|\[::1\]|.+\.(localhost|test))$/.test(hostname);
+  } catch {
+    return false;
+  }
+}
+
 export async function lerCorpo(req, limite = 12 * 1024 * 1024) {
   const pedacos = [];
   let n = 0;
@@ -533,6 +547,7 @@ export function criarServidor(root, adapter) {
     dica: adapter.dicaComentarios,
     limpar: adapter.limpar,
   });
+  const agente = criarAgente(root, { config: adapter.agente, fila, depois: adapter.aposAgente });
 
   const server = createServer(async (req, res) => {
     const url = req.url || '/';
@@ -544,6 +559,12 @@ export function criarServidor(root, adapter) {
       if (adapter.servir && (await adapter.servir(req, res, url))) return;
       res.writeHead(404).end('404');
       return;
+    }
+
+    /* Só página aberta NESTA máquina grava: sem isto, qualquer site visitado com o editor no
+       ar poderia mandar um POST pra cá e mexer nos arquivos (ou chamar o agente). */
+    if (req.method !== 'GET' && !origemLocal(req.headers, adapter.origens)) {
+      return json(res, 403, { erro: 'pedido de outra origem' });
     }
 
     if (ARQUIVOS_CLIENTE[caminho] !== undefined) {
@@ -592,6 +613,9 @@ export function criarServidor(root, adapter) {
     if (caminho === '/__copy/tokens') {
       return json(res, 200, { tokens: adapter.tokens() });
     }
+    if (caminho === '/__copy/agente') {
+      return json(res, 200, { disponivel: agente.disponivel(), trabalhos: agente.listar() });
+    }
     if (req.method !== 'POST') {
       res.writeHead(404).end('não existe');
       return;
@@ -605,6 +629,16 @@ export function criarServidor(root, adapter) {
       return json(res, grande ? 413 : 400, { erro: grande ? e.message : 'json inválido' });
     }
 
+    const doAgente = { '/__copy/agente/fazer': 'fazer', '/__copy/agente/parar': 'parar', '/__copy/agente/desfazer': 'desfazer' }[caminho];
+    if (doAgente) {
+      let r;
+      try {
+        r = await agente[doAgente](dados);
+      } catch (e) {
+        r = { erro: e.message };
+      }
+      return json(res, r.erro ? 400 : 200, r);
+    }
     if (caminho === '/__copy/comentar') {
       const r = fila.comentar(dados);
       return json(res, r.erro ? 400 : 200, r);
@@ -649,6 +683,7 @@ export function criarServidor(root, adapter) {
     }
     res.writeHead(404).end('não existe');
   });
+  server.on('close', agente.encerrar);
   /* Websocket do app (HMR do Vite/Next) atrás do proxy do so-comentario. */
   if (adapter.aoUpgrade) server.on('upgrade', adapter.aoUpgrade);
   return server;

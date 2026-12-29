@@ -164,7 +164,11 @@ export const PROPS_ESTILO = {
   'max-width': /^\d{1,4}(\.\d+)?(px|ch|rem|em|%|vw)$/,
   color: /^var\(--[a-z0-9-]+\)$/i,
   'font-family': /^var\(--font-[a-z0-9-]+\)$/i,
-  'font-size': /^var\(--[a-z0-9-]+\)$/i,
+  'font-size': /^(\d{1,3}px|var\(--[a-z0-9-]+\))$/i,
+  'font-weight': /^[1-9]00$/,
+  'line-height': /^\d(\.\d{1,2})?$/,
+  'letter-spacing': /^-?\d(\.\d{1,3})?em$/,
+  'text-align': /^(left|center|right)$/,
   /* Espaço entre blocos (alça de baixo da barra v3): px na grade de 4, ou token de espaço. */
   'margin-top': /^(\d{1,3}px|var\(--[a-z0-9-]+\))$/i,
   'margin-bottom': /^(\d{1,3}px|var\(--[a-z0-9-]+\))$/i,
@@ -180,7 +184,7 @@ export function estiloNaFolha(dados, { root, css }) {
   const arq = rel(root, css);
   const seletor = String(dados.seletor || (dados.classe ? '.' + dados.classe : ''));
   const prop = String(dados.prop || '');
-  const valor = String(dados.valor || '');
+  let valor = String(dados.valor || '');
   if (!SELETOR_FOLHA.test(seletor)) return { erro: 'seletor inválido' };
   if (!PROPS_ESTILO[prop]) return { erro: 'propriedade fora da lista' };
   if (valor && !PROPS_ESTILO[prop].test(valor)) return { erro: 'valor inválido' };
@@ -195,12 +199,21 @@ export function estiloNaFolha(dados, { root, css }) {
     return { ok: true, arquivo: arq, antes: '', depois: `${prop}: ${valor};` };
   }
   const decl = new RegExp('^(\\s*)' + prop + ':[^;]*;', 'm');
+  const antes = (m[1].match(decl) || [''])[0].trim();
+  /* Tamanho que se ajusta à tela (clamp) continua se ajustando: um número fixo por cima
+     deixaria o título de desktop enorme no celular. Todos os limites crescem juntos. */
+  const escala = Number(dados.escala);
+  if (prop === 'font-size' && escala > 0 && /clamp\(/.test(antes)) {
+    valor = antes
+      .slice(prop.length + 1, -1)
+      .trim()
+      .replace(/(\d*\.?\d+)(px|rem|em|vw|vh|vi|ch)/g, (_, n, u) => Math.round(n * escala * 100) / 100 + u);
+  }
   const corpo = !valor
     ? m[1].replace(new RegExp('^\\s*' + prop + ':[^;]*;\\r?\\n', 'm'), '')
     : decl.test(m[1])
       ? m[1].replace(decl, `$1${prop}: ${valor};`)
       : m[1] + `  ${prop}: ${valor};${nl}`;
-  const antes = (m[1].match(decl) || [''])[0].trim();
   writeFileSync(css, texto.replace(m[0], `${seletor} {${nl}${corpo}}`));
   return { ok: true, arquivo: arq, antes, depois: valor ? `${prop}: ${valor};` : '' };
 }
