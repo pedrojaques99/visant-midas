@@ -11,13 +11,13 @@
  *
  * Este pacote é privado e não entra no package.json de site nenhum: a Vercel
  * não lê repo privado e o `npm install` do deploy cairia. Então o trecho que
- * roda no site é ARQUIVO DO REPO (`copy-edit ligar` escreve), e só depende do
+ * roda no site é ARQUIVO DO REPO (`buril ligar` escreve), e só depende do
  * `@vercel/stega`, que é público. São 20 linhas que não mudam; o teste do
  * pacote transpila o trecho e confere que ele marca igual ao `marcarMensagens`
  * daqui, então as duas versões não se separam caladas.
  *
  * Fora do editor o trecho devolve o objeto intacto: a guarda é
- * `NEXT_PUBLIC_COPY_EDIT=1` (que só o `copy-edit` liga) E não-produção. O
+ * `NEXT_PUBLIC_COPY_EDIT=1` (que só o `buril` liga) E não-produção. O
  * `NEXT_PUBLIC_` é porque o provider é client: variável sem esse prefixo não
  * chega no bundle do browser, e o servidor marcaria o HTML que o browser
  * desmarcaria na hidratação (mismatch em todo texto).
@@ -45,10 +45,10 @@ export function marcarMensagens(obj, { locale, prefixo = '' } = {}) {
 export const marcarLocales = (mapa) =>
   Object.fromEntries(Object.entries(mapa).map(([l, m]) => [l, marcarMensagens(m, { locale: l })]));
 
-/* O arquivo que o repo ganha (`copy-edit ligar`). TS de propósito: os repos são
+/* O arquivo que o repo ganha (`buril ligar`). TS de propósito: os repos são
    TS, e o tipo `T` sai igual ao que entrou, então o `typeof ptBrMessages` do
    board continua valendo. */
-export const TRECHO_TS = `/* Escrito pelo \`copy-edit ligar\` (@visant/copy-edit). Não edite: o pacote
+export const TRECHO_TS = `/* Escrito pelo \`buril ligar\` (buril). Não edite: o pacote
    confere este trecho contra a versão dele.
 
    Com o editor local ligado (\`npm run copy:edit\` liga NEXT_PUBLIC_COPY_EDIT=1, e

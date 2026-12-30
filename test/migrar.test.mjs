@@ -1,4 +1,4 @@
-/* `copy-edit migrar` com fixtures pequenas em diretório temporário. Cada caso
+/* `buril migrar` com fixtures pequenas em diretório temporário. Cada caso
    é uma regra que os agentes de 07/10 seguiram à mão no Club: server async ×
    client, atributo lido, ICU de variável, plural, componente compartilhado,
    o que vai pra revisão, e o repo que volta como estava quando o tsc reprova.
@@ -13,7 +13,7 @@ import { limparJsxText, slugDeIcu, pareceTexto, decodificar, verboDe } from '../
 import { acrescentarIndex } from '../migrar/infra.mjs';
 
 function repo(arquivos) {
-  const root = mkdtempSync(join(tmpdir(), 'copy-edit-migrar-'));
+  const root = mkdtempSync(join(tmpdir(), 'buril-migrar-'));
   for (const [p, conteudo] of Object.entries(arquivos)) {
     mkdirSync(dirname(join(root, p)), { recursive: true });
     writeFileSync(join(root, p), typeof conteudo === 'string' ? conteudo : JSON.stringify(conteudo, null, 2));
@@ -132,7 +132,7 @@ export default async function BibliotecaPage() {
   assert.equal(json.desde, 'Desde {ano}');
   /* o que já existia nos outros JSON não é tocado */
   assert.deepEqual(lerJson(root, 'copy/conta.json'), { titulo: 'Conta' });
-  assert.ok(existsSync(join(root, 'copy-edit-migrar.md')));
+  assert.ok(existsSync(join(root, 'buril-migrar.md')));
 });
 
 test('client: useTranslations depois do use client, `t` ocupado vira `tr`, plural solto', async () => {
@@ -212,7 +212,7 @@ export default function P({ nome }: { nome: string | null }) {
   assert.match(src, /'Cursos do Club'/, 'mapa de módulo não é chutado');
   assert.match(src, /Olá, <strong>/, 'frase com elemento aninhado não é chutada');
   assert.match(src, /<p>Bem-vindo, \{nome\}\.<\/p>/, 'variável string | null não vira ICU, e a frase não é cortada');
-  const md = ler(root, 'copy-edit-migrar.md');
+  const md = ler(root, 'buril-migrar.md');
   assert.match(md, /Texto fora de componente[\s\S]*app\/\(club\)\/biblioteca\/page\.tsx:4/);
   assert.match(md, /Mapa ou constante no módulo[\s\S]*page\.tsx:1/);
   assert.match(md, /Frase cortada por elemento com conteúdo próprio/);
@@ -228,7 +228,7 @@ test('--dry não grava nada e devolve o diff', async () => {
   assert.equal(r.ok, true);
   assert.equal(ler(root, 'app/(club)/biblioteca/page.tsx'), antes);
   assert.deepEqual(lerJson(root, 'copy/biblioteca.json'), {});
-  assert.equal(existsSync(join(root, 'copy-edit-migrar.md')), false);
+  assert.equal(existsSync(join(root, 'buril-migrar.md')), false);
   assert.match(r.patch, /\+  return <h1>\{t\('titulo'\)\}<\/h1>/);
 });
 
@@ -254,7 +254,7 @@ test('tsc reprovou: desfaz TUDO, inclusive o JSON criado, e o repo volta como es
   assert.equal(ler(root, 'copy/index.ts'), antes.idx);
   assert.equal(ler(root, 'copy/biblioteca.json'), antes.json);
   assert.equal(existsSync(join(root, 'copy/comum.json')), false, 'o JSON que o migrar criou sai junto');
-  assert.equal(existsSync(join(root, 'copy-edit-migrar.md')), false);
+  assert.equal(existsSync(join(root, 'buril-migrar.md')), false);
   assert.ok(existsSync(r.revisaoArq), 'a revisão fica fora do repo pra consulta');
 });
 
@@ -273,7 +273,7 @@ test('checagem de tipo em memória: arquivo que não compilaria volta pro origin
   assert.equal(r.resumo.barrados, 1);
   assert.match(ler(root, 'app/(club)/biblioteca/page.tsx'), /rotulo="Salvar"/, 'o barrado fica intacto');
   assert.match(ler(root, 'app/(club)/conta/page.tsx'), /\{t\('tuaConta'\)\}/, 'o resto migra');
-  assert.match(ler(root, 'copy-edit-migrar.md'), /não compilaria[\s\S]*biblioteca\/page\.tsx/);
+  assert.match(ler(root, 'buril-migrar.md'), /não compilaria[\s\S]*biblioteca\/page\.tsx/);
   assert.equal(lerJson(root, 'copy/biblioteca.json').salvar, undefined, 'a chave do barrado não fica órfã no JSON');
 });
 
@@ -309,7 +309,7 @@ test('repo sem next-intl: monta a infra do Club (request, copy/index, tipos, plu
   assert.equal(lerJson(root, 'copy/inicio.json').titulo, 'Olá, mundo');
   assert.equal(lerJson(root, 'copy/sobre.json').quemSomos, 'Quem somos');
   assert.match(ler(root, 'app/sobre/page.tsx'), /await getTranslations\('sobre'\)/);
-  assert.equal(lerJson(root, 'package.json').scripts['copy:edit'], 'npx --yes github:pedrojaques99/visant-copy-edit');
+  assert.equal(lerJson(root, 'package.json').scripts['copy:edit'], 'npx --yes github:pedrojaques99/buril');
 });
 
 /* ── nome com sentido: o papel do elemento decide antes das palavras ────── */

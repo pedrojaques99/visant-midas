@@ -10,7 +10,7 @@
  * COMO A CHAVE CHEGA NA TELA
  *
  * O provider do repo passa as mensagens pelo `marcarLocales` (trecho que o
- * `copy-edit ligar` escreve no repo, ver server/marcar.mjs): com o editor
+ * `buril ligar` escreve no repo, ver server/marcar.mjs): com o editor
  * ligado, cada texto leva escondido `{ k: chave, l: idioma }`. A ponte
  * (client/ponte-stega.js) põe `data-copy` + `data-copy-l` no elemento e diz à
  * barra o idioma da página; o save chega aqui com `locale`, e é ele que escolhe
@@ -20,7 +20,7 @@
  * (writers/objeto.mjs, diff de uma linha), com a guarda de escrita cega. Chave
  * que não existe é recusada, como nos outros adapters: chave nasce no código.
  *
- * O QUE É DO REPO (copy-edit.config.mjs, ou a detecção)
+ * O QUE É DO REPO (buril.config.mjs, ou a detecção)
  *
  *   locales        { idioma: arquivo | pasta }   arquivo = um objeto por idioma;
  *                                                pasta = um JSON por namespace
@@ -110,7 +110,7 @@ export function criar(root, op = {}) {
      chave que o lint devolve. */
   function lint(arq) {
     if (op.lint === false) return [];
-    const dir = mkdtempSync(join(tmpdir(), 'copy-edit-lint-'));
+    const dir = mkdtempSync(join(tmpdir(), 'buril-lint-'));
     try {
       const tmp = join(dir, 'copy.json');
       writeFileSync(tmp, JSON.stringify(ler(arq).arvore, null, 2));
@@ -158,7 +158,7 @@ export function criar(root, op = {}) {
   const CSS = T.css ? join(root, T.css) : null;
   const AVISO =
     op.avisoEstilo ||
-    'token ainda não grava neste repo (falta `tokens.css` na copy-edit.config.mjs). Deixa um comentário (Alt+clique).';
+    'token ainda não grava neste repo (falta `tokens.css` na buril.config.mjs). Deixa um comentário (Alt+clique).';
   const dica = op.dicaComentarios ?? `Texto muda em ${Object.values(LOCALES).join(' / ')}, nunca no .tsx.`;
 
   const porta = op.porta || 5280;
@@ -168,7 +168,7 @@ export function criar(root, op = {}) {
   function aoSubir(p, sair) {
     const parar = op.dev === false ? () => {} : subirNextDev(root, { porta: p, portaDev, sair });
     console.log('');
-    console.log(`  Editor de copy no ar: http://localhost:${portaDev}${RAIZ}`);
+    console.log(`  Buril no ar: http://localhost:${portaDev}${RAIZ}`);
     console.log(`  A copy mora em ${IDIOMAS.map((l) => `${LOCALES[l]} (${l})`).join(', ')}.`);
     console.log('  O idioma é o que a página está mostrando: trocar de idioma no site troca o arquivo onde grava.');
     console.log('  Clique no texto pra editar. Enter salva, Esc cancela. Alt+clique deixa comentário pra IA.');

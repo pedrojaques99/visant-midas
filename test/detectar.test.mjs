@@ -8,13 +8,13 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { detectar, textoConfig } from '../server/detectar.mjs';
+import { caminhoConfig, detectar, textoConfig } from '../server/detectar.mjs';
 import { caminhoTranca } from '../server/nucleo.mjs';
 
-const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'copy-edit.mjs');
+const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'buril.mjs');
 
 function repo(arquivos) {
-  const root = mkdtempSync(join(tmpdir(), 'copy-edit-detectar-'));
+  const root = mkdtempSync(join(tmpdir(), 'buril-detectar-'));
   for (const [p, conteudo] of Object.entries(arquivos)) {
     mkdirSync(dirname(join(root, p)), { recursive: true });
     writeFileSync(join(root, p), typeof conteudo === 'string' ? conteudo : JSON.stringify(conteudo, null, 2));
@@ -26,8 +26,8 @@ const NEXT = { dependencies: { next: '16.0.0', 'next-intl': '4.0.0' } };
 
 /* A config escrita tem que ser JS válido e devolver o mesmo que foi achado. */
 async function importarConfig(achado) {
-  const dir = mkdtempSync(join(tmpdir(), 'copy-edit-config-'));
-  const arq = join(dir, 'copy-edit.config.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'buril-config-'));
+  const arq = join(dir, 'buril.config.mjs');
   writeFileSync(arq, textoConfig(achado));
   return (await import(pathToFileURL(arq).href)).default;
 }
@@ -129,7 +129,7 @@ test('nada reconhecido: oferece o migrar', () => {
   const root = repo({ 'package.json': { dependencies: { vite: '6' } }, 'index.html': '<h1>Oi</h1>' });
   const a = detectar(root);
   assert.equal(a.adapter, null);
-  assert.match(a.motivo, /copy-edit migrar/);
+  assert.match(a.motivo, /buril migrar/);
 });
 
 const parar = (p) =>
@@ -146,7 +146,7 @@ function rodarBin(root, args = []) {
   const pronto = new Promise((ok, falha) => {
     p.stdout.on('data', (d) => {
       saida += d;
-      if (/Editor de copy no ar/.test(saida) && /127\.0\.0\.1:(\d+)/.test(saida)) ok();
+      if (/Buril no ar/.test(saida) && /127\.0\.0\.1:(\d+)/.test(saida)) ok();
     });
     p.stderr.on('data', (d) => (saida += d));
     p.on('exit', (code) => falha(new Error(`saiu com ${code}: ${saida}`)));
@@ -154,7 +154,7 @@ function rodarBin(root, args = []) {
   return { p, pronto, saida: () => saida };
 }
 
-test('bin sem config: detecta, escreve copy-edit.config.mjs e sobe com ela; com config, ela manda', async () => {
+test('bin sem config: detecta, escreve buril.config.mjs e sobe com ela; com config, ela manda', async () => {
   const root = repo({
     'package.json': {},
     'copy.json': { 'hero.titulo': 'A' },
@@ -163,8 +163,8 @@ test('bin sem config: detecta, escreve copy-edit.config.mjs e sobe com ela; com 
   const b = rodarBin(root);
   try {
     await b.pronto;
-    assert.ok(existsSync(join(root, 'copy-edit.config.mjs')));
-    assert.match(b.saida(), /Escrevi copy-edit\.config\.mjs/);
+    assert.ok(existsSync(join(root, 'buril.config.mjs')));
+    assert.match(b.saida(), /Escrevi buril\.config\.mjs/);
     const porta = b.saida().match(/127\.0\.0\.1:(\d+)/)[1];
     const r = await fetch(`http://127.0.0.1:${porta}/__copy/chaves?pagina=/`).then((x) => x.json());
     assert.equal(r.chaves['hero.titulo'], 'A');
@@ -173,12 +173,12 @@ test('bin sem config: detecta, escreve copy-edit.config.mjs e sobe com ela; com 
   }
 
   /* Segunda subida: a config existe e não é reescrita (a detecção nem roda). */
-  const escrita = readFileSync(join(root, 'copy-edit.config.mjs'), 'utf8');
+  const escrita = readFileSync(join(root, 'buril.config.mjs'), 'utf8');
   const b2 = rodarBin(root);
   try {
     await b2.pronto;
     assert.doesNotMatch(b2.saida(), /Escrevi/);
-    assert.equal(readFileSync(join(root, 'copy-edit.config.mjs'), 'utf8'), escrita);
+    assert.equal(readFileSync(join(root, 'buril.config.mjs'), 'utf8'), escrita);
   } finally {
     await parar(b2.p);
     /* kill no Windows não roda o `exit` do processo: a tranca fica pra trás. */
@@ -193,6 +193,18 @@ test('bin num repo sem formato reconhecido: não escreve config, sai com a mensa
   p.stderr.on('data', (d) => (err += d));
   const code = await new Promise((r) => p.on('exit', r));
   assert.equal(code, 1);
-  assert.match(err, /copy-edit migrar/);
-  assert.equal(existsSync(join(root, 'copy-edit.config.mjs')), false);
+  assert.match(err, /buril migrar/);
+  assert.equal(existsSync(join(root, 'buril.config.mjs')), false);
+});
+
+test('nome antigo: repo com copy-edit.config.mjs e quem chama bin/copy-edit.mjs seguem funcionando', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'buril-antigo-'));
+  const antiga = join(root, 'copy-edit.config.mjs');
+  writeFileSync(antiga, 'export default {}');
+  assert.equal(caminhoConfig(root), antiga);
+  writeFileSync(join(root, 'buril.config.mjs'), 'export default {}');
+  assert.equal(caminhoConfig(root), join(root, 'buril.config.mjs'), 'com as duas, a nova manda');
+  const { execFileSync } = await import('node:child_process');
+  assert.match(execFileSync(process.execPath, [join(dirname(BIN), 'copy-edit.mjs'), '--help'], { encoding: 'utf8' }), /Buril/);
+  rmSync(root, { recursive: true, force: true });
 });

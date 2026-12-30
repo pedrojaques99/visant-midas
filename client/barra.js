@@ -1,5 +1,5 @@
 /* Editor inline de copy — cliente. Servido em /__copy/editor.js pelo servidor
- * do @visant/copy-edit (server/nucleo.mjs), e só por ele.
+ * do buril (server/nucleo.mjs), e só por ele.
  *
  * O contrato: NADA aqui escreve no DOM final do site. O que este arquivo faz é
  * abrir o nó pra edição, mandar o valor pro servidor e mostrar o que o
@@ -142,12 +142,14 @@
   /* ── barra v2 (PLAN-BARRA-V2.md): pílula vertical de ícones, cada botão com tooltip e a
      tecla dele. As classes antigas (.ce-toggle, .ce-chaves, .ce-regua, .ce-desfazer, .ce-n)
      continuam: o resto do arquivo pendura a lógica nelas. */
+  /* A ponta do buril. A marca só aparece onde não atrapalha: primeiros passos e atalhos. */
+  const MARCA = '<span class="ce-marca"><svg viewBox="0 0 34 52" width="9" height="14" aria-hidden="true"><path d="M17 0 34 26 17 52 0 26Z" fill="#52ddeb"/><path d="M17 0 34 26 17 52Z" fill="#1f8f9c"/></svg>Buril</span>';
   const botao = (cls, icone, rotulo, tecla, extra = '') =>
     `<button type="button" class="ce-bt ${cls}" data-dica="${rotulo}" data-tecla="${tecla}" aria-label="${rotulo}" aria-keyshortcuts="${tecla}" ${extra}>${ICONES[icone] || ''}</button>`;
   const barra = document.createElement('div');
   barra.className = 'ce-barra';
   barra.setAttribute('role', 'toolbar');
-  barra.setAttribute('aria-label', 'editor de copy');
+  barra.setAttribute('aria-label', 'Buril');
   barra.innerHTML =
     '<div class="ce-grupo">' +
     botao('ce-toggle', 'pausar', 'Pausar edição', 'E', 'aria-pressed="false"') +
@@ -1623,7 +1625,7 @@
     const abre = !estado.viu && ligado && !SO_COMENTARIO;
     comeco.dataset.aberto = abre ? '1' : '0';
     if (!abre) return;
-    comeco.innerHTML = '<b>Mexe na página de verdade</b><ol></ol><button type="button">Já sei usar</button>';
+    comeco.innerHTML = MARCA + '<b>Mexe na página de verdade</b><ol></ol><button type="button">Já sei usar</button>';
     comeco.querySelector('ol').append(
       ...PASSOS.map(([k, txt]) => {
         const li = document.createElement('li');
@@ -2508,7 +2510,7 @@
     ATALHOS[0] = ['Esc', 'fechar'];
   }
   ajuda.innerHTML =
-    '<header><b>Atalhos</b><button type="button" class="ce-ajuda-fechar" aria-label="fechar">' +
+    '<header>' + MARCA + '<b>Atalhos</b><button type="button" class="ce-ajuda-fechar" aria-label="fechar">' +
     (ICONES.fechar || '×') +
     '</button></header><dl></dl>';
   const dl = ajuda.querySelector('dl');

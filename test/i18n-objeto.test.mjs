@@ -20,7 +20,7 @@ import { ligar } from '../server/ligar.mjs';
 import { migrar } from '../migrar/index.mjs';
 
 function repo(arquivos) {
-  const root = mkdtempSync(join(tmpdir(), 'copy-edit-objeto-'));
+  const root = mkdtempSync(join(tmpdir(), 'buril-objeto-'));
   for (const [p, c] of Object.entries(arquivos)) {
     mkdirSync(dirname(join(root, p)), { recursive: true });
     writeFileSync(join(root, p), typeof c === 'string' ? c : JSON.stringify(c, null, 2) + '\n');
@@ -118,7 +118,7 @@ test('marcarMensagens: chave e idioma no payload, array pelo índice, URL limpa;
   /* O trecho TS que o repo ganha, transpilado, com o stega do pacote. */
   const js = ts.transpileModule(TRECHO_TS, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
   const stega = join(dirname(createRequire(import.meta.url).resolve('@vercel/stega/package.json')), 'dist', 'index.mjs');
-  const dir = mkdtempSync(join(tmpdir(), 'copy-edit-trecho-'));
+  const dir = mkdtempSync(join(tmpdir(), 'buril-trecho-'));
   writeFileSync(join(dir, 'trecho.mjs'), js.replace("'@vercel/stega'", JSON.stringify(pathToFileURL(stega).href)));
   const antes = { ...process.env };
   process.env.NEXT_PUBLIC_COPY_EDIT = '1';
@@ -141,10 +141,10 @@ test('marcarMensagens: chave e idioma no payload, array pelo índice, URL limpa;
 test('ligar: escreve o trecho uma vez e não sobrescreve o que foi mexido', () => {
   const root = repo({ 'package.json': { dependencies: {} } });
   const r = ligar(root);
-  assert.equal(r.arquivo, 'lib/copy-edit-marcar.ts');
-  assert.equal(ler(root, 'lib/copy-edit-marcar.ts'), TRECHO_TS);
+  assert.equal(r.arquivo, 'lib/buril-marcar.ts');
+  assert.equal(ler(root, 'lib/buril-marcar.ts'), TRECHO_TS);
   assert.match(r.texto, /npm install @vercel\/stega/);
-  writeFileSync(join(root, 'lib/copy-edit-marcar.ts'), '// meu');
+  writeFileSync(join(root, 'lib/buril-marcar.ts'), '// meu');
   assert.match(ligar(root).texto, /não sobrescrevi/);
 });
 
@@ -259,7 +259,7 @@ test('detecção: i18n próprio de objeto, o provider que junta os idiomas e o a
   assert.equal(a.opcoes.portaDev, 7777);
   assert.deepEqual(a.opcoes.acessor, { hook: 'useI18n', campo: 'messages', forma: 'objeto', de: '@/context/i18n-context', arquivo: 'context/i18n-context.tsx' });
   assert.ok(a.notas.some((n) => /context\/i18n-context\.tsx/.test(n)));
-  assert.ok(a.notas.some((n) => /copy-edit ligar/.test(n)), 'avisa que falta o marcarLocales');
+  assert.ok(a.notas.some((n) => /buril ligar/.test(n)), 'avisa que falta o marcarLocales');
 });
 
 test('detecção: i18next com public/locales/<idioma>/<ns>.json', () => {
@@ -316,7 +316,7 @@ export default function Page() {
 }
 `,
   });
-  writeFileSync(join(root, 'copy-edit.config.mjs'), `export default ${JSON.stringify({ adapter: 'i18n-objeto', opcoes: detectar(root).opcoes })}\n`);
+  writeFileSync(join(root, 'buril.config.mjs'), `export default ${JSON.stringify({ adapter: 'i18n-objeto', opcoes: detectar(root).opcoes })}\n`);
   const r = await migrar(root, SEM_PORTOES);
   assert.equal(r.ok, true, r.erro);
   assert.equal(r.resumo.modo, 'texto no i18n do repo');
@@ -345,7 +345,7 @@ export default function Page() {
 
   assert.equal(r.resumo.chavesNoLocale, r.resumo.chavesNovas);
   assert.equal(r.resumo.traduzir, r.resumo.chavesNovas);
-  const md = ler(root, 'copy-edit-migrar.md');
+  const md = ler(root, 'buril-migrar.md');
   assert.match(md, /## Traduzir pro en \(entrou com o texto em pt-br\)/);
   assert.match(md, /`locales\/en\.ts:\d+` "about\.client\.titulo: Quem somos"/);
   assert.match(md, /Componente de servidor e o i18n do repo é só client/);
@@ -384,12 +384,12 @@ test('migrar recusa i18n de objeto sem acessor, sem gravar nada', async () => {
   const root = board();
   const op = { ...detectar(root).opcoes };
   delete op.acessor;
-  writeFileSync(join(root, 'copy-edit.config.mjs'), `export default ${JSON.stringify({ adapter: 'i18n-objeto', opcoes: op })}\n`);
+  writeFileSync(join(root, 'buril.config.mjs'), `export default ${JSON.stringify({ adapter: 'i18n-objeto', opcoes: op })}\n`);
   /* a config sem acessor manda... mas a detecção completa o que a config não diz */
   const r = await migrar(root, { ...SEM_PORTOES, dry: true });
   assert.equal(r.ok, true, 'a detecção acha o acessor quando a config não escreve');
   const root2 = repo({ 'package.json': { dependencies: { next: '14.0.0' } }, 'app/page.tsx': 'export default function P() { return <p>Oi</p> }\n', 'locales/pt-br.json': { a: 'b' } });
-  writeFileSync(join(root2, 'copy-edit.config.mjs'), `export default ${JSON.stringify({ adapter: 'i18n-objeto', opcoes: { locales: { 'pt-br': 'locales/pt-br.json' } } })}\n`);
+  writeFileSync(join(root2, 'buril.config.mjs'), `export default ${JSON.stringify({ adapter: 'i18n-objeto', opcoes: { locales: { 'pt-br': 'locales/pt-br.json' } } })}\n`);
   const r2 = await migrar(root2, SEM_PORTOES);
   assert.equal(r2.ok, false);
   assert.match(r2.erro, /acessor/);
@@ -410,7 +410,7 @@ export function Senha() {
 }
 `,
   });
-  writeFileSync(join(root, 'copy-edit.config.mjs'), `export default ${JSON.stringify({ adapter: 'i18n-objeto', opcoes: detectar(root).opcoes })}\n`);
+  writeFileSync(join(root, 'buril.config.mjs'), `export default ${JSON.stringify({ adapter: 'i18n-objeto', opcoes: detectar(root).opcoes })}\n`);
   const r = await migrar(root, SEM_PORTOES);
   assert.equal(r.ok, true, r.erro);
   const pt = lerObjeto(ler(root, 'locales/pt-br.ts'), 'pt-br.ts', { exportar: 'messages' });
@@ -420,7 +420,7 @@ export function Senha() {
   assert.equal(pt.folhas.get(k).valor, 'Reset Password', 'o pt-br ganha o mesmo texto, pra tradução');
   /* "Reset Password" sai do en pro pt; "Esqueci…" e "Save" (palavra única, ambígua) seguem pt → en */
   assert.deepEqual(r.resumo.traduzirPor, { 'en→pt-br': 1, 'pt-br→en': 2 });
-  const md = ler(root, 'copy-edit-migrar.md');
+  const md = ler(root, 'buril-migrar.md');
   assert.match(md, /## Traduzir pro pt-br \(entrou com o texto em en\) \(1\)/);
   assert.ok(md.includes(`"${k}: Reset Password"`) && /`locales\/pt-br\.ts:\d+` "conta\.senha\.[a-z]+: Reset Password"/.test(md));
   assert.match(md, /## Traduzir pro en \(entrou com o texto em pt-br\) \(2\)/);
@@ -433,12 +433,12 @@ test('migrar --ignorar: a área de fora não é migrada nem enche a revisão (ts
     'app/admin/Painel.tsx': '"use client";\nexport function Painel() { return <h1>Painel interno</h1>; }\n',
     'app/admin/actions.ts': '"use server";\nexport async function salvar() { return { erro: "Não foi possível salvar o cliente" }; }\n',
   });
-  writeFileSync(join(root, 'copy-edit.config.mjs'), `export default ${JSON.stringify({ adapter: 'i18n-objeto', opcoes: detectar(root).opcoes })}\n`);
+  writeFileSync(join(root, 'buril.config.mjs'), `export default ${JSON.stringify({ adapter: 'i18n-objeto', opcoes: detectar(root).opcoes })}\n`);
   const r = await migrar(root, { ...SEM_PORTOES, ignorar: ['app/admin'] });
   assert.equal(r.ok, true, r.erro);
   assert.match(ler(root, 'app/admin/Painel.tsx'), /<h1>Painel interno<\/h1>/);
   assert.doesNotMatch(ler(root, 'app/sobre/Texto.tsx'), /Quem somos/);
-  assert.doesNotMatch(ler(root, 'copy-edit-migrar.md'), /app\/admin/);
+  assert.doesNotMatch(ler(root, 'buril-migrar.md'), /app\/admin/);
 });
 
 test('migrar com i18n de objeto: o componente que monta o provider não ganha o hook (lançaria fora do provider)', async () => {
@@ -455,11 +455,11 @@ export function Casca({ children }: { children: React.ReactNode }) {
 }
 `,
   });
-  writeFileSync(join(root, 'copy-edit.config.mjs'), `export default ${JSON.stringify({ adapter: 'i18n-objeto', opcoes: detectar(root).opcoes })}\n`);
+  writeFileSync(join(root, 'buril.config.mjs'), `export default ${JSON.stringify({ adapter: 'i18n-objeto', opcoes: detectar(root).opcoes })}\n`);
   const r = await migrar(root, SEM_PORTOES);
   assert.equal(r.ok, true, r.erro);
   const casca = ler(root, 'app/_components/Casca.tsx');
   assert.doesNotMatch(casca, /useI18n/);
   assert.match(casca, /Pular para o conteúdo/);
-  assert.match(ler(root, 'copy-edit-migrar.md'), /## Componente que monta o provider do i18n[^\n]*\n\n- `app\/_components\/Casca\.tsx:\d+` "Pular para o conteúdo"/);
+  assert.match(ler(root, 'buril-migrar.md'), /## Componente que monta o provider do i18n[^\n]*\n\n- `app\/_components\/Casca\.tsx:\d+` "Pular para o conteúdo"/);
 });

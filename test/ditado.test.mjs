@@ -17,7 +17,7 @@ async function ouvir(server) {
 const fechar = (...ss) => Promise.all(ss.map((s) => new Promise((r) => s.close(r))));
 
 async function subirEditor() {
-  const root = mkdtempSync(join(tmpdir(), 'copy-edit-ditado-'));
+  const root = mkdtempSync(join(tmpdir(), 'buril-ditado-'));
   const server = criarServidor(root, {});
   return { server, base: await ouvir(server) };
 }

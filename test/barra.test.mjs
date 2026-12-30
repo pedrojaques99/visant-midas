@@ -42,7 +42,7 @@ before(async () => {
     semChrome = true;
     return;
   }
-  root = mkdtempSync(join(tmpdir(), 'copy-edit-barra-'));
+  root = mkdtempSync(join(tmpdir(), 'buril-barra-'));
   mkdirSync(join(root, 'docs'));
   writeFileSync(join(root, 'index.html'), PAGINA);
   writeFileSync(join(root, 'outra.html'), PAGINA);

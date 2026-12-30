@@ -28,7 +28,7 @@ async function subir() {
     res.end('<html><body><main><h1>Estúdio</h1></main></body></html>');
   });
   const alvo = await ouvir(app);
-  const root = mkdtempSync(join(tmpdir(), 'copy-edit-so-'));
+  const root = mkdtempSync(join(tmpdir(), 'buril-so-'));
   const server = criarServidor(root, criar(root, { alvo }));
   const base = await ouvir(server);
   const post = (url, corpo) =>

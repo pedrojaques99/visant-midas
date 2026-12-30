@@ -1,4 +1,4 @@
-/* Detecção: `copy-edit` num repo SEM copy-edit.config.mjs descobre sozinho
+/* Detecção: `buril` num repo SEM buril.config.mjs descobre sozinho
  * qual adapter usar e com quais opções, e escreve a config que achou.
  *
  * Ordem, a primeira que casar ganha:
@@ -13,7 +13,7 @@
  *      E um provider que importa eles (o board) → i18n-objeto, com o acessor
  *      que os componentes usam (pro migrar)
  *   4. HTML estático com `data-copy` + copy*.json na raiz (visantismo).
- *   5. Nada disso → não sobe: oferece o `copy-edit migrar` (fase 3).
+ *   5. Nada disso → não sobe: oferece o `buril migrar` (fase 3).
  *
  * POR QUE ESCREVER A CONFIG em vez de detectar toda vez: um editor que GRAVA
  * arquivo não pode mudar de ideia entre uma subida e outra porque alguém criou
@@ -441,7 +441,7 @@ function i18next(root, pkg) {
   notas.push(`acessor do migrar: \`const { t } = useTranslation(${ns ? `'${ns}'` : ''})\` + \`t('chave')\`.`);
   const fonteTxt = fontes(root).map(lerTexto).join('\n');
   if (!/marcarLocales|marcarMensagens/.test(fonteTxt)) {
-    notas.push('ATENÇÃO: os `resources` ainda não passam pelo `marcarLocales` (stega com o editor ligado). Rode `copy-edit ligar`. Se as traduções chegam por http-backend, não há onde marcar: a barra só edita pelo painel de chaves.');
+    notas.push('ATENÇÃO: os `resources` ainda não passam pelo `marcarLocales` (stega com o editor ligado). Rode `buril ligar`. Se as traduções chegam por http-backend, não há onde marcar: a barra só edita pelo painel de chaves.');
   }
   comumAoObjeto(root, pkg, opcoes, notas);
   return { adapter: 'i18n-objeto', opcoes, notas };
@@ -472,7 +472,7 @@ function objetoProprio(root, pkg) {
     notas.push('ATENÇÃO: não deu pra saber com segurança como os componentes leem a copy. Antes do `migrar`, escreva `acessor: { hook, de, campo, forma }` nesta config.');
   }
   if (!/marcarLocales|marcarMensagens/.test(provider.texto)) {
-    notas.push(`ATENÇÃO: ${rel(root, provider.arquivo)} ainda não passa as mensagens pelo \`marcarLocales\` (stega com o editor ligado). Sem isso a barra não acha o texto: rode \`copy-edit ligar\`.`);
+    notas.push(`ATENÇÃO: ${rel(root, provider.arquivo)} ainda não passa as mensagens pelo \`marcarLocales\` (stega com o editor ligado). Sem isso a barra não acha o texto: rode \`buril ligar\`.`);
   }
   comumAoObjeto(root, pkg, opcoes, notas);
   return { adapter: 'i18n-objeto', opcoes, notas };
@@ -482,9 +482,9 @@ function objetoProprio(root, pkg) {
 
 export const MIGRAR =
   'Não reconheci onde mora a copy deste repo (nem next-intl, nem HTML com data-copy + copy*.json).\n' +
-  '    Num app Next, `copy-edit migrar --dry` mostra a migração do texto do JSX pra next-intl\n' +
-  '    + copy/<rota>.json, e `copy-edit migrar` faz. Fora disso, escreva um\n' +
-  '    copy-edit.config.mjs à mão (ver o README do pacote).\n' +
+  '    Num app Next, `buril migrar --dry` mostra a migração do texto do JSX pra next-intl\n' +
+  '    + copy/<rota>.json, e `buril migrar` faz. Fora disso, escreva um\n' +
+  '    buril.config.mjs à mão (ver o README do pacote).\n' +
   '    Só quer comentar e rabiscar em cima do app (sem editar texto)? Use\n' +
   "    export default { adapter: 'so-comentario', opcoes: { alvo: 'http://127.0.0.1:<porta do app>' } }";
 
@@ -493,6 +493,14 @@ export function detectar(root) {
   const achado = nextIntl(root, pkg) || i18next(root, pkg) || objetoProprio(root, pkg) || htmlJson(root, pkg);
   if (achado) return achado;
   return { adapter: null, motivo: MIGRAR };
+}
+
+/* `copy-edit.config.mjs` é o nome antigo (até 29/12/2026). Quem já tem o arquivo
+   segue usando; repo novo ganha `buril.config.mjs`. */
+export function caminhoConfig(root) {
+  const novo = join(root, 'buril.config.mjs');
+  const antigo = join(root, 'copy-edit.config.mjs');
+  return !existsSync(novo) && existsSync(antigo) ? antigo : novo;
 }
 
 /* A config sugerida, comentada e comitável. As chaves saem sem aspas pra
@@ -504,7 +512,7 @@ export function textoConfig(achado, data = new Date().toISOString().slice(0, 10)
   );
   /* `*` + `/` numa nota fecharia este comentário e quebraria a config inteira. */
   const notas = achado.notas.map((n) => ` *   · ${n.replaceAll('*/', '* /')}`).join('\n');
-  return `/* Config do editor local de copy (\`npm run copy:edit\`, pacote @visant/copy-edit).
+  return `/* Config do editor local de copy (\`npm run copy:edit\`, pacote buril).
  *
  * Escrita pela detecção automática em ${data}. O que ela achou:
 ${notas}

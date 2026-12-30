@@ -1,7 +1,7 @@
 /* Ponte entre um app React (next-intl) e a barra. Servida em
- * /__copy/ponte-stega.js pelo @visant/copy-edit; o layout do app só a carrega
+ * /__copy/ponte-stega.js pelo buril; o layout do app só a carrega
  * com COPY_EDIT=1, que só o `npm run copy:edit` liga. Nasceu no Club
- * (scripts/copy-edit/club.js) e mudou de casa sem mudar de comportamento.
+ * (scripts/buril/club.js) e mudou de casa sem mudar de comportamento.
  *
  * A barra acha o texto editável por `[data-copy="chave"]`, que no HTML estático
  * (visantismo) já vem do build. No app o HTML não tem isso: o i18n/request.ts

@@ -19,7 +19,7 @@ import {
   normalizarValor,
 } from '../server/nucleo.mjs';
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'copy-edit-teste-'));
+const tmp = () => mkdtempSync(join(tmpdir(), 'buril-teste-'));
 
 test('guarda de escrita cega: recusa quando o disco mudou, deixa o desfazer passar', () => {
   assert.equal(guardaEscritaCega('a.b', 'igual', 'igual'), null);

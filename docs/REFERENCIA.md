@@ -1,4 +1,4 @@
-# Referência do copy-edit
+# Referência do Buril
 
 A barra de edição local da Visant (texto, token, comentário pra IA), que se adapta ao repo.
 Primeiro contato: [README](../README.md).
@@ -8,15 +8,15 @@ Primeiro contato: [README](../README.md).
 No `package.json` do repo (não precisa entrar em `dependencies`: ele só roda na máquina de quem edita):
 
 ```json
-"copy:edit": "npx --yes github:pedrojaques99/visant-copy-edit",
-"copy:edit:local": "node ../visant-copy-edit/bin/copy-edit.mjs"
+"copy:edit": "npx --yes github:pedrojaques99/buril",
+"copy:edit:local": "node ../buril/bin/buril.mjs"
 ```
 
-`npm run copy:edit` na raiz do repo. Sem `copy-edit.config.mjs`, o editor **detecta** o formato,
+`npm run copy:edit` na raiz do repo. Sem `buril.config.mjs`, o editor **detecta** o formato,
 escreve a config que achou (comentada, pra comitar) e sobe com ela. Com config no repo, ela manda.
 
 ```
-copy-edit --detectar    mostra o que a detecção acharia, sem gravar nada
+buril --detectar    mostra o que a detecção acharia, sem gravar nada
 ```
 
 A detecção, na ordem:
@@ -29,7 +29,7 @@ A detecção, na ordem:
    react-i18next (deps + `locales/<idioma>/<ns>.json`), ou pasta `locales|i18n|lang` com um
    arquivo por idioma E um provider que importa eles (o visant-board).
 2. **HTML estático** com `data-copy` + `copy*.json` na raiz (visantismo).
-3. Nada disso: não sobe, e aponta o `copy-edit migrar` (abaixo).
+3. Nada disso: não sobe, e aponta o `buril migrar` (abaixo).
 
 A config, escrita à mão ou pela detecção:
 
@@ -40,12 +40,12 @@ export default {
 }
 ```
 
-## Migrar um app Next que tem o texto no JSX (`copy-edit migrar`)
+## Migrar um app Next que tem o texto no JSX (`buril migrar`)
 
 ```
-copy-edit migrar --dry                         resumo + diff + revisão numa pasta temporária, nada gravado
-copy-edit migrar                               grava, roda os portões, desfaz tudo se reprovar
-copy-edit migrar --ignorar app/render,app/medir-livro --marca "Nome"
+buril migrar --dry                         resumo + diff + revisão numa pasta temporária, nada gravado
+buril migrar                               grava, roda os portões, desfaz tudo se reprovar
+buril migrar --ignorar app/render,app/medir-livro --marca "Nome"
 ```
 
 O que os 8 agentes fizeram à mão no Club em 07/10/2026, como codemod em AST (ts-morph):
@@ -78,7 +78,7 @@ O que os 8 agentes fizeram à mão no Club em 07/10/2026, como codemod em AST (t
    - frase cortada por elemento simples (`Leia o <a>guia</a>.`) → `t.rich` com o elemento intacto;
    - ternário/`&&` com string dos dois lados; frase passada pra `confirm/alert/toast/setX` dentro
      de componente.
-3. **Revisão** (`copy-edit-migrar.md`, arquivo:linha + motivo): o que não é óbvio NÃO é chutado.
+3. **Revisão** (`buril-migrar.md`, arquivo:linha + motivo): o que não é óbvio NÃO é chutado.
    Texto de `lib/`, mensagem de server action/rota, `throw`, mapa no módulo, metadata, string em
    variável, condicional que não é plural, variável que pode ser `null`, frase cortada por elemento
    com conteúdo, texto em helper minúsculo (o `t` não alcança), `global-error` e imagem gerada.
@@ -117,7 +117,7 @@ O editor trabalha EM CIMA do i18n do repo, sem converter pra next-intl, e os idi
   (i18next, `<idioma>/<ns>.json`, e a 1ª parte da chave é o namespace). O save troca SÓ o literal
   daquela chave (parser do TypeScript, `writers/objeto.mjs`): diff de uma linha, comentário e
   aspas intactos. Chave inexistente ou que não é literal: recusa.
-- **Chave e idioma na tela**: `copy-edit ligar` escreve `lib/copy-edit-marcar.ts` no repo
+- **Chave e idioma na tela**: `buril ligar` escreve `lib/buril-marcar.ts` no repo
   (depende só do `@vercel/stega`, público; o pacote continua fora do package.json). No provider,
   UMA mudança: os objetos passam por `marcarLocales({ en, 'pt-br': pt })`, que só age com
   `NEXT_PUBLIC_COPY_EDIT=1` em dev e esconde `{ k: chave, l: idioma }` em cada texto. A ponte
@@ -163,7 +163,7 @@ O padrão é `lint/copy-lint.mjs`, cópia congelada do copy-lint da skill visant
 ## Peças
 
 ```
-bin/copy-edit.mjs        lê a config (ou detecta e escreve), escolhe o adapter, sobe o servidor
+bin/buril.mjs        lê a config (ou detecta e escreve), escolhe o adapter, sobe o servidor
 server/nucleo.mjs        http 127.0.0.1, tranca por repo, guarda de escrita cega,
                          fila docs/COMENTARIOS-IA.md, parse do copy-lint, arquivos do cliente
 server/detectar.mjs      a detecção e o texto da config sugerida
@@ -178,7 +178,7 @@ server/marcar.mjs        marcarMensagens/marcarLocales + o trecho que o `ligar` 
 writers/css-token.mjs    token na folha + estilo (na folha ou na fila)
 lint/copy-lint.mjs       o lint padrão (vendor da skill)
 client/ditado.mjs        o cliente do microfone (vendor do jaques-os, servido em /__copy/ditado.mjs)
-migrar/                  `copy-edit migrar`: codemod (ts-morph), infra do next-intl, portões
+migrar/                  `buril migrar`: codemod (ts-morph), infra do next-intl, portões
 migrar/idioma.mjs        o texto do JSX está em en? (heurística, só com folga)
 ```
 

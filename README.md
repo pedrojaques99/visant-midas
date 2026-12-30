@@ -1,4 +1,8 @@
-# copy-edit
+# Buril
+
+[![Buril: edita o teu site direto na página](docs/buril.png)](https://ui.visantlabs.com/buril)
+
+**[Testa na própria página, sem instalar nada](https://ui.visantlabs.com/buril)**
 
 Mexe no teu site como se fosse o Figma, direto na página. Ajusta na mão o que tu já sabe e pede pro agente o resto.
 
@@ -11,8 +15,8 @@ Roda só na tua máquina, durante o desenvolvimento. Nada dele vai pro site publ
 Precisa de Node 20 ou mais novo.
 
 ```
-git clone https://github.com/pedrojaques99/visant-copy-edit
-cd visant-copy-edit
+git clone https://github.com/pedrojaques99/buril
+cd buril
 npm install
 npm run exemplo
 ```
@@ -60,17 +64,17 @@ Pra desligar, põe `agente: false` nas `opcoes` da config.
 Na raiz do projeto:
 
 ```
-npx github:pedrojaques99/visant-copy-edit
+npx github:pedrojaques99/buril
 ```
 
-Ele descobre como o projeto guarda os textos e escreve um `copy-edit.config.mjs`.
+Ele descobre como o projeto guarda os textos e escreve um `buril.config.mjs`.
 
 | Teu projeto | Funciona? |
 |---|---|
 | Next.js com next-intl | Sim, com [três ajustes no app](docs/REFERENCIA.md#ligar-num-app-next-intl) |
-| i18next ou arquivos de idioma próprios | Sim, com `copy-edit ligar` |
+| i18next ou arquivos de idioma próprios | Sim, com `buril ligar` |
 | HTML com `data-copy` e um `copy.json` | Sim |
-| Next.js com o texto escrito no código | Roda antes `copy-edit migrar --dry`, que mostra a mudança sem gravar |
+| Next.js com o texto escrito no código | Roda antes `buril migrar --dry`, que mostra a mudança sem gravar |
 | Qualquer outro app | Só comentário e rabisco |
 
 ## Bom saber
@@ -81,5 +85,11 @@ Ele descobre como o projeto guarda os textos e escreve um `copy-edit.config.mjs`
 - Em frase com variável, como `Olá, {nome}`, ele abre o texto original pra variável não se perder.
 
 Configuração, migração e detalhes de cada formato: [docs/REFERENCIA.md](docs/REFERENCIA.md).
+
+## O nome
+
+Buril é a ponta de aço que o gravador empurra no metal pra abrir o desenho, e é daí que vem "burilar". A IA te entrega o site rápido, só que meio igual aos outros, então o que deixa ele com a tua cara é o que tu mexe depois.
+
+Até dezembro de 2026 ele se chamava `copy-edit`. O comando e o `copy-edit.config.mjs` antigos continuam funcionando.
 
 Feito pela [Visant](https://visant.co). Licença MIT.

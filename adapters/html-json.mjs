@@ -29,7 +29,7 @@
  * autoridade. O editor não é um segundo caminho de escrita, é um teclado
  * apontando pro caminho que já existia.
  *
- * O QUE É DO REPO (vem do copy-edit.config.mjs)
+ * O QUE É DO REPO (vem do buril.config.mjs)
  *
  *   paginas        [{ copy, html }]  a tabela página↔json (no visantismo, o
  *                  PAGES de scripts/copy.mjs, importado e não copiado)
@@ -229,7 +229,7 @@ export function criar(root, op) {
 
   function aoSubir(porta) {
     console.log('');
-    console.log('  Editor de copy no ar:');
+    console.log('  Buril no ar:');
     for (const page of paginas) {
       const rota = page.html === 'index.html' ? '/' : '/' + page.html.replace(/\.html$/, '');
       console.log(`    http://127.0.0.1:${porta}${rota}`.padEnd(38) + `→ ${page.copy}`);

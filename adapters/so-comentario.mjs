@@ -16,7 +16,7 @@
  * Texto, token e estilo respondem "modo só comentário"; a barra, avisada pelo modo, nem
  * mostra esses botões.
  *
- * O QUE É DO REPO (copy-edit.config.mjs)
+ * O QUE É DO REPO (buril.config.mjs)
  *
  *   alvo     endereço do app                 ('http://127.0.0.1:4317')
  *   porta    porta deste servidor            (0 = uma livre)
@@ -74,7 +74,7 @@ export function criar(root, op = {}) {
       );
       sai.on('error', () => {
         res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' });
-        res.end(`copy-edit: o app não respondeu em ${alvo.origin}. Ele está de pé?`);
+        res.end(`buril: o app não respondeu em ${alvo.origin}. Ele está de pé?`);
         pronto(true);
       });
       req.pipe(sai);
@@ -141,6 +141,6 @@ export function criar(root, op = {}) {
     origens: op.origens,
     estilo: () => SO_COMENTARIO,
     aoSubir,
-    portaOcupada: (p) => `A porta ${p} já está ocupada. Troque a \`porta\` no copy-edit.config.mjs ou use 0.`,
+    portaOcupada: (p) => `A porta ${p} já está ocupada. Troque a \`porta\` no buril.config.mjs ou use 0.`,
   };
 }

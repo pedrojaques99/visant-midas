@@ -1,4 +1,4 @@
-/* O codemod do `copy-edit migrar`: lê o AST (ts-morph) de cada .tsx e devolve
+/* O codemod do `buril migrar`: lê o AST (ts-morph) de cada .tsx e devolve
  * as edições de texto, as mensagens novas e a lista de revisão. NÃO grava:
  * quem decide gravar, checar tipo e desfazer é o migrar/index.mjs.
  *

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* CÓPIA CONGELADA de visant-skills/visant-copy/scripts/copy-lint.mjs (skill visant-copy),
- * feita por `npm run vendor:lint` no @visant/copy-edit. É o lint padrão do editor
+ * feita por `npm run vendor:lint` no buril. É o lint padrão do editor
  * quando a config do repo não aponta outro. A verdade mora na skill: não edite aqui. */
 /* copy-lint — caça os vícios de linguagem na copy Visant.
  *
