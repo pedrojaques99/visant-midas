@@ -3119,7 +3119,10 @@
     const acao = (rotulo, busca, url, corpo) =>
       out.push({ tipo: tx('ação'), rotulo, busca: rotulo + ' ' + busca, fazer: () => postar(url, corpo).then((r) => (r.erro ? diz(r.erro, 'erro') : /idioma/.test(url) ? location.reload() : diz(rotulo))) });
     for (const a of agente.outros || []) acao(tx('Usar o {0} como agente', a.nome), 'agente agent', '/__copy/agente/trocar', { qual: a.qual });
-    if ((window.__buril || {}).idioma === 'en') acao(tx('Editor em português'), 'idioma language', '/__copy/idioma', { idioma: 'pt' });
+    /* Página de demonstração tem um idioma só. */
+    const { fixo, idioma } = window.__buril || {};
+    if (fixo);
+    else if (idioma === 'en') acao(tx('Editor em português'), 'idioma language', '/__copy/idioma', { idioma: 'pt' });
     else acao(tx('Editor in English'), 'idioma language', '/__copy/idioma', { idioma: 'en' });
     for (const c of fila.itens) {
       out.push({
