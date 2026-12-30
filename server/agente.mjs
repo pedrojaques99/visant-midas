@@ -9,6 +9,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, isAbsolute, join, relative, resolve } from 'node:path';
 import { applyPatch, structuredPatch } from 'diff';
+import { idiomaAtual, tx } from './idioma.mjs';
 import { guardarPreferencia, preferencias } from './preferencias.mjs';
 
 const FERRAMENTAS = 'Read,Edit,Write,Grep,Glob';
@@ -105,7 +106,7 @@ Como fazer:
 - Valor exato no pedido é pra respeitar. Tamanho fluido (clamp, breakpoints) continua fluido.
 - Evite !important: ajuste onde o valor atual é definido, se só este elemento usa.
 ${doTerminal ? '- Use o terminal só pra procurar e ler arquivo. Não rode build, teste, servidor nem git, e não abra `.env`.\n' : ''}- Não mexa em nada que ele não pediu. Se o pedido não der pra atender, não edite e diga por quê.
-- Termine com UMA frase curta em português, sem termo técnico nem nome de arquivo, dizendo o que mudou.`;
+- Termine com UMA frase curta em ${idiomaAtual() === 'en' ? 'inglês (English)' : 'português'}, sem termo técnico nem nome de arquivo, dizendo o que mudou.`;
   }
 
   function guardar(t, nome, entrada) {
@@ -149,14 +150,14 @@ ${doTerminal ? '- Use o terminal só pra procurar e ler arquivo. Não rode build
   function eventoCodex(t, e) {
     if (e.type === 'turn.failed') {
       const m = e.error?.message || '';
-      t.erro = /access token|log ?in|sign in|401/i.test(m) ? 'O login do Codex venceu. Roda "codex login" no terminal e pede de novo.' : m || 'O agente parou no meio.';
+      t.erro = /access token|log ?in|sign in|401/i.test(m) ? tx('O login do Codex venceu. Roda "codex login" no terminal e pede de novo.') : m || tx('O agente parou no meio.');
       return;
     }
     const i = e.item;
     if (!i) return;
     if (i.type === 'agent_message') return void (e.type === 'item.completed' && (t.texto = String(i.text || '').trim()));
     if (i.type !== 'file_change' && i.type !== 'command_execution') return;
-    t.passo = i.type === 'file_change' ? 'Fazendo a mudança' : 'Achando esta parte no projeto';
+    t.passo = i.type === 'file_change' ? tx('Fazendo a mudança') : tx('Achando esta parte no projeto');
     if (e.type === 'item.completed') {
       const n = comparar(t);
       if (n) caiuNoDisco(t, n);
@@ -168,7 +169,7 @@ ${doTerminal ? '- Use o terminal só pra procurar e ler arquivo. Não rode build
     if (t.qual === 'codex') return eventoCodex(t, e);
     if (e.type === 'result') {
       t.texto = String(e.result || '').trim();
-      if (e.is_error) t.erro = t.texto || 'O agente parou no meio.';
+      if (e.is_error) t.erro = t.texto || tx('O agente parou no meio.');
       return;
     }
     if (e.type === 'user') {
@@ -185,7 +186,7 @@ ${doTerminal ? '- Use o terminal só pra procurar e ler arquivo. Não rode build
         const abs = dentro(b.input?.file_path || '');
         if (abs) t.mexidos.add(abs);
       }
-      t.passo = b.name === 'Edit' || b.name === 'Write' ? 'Fazendo a mudança' : b.name === 'Read' ? 'Lendo o projeto' : 'Achando esta parte no projeto';
+      t.passo = b.name === 'Edit' || b.name === 'Write' ? tx('Fazendo a mudança') : b.name === 'Read' ? tx('Lendo o projeto') : tx('Achando esta parte no projeto');
     }
     avisar();
   }
@@ -196,7 +197,7 @@ ${doTerminal ? '- Use o terminal só pra procurar e ler arquivo. Não rode build
     if (!t) return;
     atual = t;
     t.estado = 'rodando';
-    t.passo = 'Entendendo o pedido';
+    t.passo = tx('Entendendo o pedido');
     avisar();
     t.qual = qual();
     const quem = AGENTES[t.qual];
@@ -207,7 +208,7 @@ ${doTerminal ? '- Use o terminal só pra procurar e ler arquivo. Não rode build
     t.matar = () => matar(p, shell);
     t.processo = p;
     const relogio = setTimeout(() => {
-      t.erro = 'Passou de 10 minutos e parei.';
+      t.erro = tx('Passou de 10 minutos e parei.');
       t.matar();
     }, TETO);
     let resto = '';
@@ -238,14 +239,14 @@ ${doTerminal ? '- Use o terminal só pra procurar e ler arquivo. Não rode build
       const mudou = [...t.mexidos].filter((a) => ler(a) !== t.antes.get(a));
       t.depois = new Map(mudou.map((a) => [a, ler(a)]));
       t.arquivos = mudou.map((a) => relative(root, a).replace(/\\/g, '/'));
-      if (codigo !== 0 && !t.erro) t.erro = falha.trim() || 'O agente parou no meio.';
+      if (codigo !== 0 && !t.erro) t.erro = falha.trim() || tx('O agente parou no meio.');
       try {
         if (mudou.length) await depois();
       } catch (e) {
         t.erro = e.message;
       }
       t.estado = t.parado ? 'parado' : t.erro ? 'erro' : 'pronto';
-      if (t.estado === 'pronto') fila.status({ id: t.id, estado: mudou.length ? 'feito' : 'lido', autor: 'ia', texto: t.texto || 'Pronto.' });
+      if (t.estado === 'pronto') fila.status({ id: t.id, estado: mudou.length ? 'feito' : 'lido', autor: 'ia', texto: t.texto || tx('Pronto.') });
       atual = null;
       avisar();
       proximo();
@@ -262,7 +263,7 @@ ${doTerminal ? '- Use o terminal só pra procurar e ler arquivo. Não rode build
     disponivel,
     estado: () => ({ nome: AGENTES[qual()]?.nome || '', qual: qual(), outros: comando || config === false || config?.qual ? [] : instalados().filter((k) => k !== qual()).map((k) => ({ qual: k, nome: AGENTES[k].nome })) }),
     trocar({ qual: novo }) {
-      if (config === false || comando || config?.qual || !instalados().includes(novo)) return { erro: 'Esse agente não está instalado nesta máquina.' };
+      if (config === false || comando || config?.qual || !instalados().includes(novo)) return { erro: tx('Esse agente não está instalado nesta máquina.') };
       guardarPreferencia({ agente: novo });
       avisar();
       return { ok: true };
@@ -273,13 +274,13 @@ ${doTerminal ? '- Use o terminal só pra procurar e ler arquivo. Não rode build
         seletor: t.pedido.seletor, pagina: t.pedido.pagina, pedido: t.pedido.texto,
       })),
     fazer({ id, detalhes }) {
-      if (!disponivel()) return { erro: 'Não achei nem o Claude Code nem o Codex nesta máquina.' };
+      if (!disponivel()) return { erro: tx('Não achei nem o Claude Code nem o Codex nesta máquina.') };
       const c = fila.ler().find((x) => x.id === Number(id));
-      if (!c) return { erro: 'Esse pedido não existe mais.' };
+      if (!c) return { erro: tx('Esse pedido não existe mais.') };
       const t = achar(id);
       if (t && (t.estado === 'espera' || t.estado === 'rodando')) return { ok: true };
       trabalhos.push({
-        id: c.id, estado: 'espera', passo: 'Na fila', texto: '', erro: '', arquivos: [],
+        id: c.id, estado: 'espera', passo: tx('Na fila'), texto: '', erro: '', arquivos: [],
         pedido: { ...c, detalhes: String(detalhes || '').slice(0, 2000) }, antes: new Map(), mexidos: new Set(), depois: new Map(), escritas: new Set(), carimbos: new Map(), edicoes: 0,
       });
       proximo();
@@ -287,7 +288,7 @@ ${doTerminal ? '- Use o terminal só pra procurar e ler arquivo. Não rode build
     },
     parar({ id }) {
       const t = achar(id);
-      if (!t) return { erro: 'Esse pedido não está rodando.' };
+      if (!t) return { erro: tx('Esse pedido não está rodando.') };
       t.parado = true;
       if (t.estado === 'espera') (t.estado = 'parado'), avisar();
       else if (t.processo) t.matar();
@@ -295,20 +296,20 @@ ${doTerminal ? '- Use o terminal só pra procurar e ler arquivo. Não rode build
     },
     async desfazer({ id }) {
       const t = achar(id);
-      if (!t || !t.depois.size) return { erro: 'Não tem o que desfazer.' };
-      if (atual) return { erro: 'Espera o agente terminar o pedido atual.' };
+      if (!t || !t.depois.size) return { erro: tx('Não tem o que desfazer.') };
+      if (atual) return { erro: tx('Espera o agente terminar o pedido atual.') };
       /* Tira só o que o agente pôs: o que mudou no mesmo arquivo depois disso fica. */
       const volta = [];
       for (const [a, texto] of t.depois) {
         const novo = levar(ler(a), texto, t.antes.get(a));
-        if (novo === false) return { erro: `${basename(a)} mudou nesse mesmo trecho depois disso, então não mexi. Desfaz pelo git.` };
+        if (novo === false) return { erro: tx('{0} mudou nesse mesmo trecho depois disso, então não mexi. Desfaz pelo git.', basename(a)) };
         volta.push([a, novo]);
       }
       for (const [a, novo] of volta) novo === null ? rmSync(a) : writeFileSync(a, novo);
       t.depois.clear();
       t.estado = 'desfeito';
       await depois();
-      fila.status({ id: t.id, estado: 'aberto', autor: 'ia', texto: 'Desfeito.' });
+      fila.status({ id: t.id, estado: 'aberto', autor: 'ia', texto: tx('Desfeito.') });
       avisar();
       return { ok: true };
     },

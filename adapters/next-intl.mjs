@@ -50,6 +50,7 @@
  *   rotaInicial      a URL que o terminal mostra       ('/' ou '/<localePadrao>')
  *   avisoEstilo      o erro de token quando não há `tokens`
  */
+import { tx } from '../server/idioma.mjs';
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { vercelStegaClean } from '@vercel/stega';
@@ -154,14 +155,14 @@ export function criar(root, op = {}) {
 
   function gravar(chave, valor, antes, pagina) {
     const l = localizar(chave, pagina);
-    if (!l) return { erro: `chave "${chave}" não mora em nenhum ${PASTA}/*.json` };
+    if (!l) return { erro: tx('chave "{0}" não mora em nenhum {1}/*.json', chave, PASTA) };
     const bruto = readFileSync(l.arq, 'utf8');
     const json = JSON.parse(bruto);
     let pai = json;
     for (const p of l.caminho.slice(0, -1)) pai = pai?.[p];
     const folha = l.caminho.at(-1);
     if (!pai || typeof pai[folha] !== 'string') {
-      return { erro: `chave "${chave}" não existe em ${l.rel}` };
+      return { erro: tx('chave "{0}" não existe em {1}', chave, l.rel) };
     }
     const erro = guardaEscritaCega(chave, pai[folha], antes);
     if (erro) return { erro };
@@ -197,8 +198,8 @@ export function criar(root, op = {}) {
   const CSS = T.css ? join(root, T.css) : null;
   const AVISO =
     op.avisoEstilo ||
-    'token ainda não grava neste repo (falta `tokens.css` na buril.config.mjs). Deixa um comentário (Alt+clique).';
-  const dica = op.dicaComentarios ?? `Texto muda no ${PASTA}/*.json, nunca no .tsx.`;
+    tx('token ainda não grava neste repo (falta `tokens.css` na buril.config.mjs). Deixa um comentário (Alt+clique).');
+  const dica = op.dicaComentarios ?? tx('Texto muda no {0}/*.json, nunca no .tsx.', PASTA);
 
   /* Em que página a barra lista o pedido de estilo: onde ela lista os
      comentários. No formato 'rota' é a rota da chave (compartilhado vai pra
@@ -238,14 +239,14 @@ export function criar(root, op = {}) {
   function aoSubir(p, sair) {
     const parar = op.dev === false ? () => {} : subirNextDev(root, { porta: p, portaDev, sair, argsDev: op.argsDev });
     console.log('');
-    console.log(`  Buril no ar: http://localhost:${portaDev}${op.rotaInicial || RAIZ}`);
-    if (FORMATO === 'rota') console.log(`  Só as rotas que já têm ${PASTA}/<rota>.json ficam editáveis.`);
-    else console.log(`  A copy mora em ${PASTA}/<idioma>.json; o idioma é o da URL.`);
+    console.log(tx('  Buril no ar: http://localhost:{0}{1}', portaDev, op.rotaInicial || RAIZ));
+    if (FORMATO === 'rota') console.log(tx('  Só as rotas que já têm {0}/<rota>.json ficam editáveis.', PASTA));
+    else console.log(tx('  A copy mora em {0}/<idioma>.json; o idioma é o da URL.', PASTA));
     console.log(
-      '  Clique no texto pra editar. Enter salva, Esc cancela. Alt+clique deixa comentário pra IA.'
+      tx('  Clique no texto pra editar. Enter salva, Esc cancela. Alt+clique deixa comentário pra IA.')
     );
-    console.log('  Trocar de página pelo menu não reinicia a barra: navegue com F5.');
-    console.log('  Cada save escreve o json e passa o copy-lint. Commit é teu.');
+    console.log(tx('  Trocar de página pelo menu não reinicia a barra: navegue com F5.'));
+    console.log(tx('  Cada save escreve o json e passa o copy-lint. Commit é teu.'));
     console.log('');
     return parar;
   }
@@ -264,6 +265,6 @@ export function criar(root, op = {}) {
     origens: op.origens,
     estilo,
     aoSubir,
-    portaOcupada: (pt) => `A porta ${pt} está ocupada. Rode com COPY_EDIT_PORTA=<outra>.`,
+    portaOcupada: (pt) => tx('A porta {0} está ocupada. Rode com COPY_EDIT_PORTA=<outra>.', pt),
   };
 }

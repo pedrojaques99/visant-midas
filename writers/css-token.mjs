@@ -44,6 +44,7 @@
  *                  aprovaria o que vê, e o que vê não iria pro ar. O conserto real
  *                  é trocar a classe no componente, e isso é código com commit.
  */
+import { tx } from '../server/idioma.mjs';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, isAbsolute, join, relative } from 'node:path';
@@ -114,13 +115,13 @@ export function salvarToken(dados, { root, css, origem, aoGravar, checar }) {
   const arqCss = rel(root, css);
   /* Mesmas guardas do visantismo, mais quebra de linha e comentário: o valor
      entra no meio de uma declaração e não pode fechar nem abrir outra. */
-  if (!valor || /[;{}<>\r\n]|\/\*/.test(valor) || valor.length > 200) return { erro: 'valor inválido' };
+  if (!valor || /[;{}<>\r\n]|\/\*/.test(valor) || valor.length > 200) return { erro: tx('valor inválido') };
 
   const cssAntes = readFileSync(css, 'utf8');
   const alvo = declaracoes(cssAntes)
     .filter((d) => d.nome === nome)
     .at(-1);
-  if (!alvo) return { erro: `token --${nome} não existe no ${arqCss}` };
+  if (!alvo) return { erro: tx('token --{0} não existe no {1}', nome, arqCss) };
   const antes = limpo(alvo.bruto);
   if (antes === valor) return { ok: true, arquivo: arqCss, antes, depois: valor };
 
@@ -146,7 +147,7 @@ export function salvarToken(dados, { root, css, origem, aoGravar, checar }) {
       .filter(Boolean)
       .slice(0, 3)
       .join(' · ');
-    return { erro: 'o portão de tokens reprovou, desfiz a troca: ' + motivo };
+    return { erro: tx('o portão de tokens reprovou, desfiz a troca: ') + motivo };
   }
   return {
     ok: true,
@@ -211,9 +212,9 @@ export function estiloNaFolha(dados, { root, css }) {
   const seletor = String(dados.seletor || (dados.classe ? '.' + dados.classe : ''));
   const prop = String(dados.prop || '');
   let valor = String(dados.valor || '');
-  if (!SELETOR_FOLHA.test(seletor)) return { erro: 'seletor inválido' };
-  if (!PROPS_ESTILO[prop]) return { erro: 'propriedade fora da lista' };
-  if (valor && !PROPS_ESTILO[prop].test(valor)) return { erro: 'valor inválido' };
+  if (!SELETOR_FOLHA.test(seletor)) return { erro: tx('seletor inválido') };
+  if (!PROPS_ESTILO[prop]) return { erro: tx('propriedade fora da lista') };
+  if (valor && !PROPS_ESTILO[prop].test(valor)) return { erro: tx('valor inválido') };
   const texto = readFileSync(css, 'utf8');
   /* postcss e não regex: a regra pode estar numa linha só, e o que não mudou sai igual. */
   const folha = postcss.parse(texto);
@@ -278,22 +279,22 @@ export function estiloNaFila(dados, { css, fila, cabecalho = '', chaveExiste, pa
   if (!s) {
     return {
       erro:
-        `aqui o estilo vai pela chave do texto ([data-copy="..."]), e veio "${seletor || 'nada'}". ` +
-        'Classe aqui é utilitário do Tailwind, que serve a dezenas de elementos. Alt+clique e peça pra IA.',
+        tx('aqui o estilo vai pela chave do texto ([data-copy="..."]), e veio "{0}". ', seletor || 'nada') +
+        tx('Classe aqui é utilitário do Tailwind, que serve a dezenas de elementos. Alt+clique e peça pra IA.'),
     };
   }
   const chave = s[1];
-  if (!chaveExiste(chave)) return { erro: `chave "${chave}" não mora na copy deste repo` };
-  if (!PROPS_ESTILO[prop]) return { erro: 'propriedade fora da lista' };
-  if (valor && !PROPS_ESTILO[prop].test(valor)) return { erro: 'valor inválido' };
+  if (!chaveExiste(chave)) return { erro: tx('chave "{0}" não mora na copy deste repo', chave) };
+  if (!PROPS_ESTILO[prop]) return { erro: tx('propriedade fora da lista') };
+  if (valor && !PROPS_ESTILO[prop].test(valor)) return { erro: tx('valor inválido') };
 
   let token = '';
   if (valor.startsWith('var(')) {
     token = valor.slice(6, -1);
     if (css) {
       const t = listarTokens({ css }).find((k) => k.nome === token);
-      if (!t) return { erro: `token --${token} não existe na folha` };
-      if (/color$/.test(prop) && t.grupo !== 'cor') return { erro: `--${token} não é cor` };
+      if (!t) return { erro: tx('token --{0} não existe na folha', token) };
+      if (/color$/.test(prop) && t.grupo !== 'cor') return { erro: tx('--{0} não é cor', token) };
     }
   }
 
@@ -302,8 +303,8 @@ export function estiloNaFila(dados, { css, fila, cabecalho = '', chaveExiste, pa
   const classe = token ? classeTailwind(prop, token) : '';
   const linha = valor
     ? `${cabeca} ${valor}` +
-      (classe ? ` (no componente, a classe \`${classe}\` no lugar da de ${prop} atual)` : '') +
-      '. Mude o className do elemento desta chave, não a folha de estilo.\n'
+      (classe ? tx(' (no componente, a classe `{0}` no lugar da de {1} atual)', classe, prop) : '') +
+      tx('. Mude o className do elemento desta chave, não a folha de estilo.\n')
     : '';
 
   /* Um pedido por chave e propriedade: aplicar de novo SUBSTITUI o pedido

@@ -15,6 +15,7 @@
  * · Não commita. Quem decide o que entra no repo é quem escreve o commit.
  * · Não escuta fora de 127.0.0.1. Ele grava arquivo no teu disco.
  */
+import { dicionario, idiomaAtual, trocarIdioma, tx } from './idioma.mjs';
 import { criarAgente } from './agente.mjs';
 import { createServer, request as pedirHttp } from 'node:http';
 import { request as pedirHttps } from 'node:https';
@@ -113,7 +114,7 @@ export function repassarGravador(req, res, resto) {
   });
   sai.on('error', () => {
     if (!res.headersSent)
-      json(res, 502, { erro: 'Gravador desligado: suba o jaques-api (porta 3003) pelo hub do jaques-os' });
+      json(res, 502, { erro: tx('Gravador desligado: suba o jaques-api (porta 3003) pelo hub do jaques-os') });
     else res.destroy();
   });
   req.pipe(sai);
@@ -228,10 +229,10 @@ export const normalizarValor = (v) =>
 export function guardaEscritaCega(chave, noDisco, antes) {
   if (antes === undefined || noDisco === antes) return null;
   return (
-    `"${chave}" mudou no disco desde que esta página abriu, então não sobrescrevi.\n` +
-    `no disco: ${noDisco}\n` +
-    `na tela:  ${antes}\n` +
-    `Recarrega a página pra pegar o valor novo (F5) e reescreve por cima se ainda quiser.`
+    tx('"{0}" mudou no disco desde que esta página abriu, então não sobrescrevi.\n', chave) +
+    tx('no disco: {0}\n', noDisco) +
+    tx('na tela:  {0}\n', antes) +
+    tx('Recarrega a página pra pegar o valor novo (F5) e reescreve por cima se ainda quiser.')
   );
 }
 
@@ -332,9 +333,9 @@ const PNG_MAGICA = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 export function pngDe(url) {
   if (!url) return null;
   const m = String(url).match(/^data:image\/png;base64,([A-Za-z0-9+/=]+)$/);
-  if (!m) return { erro: 'rabisco não é um PNG' };
+  if (!m) return { erro: tx('rabisco não é um PNG') };
   const buf = Buffer.from(m[1], 'base64');
-  if (!buf.subarray(0, 8).equals(PNG_MAGICA)) return { erro: 'rabisco não é um PNG' };
+  if (!buf.subarray(0, 8).equals(PNG_MAGICA)) return { erro: tx('rabisco não é um PNG') };
   if (buf.length > 8 * 1024 * 1024) return { erro: 'rabisco grande demais (8 MB)' };
   return buf;
 }
@@ -429,7 +430,7 @@ export function filaComentarios(root, { dica = '', limpar = (t) => t } = {}) {
     if (png && png.erro) return png;
     const texto = umaLinha(dados.texto, 2000) || (png ? '(rabisco, sem texto)' : '');
     const seletor = umaLinha(dados.seletor, 300);
-    if (!texto || !seletor) return { erro: 'comentário vazio' };
+    if (!texto || !seletor) return { erro: tx('comentário vazio') };
     const fila = parse();
     const id = fila.itens.reduce((n, c) => Math.max(n, c.id), 0) + 1;
     let rabisco = '';
@@ -461,7 +462,7 @@ export function filaComentarios(root, { dica = '', limpar = (t) => t } = {}) {
     if (!texto) return { erro: 'resposta vazia' };
     const fila = parse();
     const c = achar(fila, dados.id);
-    if (!c) return { erro: `comentário #${dados.id} não existe` };
+    if (!c) return { erro: tx('comentário #{0} não existe', dados.id) };
     c.respostas.push({ autor: autorDe(dados.autor), texto });
     /* Designer respondendo depois que o agente pegou: volta pra fila dele. */
     if (autorDe(dados.autor) === 'designer' && c.estado === 'lido') mudarEstado(c, 'aberto');
@@ -472,10 +473,10 @@ export function filaComentarios(root, { dica = '', limpar = (t) => t } = {}) {
   /* O designer corrige o próprio pedido. Volta pra aberto: o agente precisa ler de novo. */
   function editar(dados) {
     const texto = umaLinha(dados.texto, 2000);
-    if (!texto) return { erro: 'comentário vazio' };
+    if (!texto) return { erro: tx('comentário vazio') };
     const fila = parse();
     const c = achar(fila, dados.id);
-    if (!c) return { erro: `comentário #${dados.id} não existe` };
+    if (!c) return { erro: tx('comentário #{0} não existe', dados.id) };
     c.texto = texto;
     if (c.estado === 'lido') mudarEstado(c, 'aberto');
     escrever(fila);
@@ -485,7 +486,7 @@ export function filaComentarios(root, { dica = '', limpar = (t) => t } = {}) {
   function apagar(dados) {
     const fila = parse();
     const c = achar(fila, dados.id);
-    if (!c) return { erro: `comentário #${dados.id} não existe` };
+    if (!c) return { erro: tx('comentário #{0} não existe', dados.id) };
     fila.itens = fila.itens.filter((x) => x !== c);
     escrever(fila);
     if (c.rabisco && existsSync(join(root, c.rabisco))) unlinkSync(join(root, c.rabisco));
@@ -497,7 +498,7 @@ export function filaComentarios(root, { dica = '', limpar = (t) => t } = {}) {
   function status(dados) {
     const fila = parse();
     const c = achar(fila, dados.id);
-    if (!c) return { erro: `comentário #${dados.id} não existe` };
+    if (!c) return { erro: tx('comentário #{0} não existe', dados.id) };
     const estado = ESTADO[MARCA[dados.estado]] ? dados.estado : dados.feito ? 'feito' : 'aberto';
     mudarEstado(c, estado);
     const texto = umaLinha(dados.texto, 2000);
@@ -597,7 +598,7 @@ export function criarServidor(root, adapter) {
     /* Só página aberta NESTA máquina grava: sem isto, qualquer site visitado com o editor no
        ar poderia mandar um POST pra cá e mexer nos arquivos (ou chamar o agente). */
     if (req.method !== 'GET' && !origemLocal(req.headers, adapter.origens)) {
-      return json(res, 403, { erro: 'pedido de outra origem' });
+      return json(res, 403, { erro: tx('pedido de outra origem') });
     }
 
     const daCor = arquivoDaCor(caminho);
@@ -607,11 +608,13 @@ export function criarServidor(root, adapter) {
         if (!f) throw new Error('ausente');
         /* Mudou, baixa; não mudou, responde "é o mesmo" sem mandar de novo. */
         const st = statSync(f);
-        const etag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}${adapter.modo ? '-m' : ''}"`;
+        const etag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}${adapter.modo ? '-m' : ''}-${idiomaAtual()}"`;
         if (req.headers['if-none-match'] === etag) return void res.writeHead(304, { etag }).end();
         let corpo = await readFile(f);
         /* O modo vai junto da barra, na 1ª linha: ela monta síncrona e já nasce sem os
            botões que o adapter não atende (só comentário: sem editar, textos, desfazer). */
+        if (caminho === '/__copy/editor.js' && idiomaAtual() !== 'pt')
+          corpo = `window.__buril = ${JSON.stringify({ idioma: idiomaAtual(), textos: dicionario() })};\n` + corpo;
         if (caminho === '/__copy/editor.js' && adapter.modo)
           corpo = `window.__copyEditModo = ${JSON.stringify(adapter.modo)};\n` + corpo;
         res.writeHead(200, { 'content-type': MIME[extname(f)], 'cache-control': 'no-cache', etag });
@@ -664,7 +667,7 @@ export function criarServidor(root, adapter) {
       return res.write(`event: agente\ndata: ${JSON.stringify(estadoAgente())}\n\n`);
     }
     if (req.method !== 'POST') {
-      res.writeHead(404).end('não existe');
+      res.writeHead(404).end(tx('não existe'));
       return;
     }
 
@@ -673,7 +676,7 @@ export function criarServidor(root, adapter) {
       dados = await lerCorpo(req);
     } catch (e) {
       const grande = e.message === 'corpo grande demais';
-      return json(res, grande ? 413 : 400, { erro: grande ? e.message : 'json inválido' });
+      return json(res, grande ? 413 : 400, { erro: grande ? e.message : tx('json inválido') });
     }
 
     const doAgente = { '/__copy/agente/fazer': 'fazer', '/__copy/agente/parar': 'parar', '/__copy/agente/desfazer': 'desfazer', '/__copy/agente/trocar': 'trocar' }[caminho];
@@ -684,6 +687,10 @@ export function criarServidor(root, adapter) {
       } catch (e) {
         r = { erro: e.message };
       }
+      return json(res, r.erro ? 400 : 200, r);
+    }
+    if (caminho === '/__copy/idioma') {
+      const r = trocarIdioma(dados.idioma);
       return json(res, r.erro ? 400 : 200, r);
     }
     if (caminho === '/__copy/comentar') {
@@ -728,7 +735,7 @@ export function criarServidor(root, adapter) {
       const r = await agente.porFora(() => adapter.salvar(dados));
       return json(res, r.status, r.corpo);
     }
-    res.writeHead(404).end('não existe');
+    res.writeHead(404).end(tx('não existe'));
   });
   server.on('close', () => {
     agente.encerrar();

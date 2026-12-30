@@ -24,6 +24,7 @@
  * Nada aqui grava, sobe processo ou dá exit: devolve o que achou, e o bin
  * decide. É o que deixa testar com fixture em diretório temporário.
  */
+import { tx } from './idioma.mjs';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, basename } from 'node:path';
 
@@ -85,7 +86,7 @@ function acharRequestConfig(root) {
   }
   for (const base of ['i18n/request', 'src/i18n/request']) {
     const p = primeiro(root, EXT_TS.map((e) => base + e));
-    if (p) return { arquivo: p, via: 'caminho padrão do next-intl' };
+    if (p) return { arquivo: p, via: tx('caminho padrão do next-intl') };
   }
   return null;
 }
@@ -128,13 +129,13 @@ const jsonsDe = (dir) =>
 function nextIntl(root, pkg) {
   const deps = { ...pkg.dependencies, ...pkg.devDependencies };
   if (!deps.next || !deps['next-intl']) return null;
-  const notas = ['Next + next-intl no package.json.'];
+  const notas = [tx('Next + next-intl no package.json.')];
   const req = acharRequestConfig(root);
   if (!req) {
     return {
       adapter: null,
       motivo:
-        'é um app Next + next-intl, mas não achei o request config (nem no createNextIntlPlugin do next.config, nem em i18n/request.ts ou src/i18n/request.ts).',
+        tx('é um app Next + next-intl, mas não achei o request config (nem no createNextIntlPlugin do next.config, nem em i18n/request.ts ou src/i18n/request.ts).'),
     };
   }
   const fonte = lerTexto(req.arquivo);
@@ -153,7 +154,7 @@ function nextIntl(root, pkg) {
         locales,
         localePadrao: localePadraoDe(req.arquivo, locales),
       };
-      notas.push(`mensagens em ${opcoes.pasta}/<idioma>.json (${locales.join(', ')}).`);
+      notas.push(tx('mensagens em {0}/<idioma>.json ({1}).', opcoes.pasta, locales.join(', ')));
     }
   }
   /* 2. import estático: pasta com um JSON por rota, ou um JSON só. */
@@ -170,8 +171,8 @@ function nextIntl(root, pkg) {
           compartilhados: jsons.filter((j) => !rotas.includes(j)),
         };
         notas.push(
-          `mensagens em ${opcoes.pasta}/<rota>.json (${jsons.length} arquivos); ` +
-            `os que não são rota do app viram compartilhados: ${opcoes.compartilhados.join(', ') || 'nenhum'}.`
+          tx('mensagens em {0}/<rota>.json ({1} arquivos); ', opcoes.pasta, jsons.length) +
+            tx('os que não são rota do app viram compartilhados: {0}.', opcoes.compartilhados.join(', ') || 'nenhum')
         );
         break;
       }
@@ -179,7 +180,7 @@ function nextIntl(root, pkg) {
       if (existsSync(arqJson)) {
         const locale = basename(arqJson, '.json');
         opcoes = { formato: 'locale', pasta: rel(root, dirname(arqJson)), locales: [locale], localePadrao: locale };
-        notas.push(`mensagens num arquivo só: ${rel(root, arqJson)}.`);
+        notas.push(tx('mensagens num arquivo só: {0}.', rel(root, arqJson)));
         break;
       }
     }
@@ -187,14 +188,14 @@ function nextIntl(root, pkg) {
   if (!opcoes) {
     return {
       adapter: null,
-      motivo: `é um app Next + next-intl, mas o ${rel(root, req.arquivo)} não importa as mensagens de um JSON que eu reconheça.`,
+      motivo: tx('é um app Next + next-intl, mas o {0} não importa as mensagens de um JSON que eu reconheça.', rel(root, req.arquivo)),
     };
   }
 
   if (!/@vercel\/stega/.test(fonte)) {
     notas.push(
-      `ATENÇÃO: o ${rel(root, req.arquivo)} ainda não esconde a chave no texto (@vercel/stega com COPY_EDIT=1). ` +
-        'Sem isso a barra não acha o texto: veja o README do pacote, "Ligar num app next-intl".'
+      tx('ATENÇÃO: o {0} ainda não esconde a chave no texto (@vercel/stega com COPY_EDIT=1). ', rel(root, req.arquivo)) +
+        tx('Sem isso a barra não acha o texto: veja o README do pacote, "Ligar num app next-intl".')
     );
   }
 
@@ -203,8 +204,8 @@ function nextIntl(root, pkg) {
     opcoes.tokens = { css: rel(root, css) };
     if (pkg.scripts?.['tokens:check']) opcoes.tokens.checar = 'npm run tokens:check';
     notas.push(
-      `tokens nos blocos de topo do ${opcoes.tokens.css}` +
-        (opcoes.tokens.checar ? `, com o portão ${opcoes.tokens.checar}.` : ', sem portão.')
+      tx('tokens nos blocos de topo do {0}', opcoes.tokens.css) +
+        (opcoes.tokens.checar ? tx(', com o portão {0}.', opcoes.tokens.checar) : tx(', sem portão.'))
     );
   }
   const lint = primeiro(root, ['scripts/vendor/copy-lint.mjs', 'scripts/copy-lint.mjs']);
@@ -246,14 +247,14 @@ function htmlJson(root, pkg) {
 
   const opcoes = { paginas };
   const notas = [
-    `HTML estático com data-copy: ${paginas.map((p) => `${p.html} → ${p.copy}`).join(', ')}.`,
+    tx('HTML estático com data-copy: {0}.', paginas.map((p) => `${p.html} → ${p.copy}`).join(', ')),
   ];
   const build = argsNode(pkg.scripts?.['copy:build']);
   if (build) {
     opcoes.build = build;
-    notas.push(`build de copy: node ${build.join(' ')}.`);
+    notas.push(tx('build de copy: node {0}.', build.join(' ')));
   } else {
-    notas.push('ATENÇÃO: sem `copy:build` no package.json, o save grava o JSON e NÃO regera o HTML.');
+    notas.push(tx('ATENÇÃO: sem `copy:build` no package.json, o save grava o JSON e NÃO regera o HTML.'));
   }
   const lint = primeiro(root, ['scripts/copy-lint.mjs', 'scripts/vendor/copy-lint.mjs']);
   if (lint) opcoes.lint = rel(root, lint);
@@ -262,7 +263,7 @@ function htmlJson(root, pkg) {
   const buildTokens = argsNode(pkg.scripts?.['tokens:build']);
   if (Array.isArray(tokens?.grupos) && buildTokens) {
     opcoes.tokens = { arquivo: 'tokens.json', build: buildTokens };
-    notas.push('tokens no tokens.json (grupos), com tokens:build.');
+    notas.push(tx('tokens no tokens.json (grupos), com tokens:build.'));
   }
   return { adapter: 'html-json', opcoes, notas };
 }
@@ -414,7 +415,7 @@ function comumAoObjeto(root, pkg, opcoes, notas) {
   if (porta) opcoes.portaDev = porta;
   const lint = primeiro(root, ['scripts/vendor/copy-lint.mjs', 'scripts/copy-lint.mjs']);
   if (lint) opcoes.lint = rel(root, lint);
-  notas.push(`idioma padrão ${opcoes.localePadrao}: é nele que o \`migrar\` escreve e o save sem idioma cai (o texto da casa é pt-BR).`);
+  notas.push(tx('idioma padrão {0}: é nele que o `migrar` escreve e o save sem idioma cai (o texto da casa é pt-BR).', opcoes.localePadrao));
 }
 
 function i18next(root, pkg) {
@@ -423,14 +424,14 @@ function i18next(root, pkg) {
   if (!lib) return null;
   const idiomas = pastaDeIdiomas(root);
   if (!idiomas) {
-    return { adapter: null, motivo: `o repo usa ${lib}, mas não achei os arquivos de idioma (locales/<idioma>/<ns>.json, public/locales/..., locales/<idioma>.json).` };
+    return { adapter: null, motivo: tx('o repo usa {0}, mas não achei os arquivos de idioma (locales/<idioma>/<ns>.json, public/locales/..., locales/<idioma>.json).', lib) };
   }
   const configs = ['next-i18next.config.js', 'next-i18next.config.mjs', 'i18n.ts', 'i18n.js', 'src/i18n.ts', 'src/i18n.js', 'i18n/index.ts', 'src/i18n/index.ts', 'lib/i18n.ts', 'src/lib/i18n.ts']
     .map((p) => lerTexto(join(root, p)))
     .filter(Boolean);
   const localePadrao = idiomaPadrao(idiomas.locales, configs);
   const opcoes = { locales: idiomas.locales, localePadrao };
-  const notas = [`${lib} no package.json; idiomas em ${idiomas.pasta}: ${Object.keys(idiomas.locales).join(', ')}${idiomas.modo === 'pasta' ? ' (um JSON por namespace; a 1ª parte da chave é o namespace)' : ''}.`];
+  const notas = [tx('{0} no package.json; idiomas em {1}: {2}{3}.', lib, idiomas.pasta, Object.keys(idiomas.locales).join(', '), idiomas.modo === 'pasta' ? tx(' (um JSON por namespace; a 1ª parte da chave é o namespace)') : '')];
   /* namespace onde o migrar escreve: common, senão translation (o padrão do i18next) */
   let ns;
   if (idiomas.modo === 'pasta') {
@@ -438,10 +439,10 @@ function i18next(root, pkg) {
     ns = nss.includes('common') ? 'common' : nss.includes('translation') ? 'translation' : nss[0];
   }
   opcoes.acessor = { hook: 'useTranslation', de: lib === 'next-i18next' ? 'next-i18next' : 'react-i18next', campo: 't', forma: 'funcao', interpolacao: 'i18next', ...(ns ? { ns } : {}) };
-  notas.push(`acessor do migrar: \`const { t } = useTranslation(${ns ? `'${ns}'` : ''})\` + \`t('chave')\`.`);
+  notas.push(tx('acessor do migrar: `const { t } = useTranslation({0})` + `t(\'chave\')`.', ns ? `'${ns}'` : ''));
   const fonteTxt = fontes(root).map(lerTexto).join('\n');
   if (!/marcarLocales|marcarMensagens/.test(fonteTxt)) {
-    notas.push('ATENÇÃO: os `resources` ainda não passam pelo `marcarLocales` (stega com o editor ligado). Rode `buril ligar`. Se as traduções chegam por http-backend, não há onde marcar: a barra só edita pelo painel de chaves.');
+    notas.push(tx('ATENÇÃO: os `resources` ainda não passam pelo `marcarLocales` (stega com o editor ligado). Rode `buril ligar`. Se as traduções chegam por http-backend, não há onde marcar: a barra só edita pelo painel de chaves.'));
   }
   comumAoObjeto(root, pkg, opcoes, notas);
   return { adapter: 'i18n-objeto', opcoes, notas };
@@ -459,20 +460,20 @@ function objetoProprio(root, pkg) {
   const opcoes = { locales, localePadrao };
   if (provider.exportar !== 'default') opcoes.exportar = provider.exportar;
   const notas = [
-    `i18n próprio: ${Object.values(locales).join(', ')}, lidos por ${rel(root, provider.arquivo)} (export \`${provider.exportar}\`).`,
+    tx('i18n próprio: {0}, lidos por {1} (export `{2}`).', Object.values(locales).join(', '), rel(root, provider.arquivo), provider.exportar),
   ];
   const acessor = acharAcessor(root, provider, arquivosFonte);
   if (acessor) {
     const { usos, ...resto } = acessor;
     opcoes.acessor = resto;
     notas.push(
-      `acessor do migrar: \`const { ${acessor.campo} } = ${acessor.hook}()\` + ${acessor.forma === 'objeto' ? `\`${acessor.campo}.a.b\`` : `\`${acessor.campo}('a.b')\``} (${usos} usos no repo).`
+      tx('acessor do migrar: `const { {0} } = {1}()` + {2} ({3} usos no repo).', acessor.campo, acessor.hook, acessor.forma === 'objeto' ? `\`${acessor.campo}.a.b\`` : `\`${acessor.campo}('a.b')\``, usos)
     );
   } else {
-    notas.push('ATENÇÃO: não deu pra saber com segurança como os componentes leem a copy. Antes do `migrar`, escreva `acessor: { hook, de, campo, forma }` nesta config.');
+    notas.push(tx('ATENÇÃO: não deu pra saber com segurança como os componentes leem a copy. Antes do `migrar`, escreva `acessor: { hook, de, campo, forma }` nesta config.'));
   }
   if (!/marcarLocales|marcarMensagens/.test(provider.texto)) {
-    notas.push(`ATENÇÃO: ${rel(root, provider.arquivo)} ainda não passa as mensagens pelo \`marcarLocales\` (stega com o editor ligado). Sem isso a barra não acha o texto: rode \`buril ligar\`.`);
+    notas.push(tx('ATENÇÃO: {0} ainda não passa as mensagens pelo `marcarLocales` (stega com o editor ligado). Sem isso a barra não acha o texto: rode `buril ligar`.', rel(root, provider.arquivo)));
   }
   comumAoObjeto(root, pkg, opcoes, notas);
   return { adapter: 'i18n-objeto', opcoes, notas };
@@ -481,12 +482,12 @@ function objetoProprio(root, pkg) {
 /* ── a ordem ───────────────────────────────────────────────────────────── */
 
 export const MIGRAR =
-  'Não reconheci onde mora a copy deste repo (nem next-intl, nem HTML com data-copy + copy*.json).\n' +
-  '    Num app Next, `buril migrar --dry` mostra a migração do texto do JSX pra next-intl\n' +
-  '    + copy/<rota>.json, e `buril migrar` faz. Fora disso, escreva um\n' +
-  '    buril.config.mjs à mão (ver o README do pacote).\n' +
-  '    Só quer comentar e rabiscar em cima do app (sem editar texto)? Use\n' +
-  "    export default { adapter: 'so-comentario', opcoes: { alvo: 'http://127.0.0.1:<porta do app>' } }";
+  tx('Não reconheci onde mora a copy deste repo (nem next-intl, nem HTML com data-copy + copy*.json).\n') +
+  tx('    Num app Next, `buril migrar --dry` mostra a migração do texto do JSX pra next-intl\n') +
+  tx('    + copy/<rota>.json, e `buril migrar` faz. Fora disso, escreva um\n') +
+  tx('    buril.config.mjs à mão (ver o README do pacote).\n') +
+  tx('    Só quer comentar e rabiscar em cima do app (sem editar texto)? Use\n') +
+  tx('    export default { adapter: \'so-comentario\', opcoes: { alvo: \'http://127.0.0.1:<porta do app>\' } }');
 
 export function detectar(root) {
   const pkg = lerJson(join(root, 'package.json')) || {};
@@ -512,15 +513,5 @@ export function textoConfig(achado, data = new Date().toISOString().slice(0, 10)
   );
   /* `*` + `/` numa nota fecharia este comentário e quebraria a config inteira. */
   const notas = achado.notas.map((n) => ` *   · ${n.replaceAll('*/', '* /')}`).join('\n');
-  return `/* Config do editor local de copy (\`npm run copy:edit\`, pacote buril).
- *
- * Escrita pela detecção automática em ${data}. O que ela achou:
-${notas}
- *
- * Comite este arquivo: com ele no repo a próxima subida lê daqui e não adivinha
- * de novo. Se a detecção errou, corrija à mão; as opções de cada adapter estão
- * no cabeçalho de adapters/<adapter>.mjs no pacote.
- */
-export default ${corpo}
-`;
+  return tx('/* Config do editor local de copy (`npm run copy:edit`, pacote buril).\n *\n * Escrita pela detecção automática em {0}. O que ela achou:\n{1}\n *\n * Comite este arquivo: com ele no repo a próxima subida lê daqui e não adivinha\n * de novo. Se a detecção errou, corrija à mão; as opções de cada adapter estão\n * no cabeçalho de adapters/<adapter>.mjs no pacote.\n */\nexport default {2}\n', data, notas, corpo);
 }

@@ -42,6 +42,7 @@
  *   servirAntes(caminho, res) arquivos extras (o /__hero/*), opcional
  *   dicaComentarios  última frase do cabeçalho da fila
  */
+import { tx } from '../server/idioma.mjs';
 import { readFile, stat } from 'node:fs/promises';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import sirv from 'sirv';
@@ -87,7 +88,7 @@ export function criar(root, op) {
   function gravar(page, chave, valor, antes) {
     const arq = join(ROOT, page.copy);
     const atual = JSON.parse(readFileSync(arq, 'utf8'));
-    if (!(chave in atual)) return { erro: `chave "${chave}" não existe em ${page.copy}` };
+    if (!(chave in atual)) return { erro: tx('chave "{0}" não existe em {1}', chave, page.copy) };
     const erro = guardaEscritaCega(chave, atual[chave], antes);
     if (erro) return { erro };
     atual[chave] = valor;
@@ -124,7 +125,7 @@ export function criar(root, op) {
      de topo do seletor na folha do site. O caminho mora no writers/css-token
      (estiloNaFolha), junto do caminho da fila que o app React usa. */
   function estilo(dados) {
-    if (!op.css) return { erro: 'este repo não declarou folha de estilo (css) na config' };
+    if (!op.css) return { erro: tx('este repo não declarou folha de estilo (css) na config') };
     return estiloNaFolha(dados, { root: ROOT, css: join(ROOT, op.css) });
   }
 
@@ -140,14 +141,14 @@ export function criar(root, op) {
   }
 
   async function token(dados) {
-    if (!op.tokens) return { erro: 'este repo não declarou tokens na config' };
+    if (!op.tokens) return { erro: tx('este repo não declarou tokens na config') };
     const TOKENS = join(ROOT, op.tokens.arquivo);
     const nome = String(dados.nome || '');
     const valor = String(dados.valor || '').trim();
-    if (!valor || /[;{}<>]/.test(valor) || valor.length > 200) return { erro: 'valor inválido' };
+    if (!valor || /[;{}<>]/.test(valor) || valor.length > 200) return { erro: tx('valor inválido') };
     const t = JSON.parse(readFileSync(TOKENS, 'utf8'));
     const alvo = t.grupos.flatMap((g) => g.tokens).find((k) => k.nome === nome);
-    if (!alvo) return { erro: `token --${nome} não existe no ${op.tokens.arquivo}` };
+    if (!alvo) return { erro: tx('token --{0} não existe no {1}', nome, op.tokens.arquivo) };
     const antes = alvo.valor;
     alvo.valor = valor;
     /* Formatação com a config do REPO (o visantismo passa o prettier dele),
@@ -178,7 +179,7 @@ export function criar(root, op) {
 
   async function salvar(dados) {
     const page = paginaDe(resolverArquivo(dados.pagina || '/'));
-    if (!page) return { status: 404, corpo: { erro: 'página fora do SSoT' } };
+    if (!page) return { status: 404, corpo: { erro: tx('página fora do SSoT') } };
     const valor = normalizarValor(dados.valor);
     const { erro } = gravar(page, dados.chave, valor, dados.antes);
     if (erro) return { status: 400, corpo: { erro } };
@@ -229,20 +230,20 @@ export function criar(root, op) {
 
   function aoSubir(porta) {
     console.log('');
-    console.log('  Buril no ar:');
+    console.log(tx('  Buril no ar:'));
     for (const page of paginas) {
       const rota = page.html === 'index.html' ? '/' : '/' + page.html.replace(/\.html$/, '');
       console.log(`    http://127.0.0.1:${porta}${rota}`.padEnd(38) + `→ ${page.copy}`);
     }
     console.log('');
-    console.log('  Clique em qualquer texto pra editar. Enter salva, Esc cancela.');
-    console.log('  E pausa e retoma a edição; Ctrl+clique faz o que o botão faz no ar.');
+    console.log(tx('  Clique em qualquer texto pra editar. Enter salva, Esc cancela.'));
+    console.log(tx('  E pausa e retoma a edição; Ctrl+clique faz o que o botão faz no ar.'));
     console.log(
-      '  Alt+clique em qualquer elemento deixa comentário pra IA (docs/COMENTARIOS-IA.md).'
+      tx('  Alt+clique em qualquer elemento deixa comentário pra IA (docs/COMENTARIOS-IA.md).')
     );
     for (const l of op.avisos || []) console.log('  ' + l);
-    console.log('  Cada save escreve o json, roda o build de copy e passa o copy-lint.');
-    console.log('  Ctrl+C encerra. Commit é teu, o editor não commita nada.');
+    console.log(tx('  Cada save escreve o json, roda o build de copy e passa o copy-lint.'));
+    console.log(tx('  Ctrl+C encerra. Commit é teu, o editor não commita nada.'));
     console.log('');
   }
 
@@ -263,7 +264,7 @@ export function criar(root, op) {
       const [script, ...args] = op.build || [];
       if (!script) return;
       const r = rodarNode(ROOT, [join(ROOT, script), ...args]);
-      if (r.code !== 0) throw new Error('o build falhou depois da mudança: ' + r.out.trim().split('\n')[0]);
+      if (r.code !== 0) throw new Error(tx('o build falhou depois da mudança: ') + r.out.trim().split('\n')[0]);
     },
     origens: op.origens,
     estilo,
@@ -272,6 +273,6 @@ export function criar(root, op) {
        serviços). Sem isto o node cospe um stack de EADDRINUSE, que não diz o
        que fazer. */
     portaOcupada: (porta) =>
-      `A porta ${porta} já está ocupada. Rode sem número que ele escolhe uma livre:\n    npm run copy:edit`,
+      tx('A porta {0} já está ocupada. Rode sem número que ele escolhe uma livre:\n    npm run copy:edit', porta),
   };
 }

@@ -6,11 +6,15 @@
  * DESEMPENHO: o painel é montado uma vez por seleção. Durante o arraste só o campo que
  * mudou é repintado, no máximo uma vez por quadro (ver `gesto` e `atualizar`). */
 
+/* Os textos em inglês chegam junto da barra; ver `tx` no barra.js. */
+const TEXTOS = (globalThis.__buril || {}).textos || {};
+const tx = (s, ...v) => (TEXTOS[s] ?? s.replace(/\|\|.*$/, '')).replace(/\{(\d)\}/g, (m, i) => (i in v ? v[i] : m));
+
 const px = (v) => parseFloat(v) || 0;
 const casas = (n, c = 2) => String(Math.round(n * 10 ** c) / 10 ** c);
 const PESOS = { 100: 'Thin', 200: 'Extralight', 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'Semibold', 700: 'Bold', 800: 'Extrabold', 900: 'Black' };
 const LADOS = ['top', 'right', 'bottom', 'left'];
-const NOME_LADO = { top: 'em cima', right: 'à direita', bottom: 'embaixo', left: 'à esquerda' };
+const NOME_LADO = { top: tx('em cima'), right: tx('à direita'), bottom: tx('embaixo'), left: tx('à esquerda') };
 const camel = (p) => p.replace(/-(\w)/g, (_, c) => c.toUpperCase());
 
 /* "120", "120px", "+8", "16*2", "50%": quem digita número em editor de design faz conta. */
@@ -42,7 +46,7 @@ export const tipoDoToken = (nome) => (/^(tw|ce)-|--/.test(nome) ? null : (TIPOS.
 /* "space-4" → "4", "text-lg" → "lg"; "section" e "h2" ficam como estão. */
 export const rotuloDoToken = (nome) =>
   nome.replace(/^(.*-)?(font-size|letter-spacing|line-height|text|type|spacing|space|gap|radius|rounded|raio|tracking|leading|espaco|tamanho|shadow|sombra|fs)-(?=.)/, '') || nome;
-const TITULO = { espaco: 'Espaços do projeto', tamanho: 'Tamanhos do projeto', raio: 'Cantos do projeto', entrelinha: 'Alturas de linha do projeto', entreletra: 'Espaços entre letras do projeto' };
+const TITULO = { espaco: tx('Espaços do projeto'), tamanho: tx('Tamanhos do projeto'), raio: tx('Cantos do projeto'), entrelinha: tx('Alturas de linha do projeto'), entreletra: tx('Espaços entre letras do projeto') };
 /* No Tailwind o espaço é um passo só (`--spacing`), multiplicado. */
 const PASSOS = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48, 64, 80, 96];
 const ehToken = (v) => /^(var|calc)\(/.test(v);
@@ -240,7 +244,7 @@ export function criarPainel(api) {
       const jeito = !s.lista.length ? '' : s.certo ? 'certo' : s.perto ? 'fora' : 'livre';
       if (rot.dataset.token !== jeito) rot.dataset.token = jeito;
       const base = dica || nome;
-      const aviso = s.certo ? `${base}: ${s.certo.nome}` : s.perto ? `${base}: fora do sistema. O mais perto é ${s.perto.nome} (${valeQuanto(s.perto)})` : base;
+      const aviso = s.certo ? `${base}: ${s.certo.nome}` : s.perto ? tx('{0}: fora do sistema. O mais perto é {1} ({2})', base, s.perto.nome, valeQuanto(s.perto)) : base;
       if (rot.title !== aviso) rot.title = aviso;
       /* As setas mudam o número com a lista aberta: ela acompanha. */
       const marca = (s.certo || s.perto || {}).valor + jeito;
@@ -267,7 +271,7 @@ export function criarPainel(api) {
         b.type = 'button';
         b.setAttribute('aria-pressed', String(k === s.certo));
         if (k === s.perto) b.dataset.perto = '1';
-        b.append(no('span', '', k.nome), no('i', '', k === s.perto ? 'mais perto' : ''), no('b', '', valeQuanto(k)));
+        b.append(no('span', '', k.nome), no('i', '', k === s.perto ? tx('mais perto') : ''), no('b', '', valeQuanto(k)));
         /* O foco fica no número: clicar na lista não pode valer como sair do campo. */
         b.onpointerdown = (e) => e.preventDefault();
         b.onclick = () => usar(k);
@@ -393,7 +397,7 @@ export function criarPainel(api) {
   /* ── cor: amostra, nome, e um seletor que abre ao lado ───────────────── */
   const popCor = no('div', 'ce-popcor');
   popCor.setAttribute('role', 'dialog');
-  popCor.setAttribute('aria-label', 'cor');
+  popCor.setAttribute('aria-label', tx('cor'));
   document.body.append(popCor);
   const fecharCor = () => {
     if (popCor.dataset.aberto !== '1') return;
@@ -429,7 +433,7 @@ export function criarPainel(api) {
   async function abrirCor(bt, { prop, valor, poe }) {
     if (popCor.dataset.aberto === '1' && popCor.dataset.de === prop) return fecharCor();
     popCor.dataset.de = prop;
-    popCor.setAttribute('aria-label', 'cor');
+    popCor.setAttribute('aria-label', tx('cor'));
     popCor.replaceChildren();
     const toks = paleta();
     if (toks.length) {
@@ -449,12 +453,12 @@ export function criarPainel(api) {
         };
         g.append(b);
       }
-      popCor.append(no('b', '', 'Do projeto'), g, no('b', '', 'Livre'));
+      popCor.append(no('b', '', tx('Do projeto')), g, no('b', '', tx('Livre')));
     }
     const roda = document.createElement('hex-alpha-color-picker');
     const base = no('div', 'ce-popcor-base');
     const campo = no('input');
-    campo.setAttribute('aria-label', 'cor em hexadecimal');
+    campo.setAttribute('aria-label', tx('cor em hexadecimal'));
     campo.spellcheck = false;
     campo.value = valor();
     let g = null;
@@ -491,7 +495,7 @@ export function criarPainel(api) {
       const gota = no('button', 'ce-bt');
       gota.type = 'button';
       gota.innerHTML = ICONES.gota;
-      gota.title = 'Pegar uma cor da tela';
+      gota.title = tx('Pegar uma cor da tela');
       gota.setAttribute('aria-label', gota.title);
       gota.onclick = () =>
         new EyeDropper().open().then((r) => {
@@ -519,7 +523,7 @@ export function criarPainel(api) {
     return registrar(l, props, () => {
       const h = valor();
       b.firstChild.style.setProperty('--ce-amostra', h);
-      const n = nomeDaCor(h) || (h.length === 9 && h.endsWith('00') ? 'Sem cor' : h.length === 9 ? `${h.slice(0, 7)} ${Math.round((parseInt(h.slice(7), 16) / 255) * 100)}%` : h);
+      const n = nomeDaCor(h) || (h.length === 9 && h.endsWith('00') ? tx('Sem cor') : h.length === 9 ? `${h.slice(0, 7)} ${Math.round((parseInt(h.slice(7), 16) / 255) * 100)}%` : h);
       if (b.lastChild.textContent !== n) b.lastChild.textContent = n;
       return h;
     });
@@ -559,8 +563,8 @@ export function criarPainel(api) {
     return [
       numero({ props: [prop], nome: nome[0], dica: nome, le: medida, min: 1, para: (n) => [[prop, Math.round(n) + 'px'], ...(prop === 'width' && cs.maxWidth !== 'none' && px(cs.maxWidth) < n ? [['max-width', Math.round(n) + 'px']] : [])] }),
       lista({
-        props: [prop], nome: `${nome}: de onde vem`,
-        opcoes: [['auto', 'Automática'], ['fit-content', 'Do conteúdo'], ['100%', 'Preenche'], ['fixo', 'Fixa']],
+        props: [prop], nome: tx('{0}: de onde vem', nome),
+        opcoes: [['auto', tx('Automática')], ['fit-content', tx('Do conteúdo')], ['100%', tx('Preenche')], ['fixo', tx('Fixa')]],
         atual: ler,
         escolher: (v) => [[prop, v === 'fixo' ? Math.round(medida()) + 'px' : v]],
       }),
@@ -576,7 +580,7 @@ export function criarPainel(api) {
       const oposto = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }[l];
       const n = numero({
         props: [prop],
-        dica: `${tipo === 'margin' ? 'Espaço por fora' : 'Respiro por dentro'}, ${NOME_LADO[l]}. Alt muda os dois lados, Alt+Shift os quatro`,
+        dica: tx('{0}, {1}. Alt muda os dois lados, Alt+Shift os quatro', tipo === 'margin' ? tx('Espaço por fora') : tx('Respiro por dentro'), NOME_LADO[l]),
         min: tipo === 'margin' ? -400 : 0, max: 600, token: 'espaco',
         /* Centralizado (`auto`) não tem número pra comparar com o sistema. */
         cru: (c, e) => (tipo === 'margin' && e.computedStyleMap && String(e.computedStyleMap().get(prop)) === 'auto' ? null : px(c[camel(prop)])),
@@ -589,8 +593,8 @@ export function criarPainel(api) {
       n.addEventListener('pointerleave', () => realce(null));
       return n;
     };
-    d.append(no('small', '', 'Fora'), ...LADOS.map((l) => lado('margin', l)), dentro);
-    dentro.append(no('small', '', 'Dentro'), ...LADOS.map((l) => lado('padding', l)), no('em'));
+    d.append(no('small', '', tx('Fora')), ...LADOS.map((l) => lado('margin', l)), dentro);
+    dentro.append(no('small', '', tx('Dentro')), ...LADOS.map((l) => lado('padding', l)), no('em'));
     return d;
   }
 
@@ -599,8 +603,8 @@ export function criarPainel(api) {
     const jeito = (c) => (/flex/.test(c.display) ? (c.flexDirection.startsWith('column') ? 'coluna' : 'linha') : /grid/.test(c.display) ? 'grade' : 'livre');
     const itens = [
       escolha({
-        props: ['display', 'flex-direction'], nome: 'Como os itens se organizam',
-        opcoes: [['livre', 'Livre', 'livre'], ['linha', 'Lado a lado', 'linha'], ['coluna', 'Um embaixo do outro', 'coluna'], ...(jeito(cs) === 'grade' ? [['grade', 'Grade', 'grade']] : [])],
+        props: ['display', 'flex-direction'], nome: tx('Como os itens se organizam'),
+        opcoes: [['livre', tx('Livre||itens'), 'livre'], ['linha', tx('Lado a lado'), 'linha'], ['coluna', tx('Um embaixo do outro'), 'coluna'], ...(jeito(cs) === 'grade' ? [['grade', tx('Grade'), 'grade']] : [])],
         atual: jeito,
         escolher: (v) => (v === 'livre' ? [['display', 'block']] : v === 'grade' ? [['display', 'grid']] : [['display', 'flex'], ['flex-direction', v === 'linha' ? 'row' : 'column']]),
       }),
@@ -611,13 +615,13 @@ export function criarPainel(api) {
       const norma = (v) => ({ normal: 'flex-start', start: 'flex-start', end: 'flex-end', left: 'flex-start', right: 'flex-end', stretch: 'flex-start' })[v] || v;
       const mat = no('div', 'ce-matriz');
       mat.setAttribute('role', 'group');
-      mat.setAttribute('aria-label', 'Alinhar os itens');
+      mat.setAttribute('aria-label', tx('Alinhar os itens'));
       const pontos = [];
       for (let y = 0; y < 3; y++)
         for (let x = 0; x < 3; x++) {
           const b = no('button');
           b.type = 'button';
-          b.title = `${['Em cima', 'No meio', 'Embaixo'][y]}, ${['à esquerda', 'no centro', 'à direita'][x]}`;
+          b.title = `${[tx('Em cima'), tx('No meio'), tx('Embaixo')][y]}, ${[tx('à esquerda'), tx('no centro'), tx('à direita')][x]}`;
           b.setAttribute('aria-label', b.title);
           const [j, a] = col ? [POS[y], POS[x]] : [POS[x], POS[y]];
           b.onclick = () => deUmaVez([['justify-content', cs.justifyContent === 'space-between' ? 'space-between' : j], ['align-items', a]]);
@@ -632,15 +636,15 @@ export function criarPainel(api) {
       });
       const lado = no('div', 'ce-pilha');
       lado.append(
-        emPx('gap', { nome: 'Entre', dica: 'Espaço entre os itens', le: (c) => px(col ? c.rowGap : c.columnGap), max: 400, token: 'espaco' }),
-        escolha({ props: ['justify-content'], nome: 'Distribuir', livre: 'flex-start', opcoes: [['space-between', 'Espalhar de ponta a ponta', 'espalhar']], atual: (c) => c.justifyContent, escolher: (v) => [['justify-content', v]] })
+        emPx('gap', { nome: tx('Entre'), dica: tx('Espaço entre os itens'), le: (c) => px(col ? c.rowGap : c.columnGap), max: 400, token: 'espaco' }),
+        escolha({ props: ['justify-content'], nome: tx('Distribuir'), livre: 'flex-start', opcoes: [['space-between', tx('Espalhar de ponta a ponta'), 'espalhar']], atual: (c) => c.justifyContent, escolher: (v) => [['justify-content', v]] })
       );
-      if (!col) lado.lastChild.append(...escolha({ props: ['flex-wrap'], nome: 'Quebra', livre: 'nowrap', opcoes: [['wrap', 'Quebrar linha quando não cabe', 'quebrar']], atual: (c) => c.flexWrap, escolher: (v) => [['flex-wrap', v]] }).children);
+      if (!col) lado.lastChild.append(...escolha({ props: ['flex-wrap'], nome: tx('Quebra'), livre: 'nowrap', opcoes: [['wrap', tx('Quebrar linha quando não cabe'), 'quebrar']], atual: (c) => c.flexWrap, escolher: (v) => [['flex-wrap', v]] }).children);
       const l = no('div', 'ce-organiza');
       l.append(mat, lado);
       itens.push(l);
-    } else if (/grid/.test(cs.display)) itens.push(grade(emPx('gap', { nome: 'Entre', dica: 'Espaço entre os itens', le: (c) => px(c.columnGap), max: 400, token: 'espaco' })));
-    return secao('Itens', itens);
+    } else if (/grid/.test(cs.display)) itens.push(grade(emPx('gap', { nome: tx('Entre'), dica: tx('Espaço entre os itens'), le: (c) => px(c.columnGap), max: 400, token: 'espaco' })));
+    return secao(tx('Itens'), itens);
   }
 
   function secaoTexto(inline) {
@@ -650,24 +654,24 @@ export function criarPainel(api) {
     const familias = fontes.map((k) => [`var(--${k.nome})`, limpa(raiz.getPropertyValue('--' + k.nome)) || k.nome.replace(/^font-/, '')]);
     const atualF = limpa(cs.fontFamily);
     const p0 = cs.fontWeight;
-    return secao('Texto', [
+    return secao(tx('Texto'), [
       familias.length > 0 &&
         lista({
-          props: ['font-family'], nome: 'Fonte',
+          props: ['font-family'], nome: tx('Fonte'),
           opcoes: [...(familias.some(([, n]) => n === atualF) ? [] : [['', atualF]]), ...familias],
           atual: (c) => (familias.find(([, n]) => n === limpa(c.fontFamily)) || [''])[0],
           escolher: (v) => (v ? [['font-family', v]] : []),
         }),
       grade(
-        lista({ props: ['font-weight'], nome: 'Peso', opcoes: Object.entries({ ...PESOS, [p0]: PESOS[p0] || p0 }), atual: (c) => (c.fontWeight % 100 ? Math.round(c.fontWeight / 100) * 100 : c.fontWeight), escolher: (v) => [['font-weight', v]] }),
-        emPx('font-size', { icone: 'tamanho', dica: 'Tamanho', min: 6, max: 400, token: 'tamanho' }),
-        numero({ props: ['line-height'], icone: 'linhas', dica: 'Altura da linha', token: 'entrelinha', min: 0.7, max: 3, passo: 0.05, le: (c) => (c.lineHeight === 'normal' ? 1.2 : px(c.lineHeight) / px(c.fontSize)), para: (n) => [['line-height', casas(n)]] }),
-        numero({ props: ['letter-spacing'], icone: 'letras', dica: 'Espaço entre letras', token: 'entreletra', un: '%', min: -20, max: 50, passo: 0.5, le: (c) => (px(c.letterSpacing) / px(c.fontSize)) * 100, para: (n) => [['letter-spacing', casas(n / 100, 3).replace(/^(-?)0\./, '$1.') + (n ? 'em' : '')]] })
+        lista({ props: ['font-weight'], nome: tx('Peso'), opcoes: Object.entries({ ...PESOS, [p0]: PESOS[p0] || p0 }), atual: (c) => (c.fontWeight % 100 ? Math.round(c.fontWeight / 100) * 100 : c.fontWeight), escolher: (v) => [['font-weight', v]] }),
+        emPx('font-size', { icone: 'tamanho', dica: tx('Tamanho'), min: 6, max: 400, token: 'tamanho' }),
+        numero({ props: ['line-height'], icone: 'linhas', dica: tx('Altura da linha'), token: 'entrelinha', min: 0.7, max: 3, passo: 0.05, le: (c) => (c.lineHeight === 'normal' ? 1.2 : px(c.lineHeight) / px(c.fontSize)), para: (n) => [['line-height', casas(n)]] }),
+        numero({ props: ['letter-spacing'], icone: 'letras', dica: tx('Espaço entre letras'), token: 'entreletra', un: '%', min: -20, max: 50, passo: 0.5, le: (c) => (px(c.letterSpacing) / px(c.fontSize)) * 100, para: (n) => [['letter-spacing', casas(n / 100, 3).replace(/^(-?)0\./, '$1.') + (n ? 'em' : '')]] })
       ),
       grade(
         !inline &&
-          escolha({ props: ['text-align'], nome: 'Alinhamento', opcoes: [['left', 'À esquerda', 'esquerda'], ['center', 'No centro', 'centro'], ['right', 'À direita', 'direita']], atual: (c) => ({ start: 'left', end: 'right' })[c.textAlign] || c.textAlign, escolher: (v) => [['text-align', v]] }),
-        escolha({ props: ['text-transform'], nome: 'Maiúsculas', livre: 'none', opcoes: [['uppercase', 'Tudo em maiúscula', 'AA'], ['capitalize', 'Primeira letra maiúscula', 'Aa'], ['lowercase', 'Tudo em minúscula', 'aa']], atual: (c) => c.textTransform, escolher: (v) => [['text-transform', v]] })
+          escolha({ props: ['text-align'], nome: tx('Alinhamento'), opcoes: [['left', 'À esquerda', 'esquerda'], ['center', tx('No centro'), 'centro'], ['right', 'À direita', 'direita']], atual: (c) => ({ start: 'left', end: 'right' })[c.textAlign] || c.textAlign, escolher: (v) => [['text-align', v]] }),
+        escolha({ props: ['text-transform'], nome: tx('Maiúsculas'), livre: 'none', opcoes: [['uppercase', tx('Tudo em maiúscula'), 'AA'], ['capitalize', tx('Primeira letra maiúscula'), 'Aa'], ['lowercase', tx('Tudo em minúscula'), 'aa']], atual: (c) => c.textTransform, escolher: (v) => [['text-transform', v]] })
       ),
     ]);
   }
@@ -676,14 +680,14 @@ export function criarPainel(api) {
     const CANTOS = ['top-left', 'top-right', 'bottom-right', 'bottom-left'];
     const p = (c) => `border-${c}-radius`;
     const iguais = CANTOS.every((c) => cs[camel(p(c))] === cs.borderTopLeftRadius);
-    const NOMES = { 'top-left': 'em cima, à esquerda', 'top-right': 'em cima, à direita', 'bottom-right': 'embaixo, à direita', 'bottom-left': 'embaixo, à esquerda' };
+    const NOMES = { 'top-left': tx('em cima, à esquerda'), 'top-right': tx('em cima, à direita'), 'bottom-right': tx('embaixo, à direita'), 'bottom-left': tx('embaixo, à esquerda') };
     const teto = () => Math.round(Math.min(el.offsetWidth, el.offsetHeight) / 2) || 999;
     /* "999px" é pílula: na tela vale metade da altura, e é isso que o número diz. */
     const le = (c) => (s) => Math.min(px(s[camel(p(c))]), teto());
     /* Pílula não está fora do sistema: só compara com token que também é pílula. */
     const cru = (c) => (s) => (px(s[camel(p(c))]) >= teto() ? (tokensDe('raio').some((k) => k.n >= teto()) ? tokensDe('raio').find((k) => k.n >= teto()).n : null) : px(s[camel(p(c))]));
-    if (iguais && !abertos.has('cantos')) return [numero({ props: CANTOS.map(p), icone: 'cantos', dica: 'Cantos', max: 999, token: 'raio', cru: cru('top-left'), le: le('top-left'), para: (n) => CANTOS.map((c) => [p(c), Math.round(n) + 'px']) })];
-    return CANTOS.map((c) => numero({ props: [p(c)], icone: 'canto-' + c, dica: 'Canto ' + NOMES[c], max: 999, token: 'raio', cru: cru(c), le: le(c), para: (n) => [[p(c), Math.round(n) + 'px']] }));
+    if (iguais && !abertos.has('cantos')) return [numero({ props: CANTOS.map(p), icone: 'cantos', dica: tx('Cantos'), max: 999, token: 'raio', cru: cru('top-left'), le: le('top-left'), para: (n) => CANTOS.map((c) => [p(c), Math.round(n) + 'px']) })];
+    return CANTOS.map((c) => numero({ props: [p(c)], icone: 'canto-' + c, dica: tx('Canto {0}', NOMES[c]), max: 999, token: 'raio', cru: cru(c), le: le(c), para: (n) => [[p(c), Math.round(n) + 'px']] }));
   }
 
   /* box-shadow calculado: "rgba(0, 0, 0, 0.2) 0px 8px 24px 0px". Mais de uma: a primeira. */
@@ -702,34 +706,34 @@ export function criarPainel(api) {
     const doProjeto =
       toks.length > 0 &&
       lista({
-        props: ['box-shadow'], nome: 'Sombra do projeto',
-        opcoes: [['', s0 ? 'Fora do sistema' : 'Sem sombra'], ...toks.map((k) => [k.valor, k.nome])],
+        props: ['box-shadow'], nome: tx('Sombra do projeto'),
+        opcoes: [['', s0 ? tx('Fora do sistema') : tx('Sem sombra')], ...toks.map((k) => [k.valor, k.nome])],
         atual: (c) => (toks.find((k) => k.n === c.boxShadow) || { valor: '' }).valor,
         escolher: (v) => [['box-shadow', v || 'none']],
       });
-    if (!s0) return secao('Sombra', [doProjeto], botaoMini('mais', 'Pôr sombra', () => (deUmaVez([['box-shadow', '0px 8px 24px 0px #00000033']]), api.remontar())));
+    if (!s0) return secao(tx('Sombra'), [doProjeto], botaoMini('mais', tx('Pôr sombra'), () => (deUmaVez([['box-shadow', '0px 8px 24px 0px #00000033']]), api.remontar())));
     const f = (k, nome, dica, min) => numero({ props: ['box-shadow'], nome, dica, min, max: 200, le: (c) => (sombra(c) || {})[k] ?? 0, para: (n) => escreve({ [k]: Math.round(n) }) });
     return secao(
-      'Sombra',
-      [doProjeto, grade(f('x', 'X', 'Desloca pro lado', -200), f('y', 'Y', 'Desloca pra baixo', -200), f('b', 'Desfoque', 'Desfoque', 0), f('e', 'Expande', 'Expande', -200)), campoCor({ prop: 'box-shadow', dica: 'Cor da sombra', le: (c) => (sombra(c) || {}).cor || 'transparent', poe: (v) => escreve({ cor: v }) })],
-      botaoMini('menos', 'Tirar a sombra', () => (deUmaVez([['box-shadow', 'none']]), api.remontar()))
+      tx('Sombra'),
+      [doProjeto, grade(f('x', 'X', tx('Desloca pro lado'), -200), f('y', 'Y', tx('Desloca pra baixo'), -200), f('b', tx('Desfoque'), tx('Desfoque'), 0), f('e', tx('Expande'), tx('Expande'), -200)), campoCor({ prop: 'box-shadow', dica: tx('Cor da sombra'), le: (c) => (sombra(c) || {}).cor || 'transparent', poe: (v) => escreve({ cor: v }) })],
+      botaoMini('menos', tx('Tirar a sombra'), () => (deUmaVez([['box-shadow', 'none']]), api.remontar()))
     );
   }
 
   function secaoBorda() {
     const tem = px(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none';
     if (!tem)
-      return secao('Borda', [], botaoMini('mais', 'Pôr borda', () => (deUmaVez([['border-width', '1px'], ['border-style', 'solid'], ['border-color', 'currentcolor']]), api.remontar())));
+      return secao(tx('Borda'), [], botaoMini('mais', tx('Pôr borda'), () => (deUmaVez([['border-width', '1px'], ['border-style', 'solid'], ['border-color', 'currentcolor']]), api.remontar())));
     return secao(
-      'Borda',
+      tx('Borda'),
       [
-        campoCor({ prop: 'border-color', dica: 'Cor da borda', le: (c) => c.borderTopColor }),
+        campoCor({ prop: 'border-color', dica: tx('Cor da borda'), le: (c) => c.borderTopColor }),
         grade(
-          emPx('border-width', { nome: 'Grossura', max: 60, le: (c) => px(c.borderTopWidth) }),
-          lista({ props: ['border-style'], nome: 'Traço', opcoes: [['solid', 'Contínuo'], ['dashed', 'Tracejado'], ['dotted', 'Pontilhado']], atual: (c) => c.borderTopStyle, escolher: (v) => [['border-style', v]] })
+          emPx('border-width', { nome: tx('Grossura'), max: 60, le: (c) => px(c.borderTopWidth) }),
+          lista({ props: ['border-style'], nome: tx('Traço'), opcoes: [['solid', tx('Contínuo')], ['dashed', tx('Tracejado')], ['dotted', tx('Pontilhado')]], atual: (c) => c.borderTopStyle, escolher: (v) => [['border-style', v]] })
         ),
       ],
-      botaoMini('menos', 'Tirar a borda', () => (deUmaVez([['border-width', '0'], ['border-style', 'none']]), api.remontar()))
+      botaoMini('menos', tx('Tirar a borda'), () => (deUmaVez([['border-width', '0'], ['border-style', 'none']]), api.remontar()))
     );
   }
 
@@ -748,19 +752,19 @@ export function criarPainel(api) {
     if (texto) partes.push(secaoTexto(inline));
     if (!texto && !midia && el.children.length) partes.push(secaoOrganizacao());
     const cores = [];
-    if (!midia) cores.push(campoCor({ prop: 'color', dica: 'Cor do texto', le: (c) => c.color }), campoCor({ prop: 'background-color', dica: 'Cor do fundo', le: (c) => c.backgroundColor }));
-    if (icone) partes.push(secao('Cor', [campoCor({ prop: 'color', dica: 'Cor do ícone', le: (c) => c.color })]));
+    if (!midia) cores.push(campoCor({ prop: 'color', dica: tx('Cor do texto'), le: (c) => c.color }), campoCor({ prop: 'background-color', dica: tx('Cor do fundo'), le: (c) => c.backgroundColor }));
+    if (icone) partes.push(secao(tx('Cor'), [campoCor({ prop: 'color', dica: tx('Cor do ícone'), le: (c) => c.color })]));
     if (cores.length) {
       const l = no('div', 'ce-duas-cores');
-      l.append(no('small', '', 'Texto'), cores[0], no('small', '', 'Fundo'), cores[1]);
-      partes.push(secao('Cor', [l]));
+      l.append(no('small', '', tx('Texto')), cores[0], no('small', '', tx('Fundo')), cores[1]);
+      partes.push(secao(tx('Cor'), [l]));
     }
-    if (!inline) partes.push(secao('Tamanho', [grade(...tamanho('width', 'Largura')), grade(...tamanho('height', 'Altura')), midia && !icone && lista({ props: ['object-fit'], nome: 'Encaixe', opcoes: [['cover', 'Preenche, cortando'], ['contain', 'Cabe inteira'], ['fill', 'Estica']], atual: (c) => c.objectFit, escolher: (v) => [['object-fit', v]] })]), secao('Espaço', [caixaEspaco()]));
+    if (!inline) partes.push(secao(tx('Tamanho'), [grade(...tamanho('width', tx('Largura'))), grade(...tamanho('height', tx('Altura'))), midia && !icone && lista({ props: ['object-fit'], nome: tx('Encaixe'), opcoes: [['cover', 'Preenche, cortando'], ['contain', tx('Cabe inteira')], ['fill', tx('Estica')]], atual: (c) => c.objectFit, escolher: (v) => [['object-fit', v]] })]), secao(tx('Espaço'), [caixaEspaco()]));
     partes.push(
       secao(
-        'Aparência',
-        [grade(numero({ props: ['opacity'], icone: 'opacidade', dica: 'Opacidade', un: '%', max: 100, le: (c) => c.opacity * 100, para: (n) => [['opacity', casas(n / 100)]] }), ...secaoCantos())],
-        botaoMini('cantos', 'Um valor por canto', () => (abertos.has('cantos') ? abertos.delete('cantos') : abertos.add('cantos'), api.remontar()))
+        tx('Aparência'),
+        [grade(numero({ props: ['opacity'], icone: 'opacidade', dica: tx('Opacidade'), un: '%', max: 100, le: (c) => c.opacity * 100, para: (n) => [['opacity', casas(n / 100)]] }), ...secaoCantos())],
+        botaoMini('cantos', tx('Um valor por canto'), () => (abertos.has('cantos') ? abertos.delete('cantos') : abertos.add('cantos'), api.remontar()))
       ),
       secaoBorda(),
       secaoSombra()

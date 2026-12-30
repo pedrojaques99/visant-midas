@@ -21,6 +21,7 @@
  * Nada aqui grava em disco: recebe texto, devolve texto. Quem grava é o adapter
  * (com a guarda de escrita cega) ou o migrar (com o snapshot pra desfazer).
  */
+import { tx } from '../server/idioma.mjs';
 import { ts } from 'ts-morph';
 
 export const tipoDe = (arq) => (/\.json$/i.test(arq) ? 'json' : 'ts');
@@ -108,7 +109,7 @@ function nomeDaProp(p, sf) {
 export function lerObjeto(texto, arq, { exportar } = {}) {
   const sf = parse(texto, arq);
   const raiz = raizDe(sf, arq, exportar);
-  if (!raiz) return { erro: `${arq} não exporta um objeto literal${exportar ? ` chamado \`${exportar}\`` : ''}` };
+  if (!raiz) return { erro: tx('{0} não exporta um objeto literal{1}', arq, exportar ? ` chamado \`${exportar}\`` : '') };
   const folhas = new Map();
   const naoLiterais = new Set();
   const objetos = new Map();
@@ -186,8 +187,8 @@ export function trocarValor(texto, arq, chave, valor, { exportar, guarda } = {})
   if (lido.erro) return { erro: lido.erro };
   const f = lido.folhas.get(chave);
   if (!f) {
-    if (lido.naoLiterais.has(chave)) return { erro: `"${chave}" em ${arq} não é texto literal (é código: template com \${}, variável ou chamada); edite à mão` };
-    return { erro: `chave "${chave}" não existe em ${arq}` };
+    if (lido.naoLiterais.has(chave)) return { erro: tx('"{0}" em {1} não é texto literal (é código: template com ${}, variável ou chamada); edite à mão', chave, arq) };
+    return { erro: tx('chave "{0}" não existe em {1}', chave, arq) };
   }
   if (guarda) {
     const erro = guarda(f.valor);
@@ -228,16 +229,16 @@ export function inserirChaves(texto, arq, pares, { exportar } = {}) {
     while (i > 0 && !lido.objetos.has(segs.slice(0, i).join('.'))) i--;
     const existente = segs.slice(0, i).join('.');
     if (i === segs.length) {
-      conflitos.push({ chave, motivo: 'o caminho já é um objeto/array, não um texto' });
+      conflitos.push({ chave, motivo: tx('o caminho já é um objeto/array, não um texto') });
       continue;
     }
     if (lido.folhas.has(chave)) {
-      if (lido.folhas.get(chave).valor !== valor) conflitos.push({ chave, motivo: `já existe com outro texto: ${JSON.stringify(lido.folhas.get(chave).valor)}` });
+      if (lido.folhas.get(chave).valor !== valor) conflitos.push({ chave, motivo: tx('já existe com outro texto: {0}', JSON.stringify(lido.folhas.get(chave).valor)) });
       continue;
     }
     const prox = segs.slice(0, i + 1).join('.');
     if (lido.folhas.has(prox) || lido.naoLiterais.has(prox) || ts.isArrayLiteralExpression(lido.objetos.get(existente))) {
-      conflitos.push({ chave, motivo: `"${ts.isArrayLiteralExpression(lido.objetos.get(existente)) ? existente : prox}" já existe e não é objeto` });
+      conflitos.push({ chave, motivo: tx('"{0}" já existe e não é objeto', ts.isArrayLiteralExpression(lido.objetos.get(existente)) ? existente : prox) });
       continue;
     }
     if (!planos.has(existente)) planos.set(existente, {});
@@ -252,7 +253,7 @@ export function inserirChaves(texto, arq, pares, { exportar } = {}) {
     }
     const folha = segs.at(-1);
     if (!ok || (no[folha] !== undefined && no[folha] !== valor)) {
-      conflitos.push({ chave, motivo: 'duas chaves novas no mesmo caminho' });
+      conflitos.push({ chave, motivo: tx('duas chaves novas no mesmo caminho') });
       continue;
     }
     no[folha] = valor;
@@ -300,7 +301,7 @@ export function inserirChaves(texto, arq, pares, { exportar } = {}) {
   const linhas = new Map();
   if (inseridas.length) {
     const depois = lerObjeto(out, arq, { exportar });
-    if (depois.erro) return { erro: `a inserção quebrou ${arq}: ${depois.erro}` };
+    if (depois.erro) return { erro: tx('a inserção quebrou {0}: {1}', arq, depois.erro) };
     for (const k of inseridas) {
       const f = depois.folhas.get(k);
       if (f) linhas.set(k, depois.sf.getLineAndCharacterOfPosition(f.no.getStart(depois.sf)).line + 1);

@@ -35,6 +35,7 @@
  *   tokens         { css, checar, origem, aoGravar } (writers/css-token.mjs)
  *   porta, portaDev, dev, rotaInicial   como no next-intl
  */
+import { tx } from '../server/idioma.mjs';
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -54,7 +55,7 @@ const ehPasta = (p) => {
 export function criar(root, op = {}) {
   const LOCALES = op.locales || {};
   const IDIOMAS = Object.keys(LOCALES);
-  if (!IDIOMAS.length) throw new Error('i18n-objeto: falta `locales` na config ({ idioma: arquivo | pasta })');
+  if (!IDIOMAS.length) throw new Error(tx('i18n-objeto: falta `locales` na config ({ idioma: arquivo | pasta })'));
   const PADRAO = op.localePadrao && LOCALES[op.localePadrao] ? op.localePadrao : IDIOMAS[0];
   const LINT_EM = op.lintLocales || [PADRAO];
 
@@ -127,11 +128,11 @@ export function criar(root, op = {}) {
     /* Idioma pedido e desconhecido é erro, não "cai no padrão": gravar o texto
        em inglês no arquivo em português é o pior jeito de errar em silêncio. */
     if (d.locale !== undefined && d.locale !== null && d.locale !== '' && !idiomaDe(d.locale)) {
-      return { status: 400, corpo: { erro: `idioma "${d.locale}" não tem arquivo na config (${IDIOMAS.join(', ')})` } };
+      return { status: 400, corpo: { erro: tx('idioma "{0}" não tem arquivo na config ({1})', d.locale, IDIOMAS.join(', ')) } };
     }
     const locale = idiomaDe(d.locale) || PADRAO;
     const l = localizar(chave, locale);
-    if (!l) return { status: 400, corpo: { erro: `chave "${chave}" não mora em nenhum arquivo de ${locale} (${LOCALES[locale]})` } };
+    if (!l) return { status: 400, corpo: { erro: tx('chave "{0}" não mora em nenhum arquivo de {1} ({2})', chave, locale, LOCALES[locale]) } };
     const bruto = readFileSync(l.arq.abs, 'utf8');
     const r = trocarValor(bruto, l.arq.rel, l.caminho, valor, {
       exportar: op.exportar,
@@ -158,8 +159,8 @@ export function criar(root, op = {}) {
   const CSS = T.css ? join(root, T.css) : null;
   const AVISO =
     op.avisoEstilo ||
-    'token ainda não grava neste repo (falta `tokens.css` na buril.config.mjs). Deixa um comentário (Alt+clique).';
-  const dica = op.dicaComentarios ?? `Texto muda em ${Object.values(LOCALES).join(' / ')}, nunca no .tsx.`;
+    tx('token ainda não grava neste repo (falta `tokens.css` na buril.config.mjs). Deixa um comentário (Alt+clique).');
+  const dica = op.dicaComentarios ?? tx('Texto muda em {0}, nunca no .tsx.', Object.values(LOCALES).join(' / '));
 
   const porta = op.porta || 5280;
   const portaDev = op.portaDev || 5273;
@@ -168,11 +169,11 @@ export function criar(root, op = {}) {
   function aoSubir(p, sair) {
     const parar = op.dev === false ? () => {} : subirNextDev(root, { porta: p, portaDev, sair });
     console.log('');
-    console.log(`  Buril no ar: http://localhost:${portaDev}${RAIZ}`);
-    console.log(`  A copy mora em ${IDIOMAS.map((l) => `${LOCALES[l]} (${l})`).join(', ')}.`);
-    console.log('  O idioma é o que a página está mostrando: trocar de idioma no site troca o arquivo onde grava.');
-    console.log('  Clique no texto pra editar. Enter salva, Esc cancela. Alt+clique deixa comentário pra IA.');
-    console.log('  Cada save troca uma linha no arquivo do idioma e passa o copy-lint. Commit é teu.');
+    console.log(tx('  Buril no ar: http://localhost:{0}{1}', portaDev, RAIZ));
+    console.log(tx('  A copy mora em {0}.', IDIOMAS.map((l) => `${LOCALES[l]} (${l})`).join(', ')));
+    console.log(tx('  O idioma é o que a página está mostrando: trocar de idioma no site troca o arquivo onde grava.'));
+    console.log(tx('  Clique no texto pra editar. Enter salva, Esc cancela. Alt+clique deixa comentário pra IA.'));
+    console.log(tx('  Cada save troca uma linha no arquivo do idioma e passa o copy-lint. Commit é teu.'));
     console.log('');
     return parar;
   }
@@ -197,6 +198,6 @@ export function criar(root, op = {}) {
         paginaDe: () => RAIZ,
       }),
     aoSubir,
-    portaOcupada: (pt) => `A porta ${pt} está ocupada. Rode com COPY_EDIT_PORTA=<outra>.`,
+    portaOcupada: (pt) => tx('A porta {0} está ocupada. Rode com COPY_EDIT_PORTA=<outra>.', pt),
   };
 }

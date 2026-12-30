@@ -23,6 +23,7 @@
  *   rota     rota que o terminal sugere abrir ('/')
  *   app      comando que sobe o app se ele não responder ('npm run dev'); cai junto no Ctrl+C
  */
+import { tx } from '../server/idioma.mjs';
 import { request } from 'node:http';
 import { connect } from 'node:net';
 import { spawn } from 'node:child_process';
@@ -30,7 +31,7 @@ import { spawn } from 'node:child_process';
 const TAGS =
   '<link rel="stylesheet" href="/__copy/editor.css">\n<script src="/__copy/editor.js" defer></script>\n';
 
-const SO_COMENTARIO = { erro: 'modo só comentário: este repo não grava texto pelo editor. Comente (C) ou rabisque (R).' };
+const SO_COMENTARIO = () => ({ erro: tx('modo só comentário: este repo não grava texto pelo editor. Comente (C) ou rabisque (R).') });
 
 export function injetar(html) {
   if (html.includes('/__copy/editor.js')) return html;
@@ -38,7 +39,7 @@ export function injetar(html) {
 }
 
 export function criar(root, op = {}) {
-  if (!op.alvo) throw new Error('so-comentario: falta `alvo` na config (o endereço do app, ex. http://127.0.0.1:4317)');
+  if (!op.alvo) throw new Error(tx('so-comentario: falta `alvo` na config (o endereço do app, ex. http://127.0.0.1:4317)'));
   const alvo = new URL(op.alvo);
 
   /* Proxy de uma requisição. HTML é bufferizado pra injetar a barra; o resto passa em
@@ -74,7 +75,7 @@ export function criar(root, op = {}) {
       );
       sai.on('error', () => {
         res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' });
-        res.end(`buril: o app não respondeu em ${alvo.origin}. Ele está de pé?`);
+        res.end(tx('buril: o app não respondeu em {0}. Ele está de pé?', alvo.origin));
         pronto(true);
       });
       req.pipe(sai);
@@ -107,7 +108,7 @@ export function criar(root, op = {}) {
   function subirApp(sair) {
     let filho = null;
     fetch(alvo.origin, { method: 'HEAD' }).catch(() => {
-      if (!op.app) return console.log(`  O app não respondeu em ${alvo.origin}. Suba ele (ou ponha \`app\` na config).`);
+      if (!op.app) return console.log(tx('  O app não respondeu em {0}. Suba ele (ou ponha `app` na config).', alvo.origin));
       console.log(`  App parado: subindo \`${op.app}\`…`);
       filho = spawn(op.app, { cwd: root, shell: true, stdio: 'inherit' });
       if (sair) filho.on('exit', sair);
@@ -117,10 +118,10 @@ export function criar(root, op = {}) {
 
   function aoSubir(porta, sair) {
     console.log('');
-    console.log(`  Comentários no ar: http://127.0.0.1:${porta}${op.rota || '/'}   (app em ${alvo.origin})`);
+    console.log(tx('  Comentários no ar: http://127.0.0.1:{0}{1}   (app em {2})', porta, op.rota || '/', alvo.origin));
     console.log('');
-    console.log('  C comenta um elemento, R rabisca na tela, F abre a fila.');
-    console.log('  Tudo vai pra docs/COMENTARIOS-IA.md (rabisco em docs/comentarios/<n>.png).');
+    console.log(tx('  C comenta um elemento, R rabisca na tela, F abre a fila.'));
+    console.log(tx('  Tudo vai pra docs/COMENTARIOS-IA.md (rabisco em docs/comentarios/<n>.png).'));
     console.log('  Ctrl+C encerra.');
     console.log('');
     return subirApp(sair);
@@ -134,13 +135,13 @@ export function criar(root, op = {}) {
     servir,
     aoUpgrade,
     chaves: () => ({ status: 200, corpo: { arquivo: '', chaves: {} } }),
-    salvar: () => ({ status: 409, corpo: SO_COMENTARIO }),
+    salvar: () => ({ status: 409, corpo: SO_COMENTARIO() }),
     tokens: () => [],
-    token: () => SO_COMENTARIO,
+    token: SO_COMENTARIO,
     agente: op.agente,
     origens: op.origens,
-    estilo: () => SO_COMENTARIO,
+    estilo: SO_COMENTARIO,
     aoSubir,
-    portaOcupada: (p) => `A porta ${p} já está ocupada. Troque a \`porta\` no buril.config.mjs ou use 0.`,
+    portaOcupada: (p) => tx('A porta {0} já está ocupada. Troque a `porta` no buril.config.mjs ou use 0.', p),
   };
 }
