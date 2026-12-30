@@ -84,6 +84,7 @@ export const ARQUIVOS_CLIENTE = {
   '/__copy/editor.js': join(CLIENTE, 'barra.js'),
   '/__copy/editor.css': join(CLIENTE, 'barra.css'),
   '/__copy/painel.mjs': join(CLIENTE, 'painel.mjs'),
+  '/__copy/luz.mjs': join(CLIENTE, 'luz.mjs'),
   '/__copy/ponte-stega.js': join(CLIENTE, 'ponte-stega.js'),
   '/__copy/stega.mjs': caminhoStega(),
   '/__copy/freehand.mjs': esmDe('perfect-freehand', '../esm/index.mjs'),
