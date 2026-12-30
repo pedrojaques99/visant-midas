@@ -1,5 +1,7 @@
 # Buril
 
+[English](README.en.md)
+
 [![Buril: edita o teu site direto na página](docs/buril.png)](https://ui.visantlabs.com/buril)
 
 **[Testa na própria página, sem instalar nada](https://ui.visantlabs.com/buril)**
@@ -43,6 +45,10 @@ Ajuste de estilo é prévia até tu apertar **Aplicar**. Dá pra segurar um bot�
 
 **O painel.** Texto, cor (as do projeto primeiro, conta-gotas e opacidade), tamanho, margem e respiro dos quatro lados, cantos, borda, sombra e a organização dos itens de um bloco. Tudo muda na página enquanto tu arrasta.
 
+**O sistema do projeto.** Se o projeto já tem tokens, o painel lê todos: cor, tamanho de texto, espaço, cantos, altura de linha, espaço entre letras e sombra. Cada número mostra o nome do token que está usando. Clica no número e a lista do projeto abre do lado, com o valor de cada um. Também dá pra digitar o nome do token.
+
+Quando o valor não é de nenhum token, o painel mostra qual é o mais perto. Se tu usa um token, o que vai pro código é ele, e não o número solto. Funciona com variáveis CSS e com Tailwind 4.
+
 **Repetir nos parecidos.** Ajustou um título? O painel mostra quantos parecidos existem na página e repete o ajuste em todos.
 
 **Pedir pro agente.** Escreve o que tu quer mudar no elemento selecionado. O agente trabalha ali mesmo, conta o que fez e tu escolhe: ficou bom, desfazer ou pedir mais um ajuste.
@@ -53,9 +59,15 @@ Mais teclas: C comenta, R rabisca na tela, F abre os comentários, K lista todos
 
 ## O agente
 
-É o [Claude Code](https://claude.com/claude-code) instalado na tua máquina, com a tua conta. Ele só roda quando tu aperta o botão, e cada pedido gasta do teu plano.
+É o [Claude Code](https://claude.com/claude-code) ou o [Codex](https://developers.openai.com/codex/cli), o que estiver instalado na tua máquina, com a tua conta. Ele só roda quando tu aperta o botão, e cada pedido gasta do teu plano. Se tu tem os dois, aperta ⌘K e escolhe "Usar o Codex como agente".
 
-Ele lê e edita arquivos dentro da pasta do projeto. Não usa o terminal e não abre arquivos `.env`. Sem o Claude Code, o resto funciona igual, e os pedidos ficam guardados em `docs/COMENTARIOS-IA.md` pra outro agente ler.
+| | Claude Code | Codex |
+|---|---|---|
+| Edita os arquivos do projeto | Sim | Sim |
+| Usa o terminal | Não | Sim, no sandbox do próprio Codex |
+| Abre `.env` | Não, é bloqueado | O Buril pede pra não abrir, mas não tem como bloquear |
+
+Sem nenhum dos dois, o resto funciona igual, e os pedidos ficam guardados em `docs/COMENTARIOS-IA.md` pra outro agente ler.
 
 Pra desligar, põe `agente: false` nas `opcoes` da config.
 
@@ -79,6 +91,7 @@ Ele descobre como o projeto guarda os textos e escreve um `buril.config.mjs`.
 
 ## Bom saber
 
+- O editor fala português e inglês. Ele segue o idioma do computador, e tu troca pelo ⌘K.
 - O servidor só aceita conexão da própria máquina (127.0.0.1).
 - Ele grava arquivo, mas nunca faz commit. Confere no `git diff`.
 - Se o texto mudou no arquivo desde que a página abriu, ele avisa em vez de escrever por cima.

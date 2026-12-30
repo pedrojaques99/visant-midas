@@ -263,6 +263,8 @@ export default {
   /* ── painel ── */
   'em cima': 'top',
   'à direita': 'right',
+  'À direita': 'Right',
+  'À esquerda': 'Left',
   embaixo: 'bottom',
   'à esquerda': 'left',
   'Espaços do projeto': 'Project spacing',

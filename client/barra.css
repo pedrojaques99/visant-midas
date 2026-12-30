@@ -16,7 +16,8 @@
 
 /* O CSS do site não entra aqui: regra dele pra `section`, `p` ou `button` abria buraco no
    painel. Fica no topo de propósito: as regras do editor, abaixo, vencem no empate. */
-:is(.ce-barra, .ce-aplicar, .ce-props, .ce-pronto, .ce-comeco, .ce-obra, .ce-campo, .ce-nota, .ce-painel, .ce-fila, .ce-paleta, .ce-ajuda, .ce-regua-painel, .ce-popcor) :is(section, header, div, p, span, b, i, h3, ol, li, dl, dt, dd, label, button, input, textarea, select) {
+/* `:where` + `html body`: ganha das tags do site e perde pra qualquer classe da própria barra. */
+html body :where(.ce-barra, .ce-aplicar, .ce-props, .ce-pronto, .ce-comeco, .ce-obra, .ce-campo, .ce-nota, .ce-painel, .ce-fila, .ce-paleta, .ce-ajuda, .ce-regua-painel, .ce-popcor) :is(section, header, div, p, span, b, i, h3, ol, li, dl, dt, dd, label, button, input, textarea, select) {
   min-height: 0;
   max-width: none;
   margin: 0;

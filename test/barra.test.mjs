@@ -501,3 +501,24 @@ caso('token: Esc fecha a lista e mantém a seleção; sombra entra pela lista', 
   await p.selectOption('.ce-props select[data-prop="box-shadow"]', 'var(--shadow-1)');
   assert.match(await p.evaluate(() => getComputedStyle(document.querySelector('[data-copy="hero.titulo"]')).boxShadow), /8px 24px/);
 });
+
+caso('⌘K abre no centro, troca o idioma e guarda a escolha', async (p) => {
+  const fixo = process.env.BURIL_IDIOMA;
+  delete process.env.BURIL_IDIOMA;
+  try {
+    await p.request.post(new URL('/__copy/idioma', p.url()).href, { data: { idioma: 'pt' }, headers: { origin: new URL(p.url()).origin } });
+    await p.reload();
+    await p.waitForSelector('.ce-barra');
+    await p.keyboard.press('Control+k');
+    const caixa = await p.locator('.ce-paleta-caixa').boundingBox();
+    const { width } = p.viewportSize();
+    assert.ok(Math.abs(caixa.x * 2 + caixa.width - width) < 24, 'fora do centro: ' + caixa.x);
+    await p.keyboard.type('english');
+    await Promise.all([p.waitForEvent('load'), p.keyboard.press('Enter')]);
+    await p.waitForSelector('.ce-barra');
+    assert.equal(await p.getAttribute('.ce-toggle', 'aria-label'), 'Pause editing');
+    assert.equal(JSON.parse(readFileSync(process.env.BURIL_PREFERENCIAS, 'utf8')).idioma, 'en');
+  } finally {
+    process.env.BURIL_IDIOMA = fixo;
+  }
+});

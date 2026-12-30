@@ -670,7 +670,7 @@ export function criarPainel(api) {
       ),
       grade(
         !inline &&
-          escolha({ props: ['text-align'], nome: tx('Alinhamento'), opcoes: [['left', 'À esquerda', 'esquerda'], ['center', tx('No centro'), 'centro'], ['right', 'À direita', 'direita']], atual: (c) => ({ start: 'left', end: 'right' })[c.textAlign] || c.textAlign, escolher: (v) => [['text-align', v]] }),
+          escolha({ props: ['text-align'], nome: tx('Alinhamento'), opcoes: [['left', tx('À esquerda'), 'esquerda'], ['center', tx('No centro'), 'centro'], ['right', tx('À direita'), 'direita']], atual: (c) => ({ start: 'left', end: 'right' })[c.textAlign] || c.textAlign, escolher: (v) => [['text-align', v]] }),
         escolha({ props: ['text-transform'], nome: tx('Maiúsculas'), livre: 'none', opcoes: [['uppercase', tx('Tudo em maiúscula'), 'AA'], ['capitalize', tx('Primeira letra maiúscula'), 'Aa'], ['lowercase', tx('Tudo em minúscula'), 'aa']], atual: (c) => c.textTransform, escolher: (v) => [['text-transform', v]] })
       ),
     ]);

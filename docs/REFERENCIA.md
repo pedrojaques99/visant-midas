@@ -146,6 +146,41 @@ o `tokens.map.json` junto). Estilo num app React vira pedido em `docs/COMENTARIO
 regra CSS; no HTML estático grava na folha do site (`css` do html-json). Com o agente ligado, o
 "Aplicar" manda pra ele, com os valores exatos, o que o servidor não sabe gravar sozinho.
 
+### Os tokens dentro do painel
+
+O painel junta os tokens que o servidor lista com os que a própria página declara em `:root` e mede
+cada um no navegador, então `clamp()`, `rem` e `calc()` viram o número que está na tela. O nome diz o
+tipo (`--text-*`, `--space-*`, `--radius-*`, `--shadow-*`, `--leading-*`, `--tracking-*`, e os nomes em
+português). No Tailwind 4, os passos de `--spacing` também entram na lista. Quem grava é o mesmo
+caminho do estilo: na folha sai `var(--token)`, e num app React o pedido leva a classe certa
+(`text-lg`, `p-4`, `rounded-md`).
+
+## O agente
+
+`agente` nas `opcoes` da config:
+
+| Valor | Faz |
+|---|---|
+| ausente | Usa o Claude Code. Sem ele, o Codex |
+| `false` | Desliga |
+| `{ qual: 'codex' }` | Fixa um deles pra todo mundo do projeto (`'claude'` ou `'codex'`) |
+| `{ qual, comando: ['caminho', ...] }` | Outro executável no lugar do padrão |
+
+A escolha feita no ⌘K vale pra pessoa, em todos os projetos, e fica em `~/.buril.json`.
+
+O Claude Code avisa cada edição antes de gravar, então o Buril sabe exatamente o que é dele. O Codex
+só avisa depois, por isso o Buril guarda uma cópia dos arquivos de texto do projeto antes de começar e
+compara no fim. O que tu grava pelo editor no meio do pedido não entra na conta, e desfazer não mexe
+nisso. O que tu mudar por fora, em outro programa, enquanto o Codex trabalha, conta como dele.
+
+O Codex roda com `codex exec --sandbox workspace-write`: escreve só na pasta do projeto, mas lê o resto.
+
+## Idioma
+
+Português e inglês. Quem manda, nesta ordem: a variável `BURIL_IDIOMA` (`pt` ou `en`), a escolha feita
+no ⌘K (`~/.buril.json`) e o idioma do computador. Os textos em inglês ficam em `idiomas/en.mjs`, com a
+frase em português de chave. O arquivo `docs/COMENTARIOS-IA.md` e o `buril migrar` continuam em português.
+
 ## Ao vivo (`/__copy/ao-vivo`)
 
 Uma conexão SSE por aba visível, no lugar das perguntas de 5 em 5 segundos. Eventos: `agente`
@@ -166,6 +201,9 @@ O padrão é `lint/copy-lint.mjs`, cópia congelada do copy-lint da skill visant
 bin/buril.mjs        lê a config (ou detecta e escreve), escolhe o adapter, sobe o servidor
 server/nucleo.mjs        http 127.0.0.1, tranca por repo, guarda de escrita cega,
                          fila docs/COMENTARIOS-IA.md, parse do copy-lint, arquivos do cliente
+server/agente.mjs        Claude Code e Codex: fila, passos, desfazer
+server/idioma.mjs        `tx()`, a escolha do idioma (textos em idiomas/en.mjs)
+server/preferencias.mjs  ~/.buril.json, o que é da pessoa e não do projeto
 server/detectar.mjs      a detecção e o texto da config sugerida
 client/barra.js|css      a barra (servida em /__copy/editor.js|css)
 client/painel.mjs        o painel de propriedades (carregado pela barra)

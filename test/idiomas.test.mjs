@@ -11,9 +11,11 @@ const arquivos = ['client', 'server', 'writers', 'adapters', 'bin'].flatMap((p) 
 
 const chaves = new Map();
 const dinamicas = [];
+const soltas = []; // texto com acento na tela, fora do tx()
 for (const a of arquivos) {
   const sf = ts.createSourceFile(a, readFileSync(new URL(a, RAIZ), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
   const anda = (n) => {
+    if (a.startsWith('client/') && !/ditado|ponte/.test(a) && (ts.isStringLiteralLike(n) || ts.isTemplateHead(n) || ts.isTemplateMiddleOrTemplateTail(n)) && /[À-ÖØ-öø-ÿ]/.test(n.text) && !(ts.isCallExpression(n.parent) && n.parent.expression.getText() === 'tx')) soltas.push(`${a}: ${n.text}`);
     if (ts.isCallExpression(n) && n.expression.getText() === 'tx') {
       const s = n.arguments[0];
       if (ts.isStringLiteralLike(s)) chaves.set(s.text, a);
@@ -28,6 +30,7 @@ const valores = (s) => [...new Set(s.match(/\{\d\}/g) || [])].sort().join();
 test('toda frase do código tem inglês, e o dicionário não guarda sobra', () => {
   assert.ok(chaves.size > 400);
   assert.deepEqual(dinamicas, []);
+  assert.deepEqual(soltas, []);
   assert.deepEqual([...chaves].filter(([k]) => !Object.hasOwn(en, k)).map(([k, a]) => `${a}: ${k}`), []);
   assert.deepEqual(Object.keys(en).filter((k) => !chaves.has(k)), []);
 });
