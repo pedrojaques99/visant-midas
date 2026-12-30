@@ -34,7 +34,7 @@
  * SEMPRE vira pedido na fila docs/COMENTARIOS-IA.md, nunca regra CSS: o
  * `data-copy` só existe com o editor ligado (o porquê inteiro está no writer).
  *
- * O QUE É DO REPO (vem do buril.config.mjs, ou da detecção)
+ * O QUE É DO REPO (vem do midas.config.mjs, ou da detecção)
  *
  *   formato          'rota' | 'locale'                ('rota')
  *   pasta            onde moram os JSON                ('copy')
@@ -198,7 +198,7 @@ export function criar(root, op = {}) {
   const CSS = T.css ? join(root, T.css) : null;
   const AVISO =
     op.avisoEstilo ||
-    tx('token ainda não grava neste repo (falta `tokens.css` na buril.config.mjs). Deixa um comentário (Alt+clique).');
+    tx('token ainda não grava neste repo (falta `tokens.css` na midas.config.mjs). Deixa um comentário (Alt+clique).');
   const dica = op.dicaComentarios ?? tx('Texto muda no {0}/*.json, nunca no .tsx.', PASTA);
 
   /* Em que página a barra lista o pedido de estilo: onde ela lista os
@@ -239,7 +239,7 @@ export function criar(root, op = {}) {
   function aoSubir(p, sair) {
     const parar = op.dev === false ? () => {} : subirNextDev(root, { porta: p, portaDev, sair, argsDev: op.argsDev });
     console.log('');
-    console.log(tx('  Buril no ar: http://localhost:{0}{1}', portaDev, op.rotaInicial || RAIZ));
+    console.log(tx('  Visant Midas no ar: http://localhost:{0}{1}', portaDev, op.rotaInicial || RAIZ));
     if (FORMATO === 'rota') console.log(tx('  Só as rotas que já têm {0}/<rota>.json ficam editáveis.', PASTA));
     else console.log(tx('  A copy mora em {0}/<idioma>.json; o idioma é o da URL.', PASTA));
     console.log(

@@ -1,7 +1,7 @@
 /* Token e estilo do editor: o que a barra manda pelos endpoints
  * /__copy/tokens, /__copy/token e /__copy/estilo, gravado num repo qualquer.
  *
- * Nasceu no Club (branch `editor-tokens`, scripts/buril/tokens-estilo.mjs)
+ * Nasceu no Club (branch `editor-tokens`, scripts/visant-midas/tokens-estilo.mjs)
  * e virou genérico: o que era do Club (o tokens.map.json com espelha, diverge e
  * soDoClub) saiu daqui e entra pelos GANCHOS da config do repo. Aqui mora só o
  * que vale pra qualquer folha com `@theme {` ou `:root {` de topo.

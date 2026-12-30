@@ -45,8 +45,8 @@ test('a tradução leva os mesmos valores, e não sobrou português nela', () =>
 test('tx: troca os valores nos dois idiomas, e o contexto não aparece', () => {
   assert.equal(tx('Linha||texto'), 'Linha');
   assert.equal(tx('Largura {0}px', 12), 'Largura 12px');
-  process.env.BURIL_IDIOMA = 'en';
+  process.env.MIDAS_IDIOMA = 'en';
   assert.equal(tx('Linha||texto'), 'Line height');
   assert.equal(tx('Largura {0}px', 12), 'Width 12px');
-  process.env.BURIL_IDIOMA = 'pt';
+  process.env.MIDAS_IDIOMA = 'pt';
 });

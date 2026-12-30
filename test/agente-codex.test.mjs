@@ -14,7 +14,7 @@ const css = () => readFileSync(join(root, 'styles.css'), 'utf8');
 const CSS = '.titulo {\n  color: red;\n}\n.rodape {\n  margin: 0;\n}\n';
 
 before(() => {
-  root = mkdtempSync(join(tmpdir(), 'buril-codex-'));
+  root = mkdtempSync(join(tmpdir(), 'midas-codex-'));
   writeFileSync(
     join(root, 'codex-falso.mjs'),
     `import { readFileSync, writeFileSync } from 'node:fs';

@@ -1,4 +1,4 @@
-/* A cara do `buril migrar` no terminal: lê as flags, chama o migrar e
+/* A cara do `visant-midas migrar` no terminal: lê as flags, chama o migrar e
  * imprime o resumo. Separado do migrar/index.mjs pra o teste chamar a função
  * sem passar por process.exit. */
 import { migrar } from './index.mjs';
@@ -21,7 +21,7 @@ export async function executar(root, args) {
   console.log('');
   if (r.resumo) {
     const s = r.resumo;
-    console.log(`  buril migrar${dry ? ' --dry (nada gravado)' : ''}: ${s.modo}, ${seg}s`);
+    console.log(`  visant-midas migrar${dry ? ' --dry (nada gravado)' : ''}: ${s.modo}, ${seg}s`);
     console.log(`    ${s.migrados} textos migrados em ${s.arquivos} arquivos (${s.chavesNovas} chaves novas, ${s.reusos} reaproveitadas)`);
     if (s.arquivoPadrao)
       console.log(`    ${s.chavesNoLocale} chaves entram em ${s.arquivoPadrao}; ${s.outros.join(', ') || 'nenhum outro idioma'} com o mesmo texto: ${s.traduzir} pra traduzir${Object.entries(s.traduzirPor || {}).map(([d, n]) => ` (${d}: ${n})`).join('')}`);

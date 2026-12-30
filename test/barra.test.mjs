@@ -42,7 +42,7 @@ before(async () => {
     semChrome = true;
     return;
   }
-  root = mkdtempSync(join(tmpdir(), 'buril-barra-'));
+  root = mkdtempSync(join(tmpdir(), 'midas-barra-'));
   mkdirSync(join(root, 'docs'));
   writeFileSync(join(root, 'index.html'), PAGINA);
   writeFileSync(join(root, 'outra.html'), PAGINA);
@@ -503,8 +503,8 @@ caso('token: Esc fecha a lista e mantém a seleção; sombra entra pela lista', 
 });
 
 caso('⌘K abre no centro, troca o idioma e guarda a escolha', async (p) => {
-  const fixo = process.env.BURIL_IDIOMA;
-  delete process.env.BURIL_IDIOMA;
+  const fixo = process.env.MIDAS_IDIOMA;
+  delete process.env.MIDAS_IDIOMA;
   try {
     await p.request.post(new URL('/__copy/idioma', p.url()).href, { data: { idioma: 'pt' }, headers: { origin: new URL(p.url()).origin } });
     await p.reload();
@@ -517,8 +517,8 @@ caso('⌘K abre no centro, troca o idioma e guarda a escolha', async (p) => {
     await Promise.all([p.waitForEvent('load'), p.keyboard.press('Enter')]);
     await p.waitForSelector('.ce-barra');
     assert.equal(await p.getAttribute('.ce-toggle', 'aria-label'), 'Pause editing');
-    assert.equal(JSON.parse(readFileSync(process.env.BURIL_PREFERENCIAS, 'utf8')).idioma, 'en');
+    assert.equal(JSON.parse(readFileSync(process.env.MIDAS_PREFERENCIAS, 'utf8')).idioma, 'en');
   } finally {
-    process.env.BURIL_IDIOMA = fixo;
+    process.env.MIDAS_IDIOMA = fixo;
   }
 });

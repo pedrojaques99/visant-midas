@@ -1,4 +1,4 @@
-/* `buril ligar`: num repo com i18n próprio, escreve o trecho que esconde a
+/* `visant-midas ligar`: num repo com i18n próprio, escreve o trecho que esconde a
  * chave no texto (server/marcar.mjs, TRECHO_TS) e diz o que falta ligar à mão.
  *
  * Escreve UM arquivo, novo, e nada mais. O provider, o next.config e o layout
@@ -12,7 +12,7 @@ import { TRECHO_TS } from './marcar.mjs';
 
 export function ligar(root, destino) {
   const base = existsSync(join(root, 'src')) && !existsSync(join(root, 'lib')) ? 'src/lib' : 'lib';
-  const rel = destino || `${base}/buril-marcar.ts`;
+  const rel = destino || `${base}/midas-marcar.ts`;
   const abs = join(root, rel);
   const linhas = [];
   if (existsSync(abs) && readFileSync(abs, 'utf8') !== TRECHO_TS) {
@@ -43,7 +43,7 @@ export function ligar(root, destino) {
     tx('  4. next.config: rewrite /__copy/:caminho* → http://127.0.0.1:${COPY_EDIT_PORTA}/__copy/:caminho* só com COPY_EDIT=1,'),
     tx('     e frame-ancestors \'self\' / X-Frame-Options SAMEORIGIN só em dev + COPY_EDIT=1 (a régua de 375px é um iframe).'),
     tx('  5. middleware: deixe /__copy passar antes de redirect ou sessão.'),
-    '  Depois: `buril --detectar` confere, e `npm run copy:edit` sobe.'
+    '  Depois: `visant-midas --detectar` confere, e `npm run copy:edit` sobe.'
   );
   return { ok: true, arquivo: rel, texto: linhas.join('\n') };
 }

@@ -41,7 +41,7 @@ const texto = readFileSync(fonte, 'utf8');
 const shebang = texto.startsWith('#!') ? texto.slice(0, texto.indexOf('\n') + 1) : '';
 const cabeca =
   `/* CÓPIA CONGELADA de visant-skills/visant-copy/scripts/copy-lint.mjs (skill visant-copy),\n` +
-  ` * feita por \`npm run vendor:lint\` no buril. É o lint padrão do editor\n` +
+  ` * feita por \`npm run vendor:lint\` no visant-midas. É o lint padrão do editor\n` +
   ` * quando a config do repo não aponta outro. A verdade mora na skill: não edite aqui. */\n`;
 mkdirSync(dirname(DESTINO), { recursive: true });
 writeFileSync(DESTINO, shebang + cabeca + texto.slice(shebang.length).replace(/\r\n/g, '\n'));

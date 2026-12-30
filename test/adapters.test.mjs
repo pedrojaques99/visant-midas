@@ -10,7 +10,7 @@ import { criarServidor } from '../server/nucleo.mjs';
 import { criar as htmlJson } from '../adapters/html-json.mjs';
 import { criar as nextIntl } from '../adapters/next-intl.mjs';
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'buril-repo-'));
+const tmp = () => mkdtempSync(join(tmpdir(), 'midas-repo-'));
 
 /* Um lint de mentira com a mesma saída do copy-lint da skill: acusa travessão. */
 const LINT = `import { readFileSync } from 'node:fs';

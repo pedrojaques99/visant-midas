@@ -70,7 +70,7 @@ const aoGravar = ({ nome, origem: o, antes, depois }) => {
 const ctx = (checar = ok) => ({ root: dir, css, origem, aoGravar, checar });
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'buril-tokens-'));
+  dir = mkdtempSync(join(tmpdir(), 'midas-tokens-'));
   css = join(dir, 'globals.css');
   mapa = join(dir, 'tokens.map.json');
   fila = join(dir, 'docs', 'COMENTARIOS-IA.md');

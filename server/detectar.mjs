@@ -1,4 +1,4 @@
-/* Detecção: `buril` num repo SEM buril.config.mjs descobre sozinho
+/* Detecção: `visant-midas` num repo SEM midas.config.mjs descobre sozinho
  * qual adapter usar e com quais opções, e escreve a config que achou.
  *
  * Ordem, a primeira que casar ganha:
@@ -13,7 +13,7 @@
  *      E um provider que importa eles (o board) → i18n-objeto, com o acessor
  *      que os componentes usam (pro migrar)
  *   4. HTML estático com `data-copy` + copy*.json na raiz (visantismo).
- *   5. Nada disso → não sobe: oferece o `buril migrar` (fase 3).
+ *   5. Nada disso → não sobe: oferece o `visant-midas migrar` (fase 3).
  *
  * POR QUE ESCREVER A CONFIG em vez de detectar toda vez: um editor que GRAVA
  * arquivo não pode mudar de ideia entre uma subida e outra porque alguém criou
@@ -442,7 +442,7 @@ function i18next(root, pkg) {
   notas.push(tx('acessor do migrar: `const { t } = useTranslation({0})` + `t(\'chave\')`.', ns ? `'${ns}'` : ''));
   const fonteTxt = fontes(root).map(lerTexto).join('\n');
   if (!/marcarLocales|marcarMensagens/.test(fonteTxt)) {
-    notas.push(tx('ATENÇÃO: os `resources` ainda não passam pelo `marcarLocales` (stega com o editor ligado). Rode `buril ligar`. Se as traduções chegam por http-backend, não há onde marcar: a barra só edita pelo painel de chaves.'));
+    notas.push(tx('ATENÇÃO: os `resources` ainda não passam pelo `marcarLocales` (stega com o editor ligado). Rode `visant-midas ligar`. Se as traduções chegam por http-backend, não há onde marcar: a barra só edita pelo painel de chaves.'));
   }
   comumAoObjeto(root, pkg, opcoes, notas);
   return { adapter: 'i18n-objeto', opcoes, notas };
@@ -473,7 +473,7 @@ function objetoProprio(root, pkg) {
     notas.push(tx('ATENÇÃO: não deu pra saber com segurança como os componentes leem a copy. Antes do `migrar`, escreva `acessor: { hook, de, campo, forma }` nesta config.'));
   }
   if (!/marcarLocales|marcarMensagens/.test(provider.texto)) {
-    notas.push(tx('ATENÇÃO: {0} ainda não passa as mensagens pelo `marcarLocales` (stega com o editor ligado). Sem isso a barra não acha o texto: rode `buril ligar`.', rel(root, provider.arquivo)));
+    notas.push(tx('ATENÇÃO: {0} ainda não passa as mensagens pelo `marcarLocales` (stega com o editor ligado). Sem isso a barra não acha o texto: rode `visant-midas ligar`.', rel(root, provider.arquivo)));
   }
   comumAoObjeto(root, pkg, opcoes, notas);
   return { adapter: 'i18n-objeto', opcoes, notas };
@@ -483,9 +483,9 @@ function objetoProprio(root, pkg) {
 
 export const MIGRAR =
   tx('Não reconheci onde mora a copy deste repo (nem next-intl, nem HTML com data-copy + copy*.json).\n') +
-  tx('    Num app Next, `buril migrar --dry` mostra a migração do texto do JSX pra next-intl\n') +
-  tx('    + copy/<rota>.json, e `buril migrar` faz. Fora disso, escreva um\n') +
-  tx('    buril.config.mjs à mão (ver o README do pacote).\n') +
+  tx('    Num app Next, `visant-midas migrar --dry` mostra a migração do texto do JSX pra next-intl\n') +
+  tx('    + copy/<rota>.json, e `visant-midas migrar` faz. Fora disso, escreva um\n') +
+  tx('    midas.config.mjs à mão (ver o README do pacote).\n') +
   tx('    Só quer comentar e rabiscar em cima do app (sem editar texto)? Use\n') +
   tx('    export default { adapter: \'so-comentario\', opcoes: { alvo: \'http://127.0.0.1:<porta do app>\' } }');
 
@@ -496,12 +496,11 @@ export function detectar(root) {
   return { adapter: null, motivo: MIGRAR };
 }
 
-/* `copy-edit.config.mjs` é o nome antigo (até 29/12/2026). Quem já tem o arquivo
-   segue usando; repo novo ganha `buril.config.mjs`. */
+/* `buril.config.mjs` e `copy-edit.config.mjs` são nomes antigos (até 30/12/2026). Quem já tem
+   o arquivo segue usando; repo novo ganha `midas.config.mjs`. */
 export function caminhoConfig(root) {
-  const novo = join(root, 'buril.config.mjs');
-  const antigo = join(root, 'copy-edit.config.mjs');
-  return !existsSync(novo) && existsSync(antigo) ? antigo : novo;
+  const nomes = ['midas.config.mjs', 'buril.config.mjs', 'copy-edit.config.mjs'].map((n) => join(root, n));
+  return nomes.find((n) => existsSync(n)) || nomes[0];
 }
 
 /* A config sugerida, comentada e comitável. As chaves saem sem aspas pra
@@ -513,5 +512,5 @@ export function textoConfig(achado, data = new Date().toISOString().slice(0, 10)
   );
   /* `*` + `/` numa nota fecharia este comentário e quebraria a config inteira. */
   const notas = achado.notas.map((n) => ` *   · ${n.replaceAll('*/', '* /')}`).join('\n');
-  return tx('/* Config do editor local de copy (`npm run copy:edit`, pacote buril).\n *\n * Escrita pela detecção automática em {0}. O que ela achou:\n{1}\n *\n * Comite este arquivo: com ele no repo a próxima subida lê daqui e não adivinha\n * de novo. Se a detecção errou, corrija à mão; as opções de cada adapter estão\n * no cabeçalho de adapters/<adapter>.mjs no pacote.\n */\nexport default {2}\n', data, notas, corpo);
+  return tx('/* Config do editor local de copy (`npm run copy:edit`, pacote visant-midas).\n *\n * Escrita pela detecção automática em {0}. O que ela achou:\n{1}\n *\n * Comite este arquivo: com ele no repo a próxima subida lê daqui e não adivinha\n * de novo. Se a detecção errou, corrija à mão; as opções de cada adapter estão\n * no cabeçalho de adapters/<adapter>.mjs no pacote.\n */\nexport default {2}\n', data, notas, corpo);
 }

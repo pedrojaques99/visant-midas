@@ -1,5 +1,5 @@
 /* Editor inline de copy — cliente. Servido em /__copy/editor.js pelo servidor
- * do buril (server/nucleo.mjs), e só por ele.
+ * do visant-midas (server/nucleo.mjs), e só por ele.
  *
  * O contrato: NADA aqui escreve no DOM final do site. O que este arquivo faz é
  * abrir o nó pra edição, mandar o valor pro servidor e mostrar o que o
@@ -9,7 +9,7 @@
 (() => {
   /* O texto do editor é escrito em português no código; em inglês o servidor manda o dicionário
      (idiomas/en.mjs) na frente deste arquivo. O que vem depois de `||` é só contexto. */
-  const TEXTOS = (window.__buril || {}).textos || {};
+  const TEXTOS = (window.__midas || {}).textos || {};
   const tx = (s, ...v) => (TEXTOS[s] ?? s.replace(/\|\|.*$/, '')).replace(/\{(\d)\}/g, (m, i) => (i in v ? v[i] : m));
 
   /* Muda quando o app troca de rota sem recarregar (ver `sincronizarPagina`). */
@@ -147,14 +147,14 @@
   /* ── barra v2 (PLAN-BARRA-V2.md): pílula vertical de ícones, cada botão com tooltip e a
      tecla dele. As classes antigas (.ce-toggle, .ce-chaves, .ce-regua, .ce-desfazer, .ce-n)
      continuam: o resto do arquivo pendura a lógica nelas. */
-  /* A ponta do buril. A marca só aparece onde não atrapalha: primeiros passos e atalhos. */
-  const MARCA = '<span class="ce-marca"><svg viewBox="0 0 34 52" width="9" height="14" aria-hidden="true"><path d="M17 0 34 26 17 52 0 26Z" fill="#52ddeb"/><path d="M17 0 34 26 17 52Z" fill="#1f8f9c"/></svg>Buril</span>';
+  /* O M que é coroa, metade já tocada. A marca só aparece onde não atrapalha: primeiros passos e atalhos. */
+  const MARCA = '<span class="ce-marca"><svg viewBox="0 0 56 48" width="14" height="12" aria-hidden="true"><path d="M0 0 28 24V48H0Z" fill="#f5f5f5"/><path d="M56 0 28 24V48H56Z" fill="#52ddeb"/></svg>Visant Midas</span>';
   const botao = (cls, icone, rotulo, tecla, extra = '') =>
     `<button type="button" class="ce-bt ${cls}" data-dica="${rotulo}" data-tecla="${tecla}" aria-label="${rotulo}" aria-keyshortcuts="${tecla}" ${extra}>${ICONES[icone] || ''}</button>`;
   const barra = document.createElement('div');
   barra.className = 'ce-barra';
   barra.setAttribute('role', 'toolbar');
-  barra.setAttribute('aria-label', 'Buril');
+  barra.setAttribute('aria-label', 'Visant Midas');
   barra.innerHTML =
     '<div class="ce-grupo">' +
     botao('ce-toggle', 'pausar', tx('Pausar edição'), 'E', 'aria-pressed="false"') +
@@ -3120,7 +3120,7 @@
       out.push({ tipo: tx('ação'), rotulo, busca: rotulo + ' ' + busca, fazer: () => postar(url, corpo).then((r) => (r.erro ? diz(r.erro, 'erro') : /idioma/.test(url) ? location.reload() : diz(rotulo))) });
     for (const a of agente.outros || []) acao(tx('Usar o {0} como agente', a.nome), 'agente agent', '/__copy/agente/trocar', { qual: a.qual });
     /* Página de demonstração tem um idioma só. */
-    const { fixo, idioma } = window.__buril || {};
+    const { fixo, idioma } = window.__midas || {};
     if (fixo);
     else if (idioma === 'en') acao(tx('Editor em português'), 'idioma language', '/__copy/idioma', { idioma: 'pt' });
     else acao(tx('Editor in English'), 'idioma language', '/__copy/idioma', { idioma: 'en' });

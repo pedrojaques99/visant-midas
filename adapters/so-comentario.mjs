@@ -16,7 +16,7 @@
  * Texto, token e estilo respondem "modo só comentário"; a barra, avisada pelo modo, nem
  * mostra esses botões.
  *
- * O QUE É DO REPO (buril.config.mjs)
+ * O QUE É DO REPO (midas.config.mjs)
  *
  *   alvo     endereço do app                 ('http://127.0.0.1:4317')
  *   porta    porta deste servidor            (0 = uma livre)
@@ -75,7 +75,7 @@ export function criar(root, op = {}) {
       );
       sai.on('error', () => {
         res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' });
-        res.end(tx('buril: o app não respondeu em {0}. Ele está de pé?', alvo.origin));
+        res.end(tx('visant-midas: o app não respondeu em {0}. Ele está de pé?', alvo.origin));
         pronto(true);
       });
       req.pipe(sai);
@@ -142,6 +142,6 @@ export function criar(root, op = {}) {
     origens: op.origens,
     estilo: SO_COMENTARIO,
     aoSubir,
-    portaOcupada: (p) => tx('A porta {0} já está ocupada. Troque a `porta` no buril.config.mjs ou use 0.', p),
+    portaOcupada: (p) => tx('A porta {0} já está ocupada. Troque a `porta` no midas.config.mjs ou use 0.', p),
   };
 }

@@ -1,10 +1,10 @@
-# Buril
+# Visant Midas
 
 [Português](README.md)
 
-[![Buril: edit your site right on the page](docs/buril.png)](https://ui.visantlabs.com/buril)
+[![Visant Midas: edit your site right on the page](docs/visant-midas.png)](https://ui.visantlabs.com/midas)
 
-**[Try it on its own page, nothing to install](https://ui.visantlabs.com/buril)**
+**[Try it on its own page, nothing to install](https://ui.visantlabs.com/midas)**
 
 Edit your site the way you work in Figma, right on the page. Adjust by hand what you already know, and ask the agent for the rest.
 
@@ -17,8 +17,8 @@ It runs only on your computer, while you develop. None of it ships with your pub
 You need Node 20 or newer.
 
 ```
-git clone https://github.com/pedrojaques99/buril
-cd buril
+git clone https://github.com/pedrojaques99/visant-midas
+cd visant-midas
 npm install
 npm run exemplo
 ```
@@ -65,7 +65,7 @@ It is [Claude Code](https://claude.com/claude-code) or [Codex](https://developer
 |---|---|---|
 | Edits your project's files | Yes | Yes |
 | Uses the terminal | No | Yes, inside Codex's own sandbox |
-| Opens `.env` | No, it is blocked | Buril asks it not to, but can't block it |
+| Opens `.env` | No, it is blocked | Visant Midas asks it not to, but can't block it |
 
 With neither installed, everything else works the same, and your requests are saved to `docs/COMENTARIOS-IA.md` for another agent to read.
 
@@ -76,17 +76,17 @@ To turn it off, set `agente: false` in the config's `opcoes`.
 At the root of your project:
 
 ```
-npx github:pedrojaques99/buril
+npx github:pedrojaques99/visant-midas
 ```
 
-It finds out how your project stores its texts and writes a `buril.config.mjs`.
+It finds out how your project stores its texts and writes a `midas.config.mjs`.
 
 | Your project | Does it work? |
 |---|---|
 | Next.js with next-intl | Yes, with [three changes in the app](docs/REFERENCIA.md#ligar-num-app-next-intl) |
-| i18next or your own language files | Yes, with `buril ligar` |
+| i18next or your own language files | Yes, with `visant-midas ligar` |
 | HTML with `data-copy` and a `copy.json` | Yes |
-| Next.js with the text written in the code | Run `buril migrar --dry` first. It shows the change without writing anything |
+| Next.js with the text written in the code | Run `visant-midas migrar --dry` first. It shows the change without writing anything |
 | Any other app | Comments and drawing only |
 
 ## Good to know
@@ -101,6 +101,6 @@ Configuration, migration and the details of each format are in [docs/REFERENCIA.
 
 ## The name
 
-A buril, or burin in English, is the steel point an engraver pushes through metal to open a drawing. Portuguese got a verb from it, "burilar": to work something over until it is right. AI hands you a site fast, and it looks a lot like everyone else's. What makes it yours is the work you do after that.
+In the story, everything King Midas touches turns to gold. AI hands you a site fast, and it looks a lot like everyone else's. The part you touch is the part that becomes yours.
 
 Made by [Visant](https://visant.co). MIT license.

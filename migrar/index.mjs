@@ -1,11 +1,11 @@
-/* `buril migrar`: transforma um app Next (App Router) com texto escrito no
+/* `visant-midas migrar`: transforma um app Next (App Router) com texto escrito no
  * JSX num app next-intl com a copy em JSON, do jeito que os 8 agentes fizeram
  * à mão no Club em 07/10/2026.
  *
  *   1. infra: se o repo não tem next-intl, monta a do Club (migrar/infra.mjs)
  *      e instala next-intl + @vercel/stega NO REPO (são dependências do site);
  *   2. codemod: varre app/** e components/** (.tsx) (migrar/codemod.mjs);
- *   3. o que não é óbvio vai pra buril-migrar.md com arquivo:linha;
+ *   3. o que não é óbvio vai pra midas-migrar.md com arquivo:linha;
  *   4. checa tipo EM MEMÓRIA antes de gravar: arquivo que ficaria com erro
  *      novo volta pro original e vai pra revisão (melhor migrar 95% que zero);
  *   5. grava, roda os portões do repo (tsc, eslint nos arquivos mexidos,
@@ -115,7 +115,7 @@ export async function migrar(root, opcoes = {}) {
   } else if (deps.i18next || deps['react-i18next'] || deps['next-i18next']) {
     /* Repo com i18n que a detecção não entendeu: montar next-intl por cima
        duplicaria a fonte da copy. Melhor parar e pedir a config. */
-    return { ok: false, erro: `o repo já tem i18n (i18next), mas: ${achado.motivo || 'a detecção não fechou'}. Escreva buril.config.mjs com adapter 'i18n-objeto' (locales, localePadrao, acessor).` };
+    return { ok: false, erro: `o repo já tem i18n (i18next), mas: ${achado.motivo || 'a detecção não fechou'}. Escreva midas.config.mjs com adapter 'i18n-objeto' (locales, localePadrao, acessor).` };
   } else {
     setup = true;
     formato = 'rota';
@@ -473,15 +473,15 @@ export async function migrar(root, opcoes = {}) {
 
   /* ── seco: diff e revisão numa pasta temporária ──────────────────────── */
   if (dry) {
-    const dir = mkdtempSync(join(tmpdir(), 'buril-migrar-'));
+    const dir = mkdtempSync(join(tmpdir(), 'midas-migrar-'));
     let patch = '';
     for (const [rel, novo] of saidas) {
       const antigo = ler(join(root, rel)) ?? '';
       patch += createTwoFilesPatch('a/' + rel, 'b/' + rel, antigo.replace(/\r\n/g, '\n'), novo.replace(/\r\n/g, '\n'), '', '', { context: 2 });
     }
     writeFileSync(join(dir, 'migrar.diff'), patch);
-    writeFileSync(join(dir, 'buril-migrar.md'), md);
-    return { ok: true, dry: true, resumo, diff: join(dir, 'migrar.diff'), revisaoArq: join(dir, 'buril-migrar.md'), patch, saidas };
+    writeFileSync(join(dir, 'midas-migrar.md'), md);
+    return { ok: true, dry: true, resumo, diff: join(dir, 'migrar.diff'), revisaoArq: join(dir, 'midas-migrar.md'), patch, saidas };
   }
 
   if (r.infra?.erros.length) {
@@ -523,12 +523,12 @@ export async function migrar(root, opcoes = {}) {
     restaurar(root, snapshot);
     let jaReprovava = false;
     if (reprovou.nome.startsWith('tsc')) jaReprovava = !rodarCmd(root, opcoes.tsc || ['npx', '--no-install', 'tsc', '--noEmit']).ok;
-    const dir = mkdtempSync(join(tmpdir(), 'buril-migrar-'));
-    writeFileSync(join(dir, 'buril-migrar.md'), md);
-    return { ok: false, desfeito: true, erro: `${reprovou.nome} reprovou; desfiz tudo, o repo voltou como estava.${jaReprovava ? ' (o tsc JÁ reprovava antes da migração: conserte isso primeiro)' : ''}`, portoes, resumo, revisaoArq: join(dir, 'buril-migrar.md') };
+    const dir = mkdtempSync(join(tmpdir(), 'midas-migrar-'));
+    writeFileSync(join(dir, 'midas-migrar.md'), md);
+    return { ok: false, desfeito: true, erro: `${reprovou.nome} reprovou; desfiz tudo, o repo voltou como estava.${jaReprovava ? ' (o tsc JÁ reprovava antes da migração: conserte isso primeiro)' : ''}`, portoes, resumo, revisaoArq: join(dir, 'midas-migrar.md') };
   }
-  writeFileSync(join(root, 'buril-migrar.md'), md);
-  return { ok: true, resumo, portoes, revisaoArq: join(root, 'buril-migrar.md'), gravados: [...saidas.keys()] };
+  writeFileSync(join(root, 'midas-migrar.md'), md);
+  return { ok: true, resumo, portoes, revisaoArq: join(root, 'midas-migrar.md'), gravados: [...saidas.keys()] };
 }
 
 /* ── i18n do repo ─────────────────────────────────────────────────────── */
@@ -552,7 +552,7 @@ export function prepararObjeto(root, op) {
   if (!idiomas.length) return { erro: 'i18n-objeto sem `locales` na config' };
   const A = op.acessor;
   if (!A?.hook || !A.campo || !['objeto', 'funcao'].includes(A.forma)) {
-    return { erro: 'não sei como os componentes deste repo leem a copy. Escreva na buril.config.mjs: acessor: { hook: "useI18n", de: "@/context/i18n-context", campo: "messages", forma: "objeto" } (ou forma "funcao" pra `t(\'a.b\')`)' };
+    return { erro: 'não sei como os componentes deste repo leem a copy. Escreva na midas.config.mjs: acessor: { hook: "useI18n", de: "@/context/i18n-context", campo: "messages", forma: "objeto" } (ou forma "funcao" pra `t(\'a.b\')`)' };
   }
   if (!A.de && !A.arquivo) return { erro: 'o acessor precisa de `de` (o módulo do hook, ex. "@/context/i18n-context") ou `arquivo` (o caminho do provider)' };
   const padrao = op.localePadrao && locales[op.localePadrao] ? op.localePadrao : idiomas[0];
@@ -712,9 +712,9 @@ function relatorio(resumo, revisao, dry) {
   }
   const grupos = [...porMotivo].sort((a, b) => b[1].length - a[1].length);
   const ns = Object.entries(resumo.porNs).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ');
-  let md = `# buril migrar: revisão
+  let md = `# visant-midas migrar: revisão
 
-${dry ? 'Rodada seca (`--dry`): nada foi gravado.' : 'Gerado pelo `buril migrar` (pacote buril).'}
+${dry ? 'Rodada seca (`--dry`): nada foi gravado.' : 'Gerado pelo `visant-midas migrar` (pacote visant-midas).'}
 
 - ${resumo.migrados} textos migrados em ${resumo.arquivos} arquivos (${resumo.chavesNovas} chaves novas, ${resumo.reusos} reaproveitadas)
 ${resumo.arquivoPadrao ? `- i18n do repo: ${resumo.chavesNoLocale} chaves entram em ${resumo.arquivoPadrao}; ${resumo.outros.join(', ') || 'nenhum outro idioma'} ganha o mesmo texto, ${resumo.traduzir} pra traduzir (abaixo${dirs(resumo.traduzirPor)})\n` : ''}- por namespace: ${ns || 'nenhum'}

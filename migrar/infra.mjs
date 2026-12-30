@@ -28,7 +28,7 @@ import { COPY } from '../copy'
 /**
  * Copy lida por next-intl SEM rota de idioma: um idioma só, e o JSON de
  * copy/<rota>.json é a fonte da verdade do texto (montado por
- * \`buril migrar\`, pacote buril).
+ * \`visant-midas migrar\`, pacote visant-midas).
  *
  * Com o editor local ligado (\`npm run copy:edit\` liga COPY_EDIT=1), cada texto
  * sai com a própria chave escondida em caractere invisível (@vercel/stega). É
@@ -60,7 +60,7 @@ export function indexTs(namespaces) {
   return `/* Um JSON por rota, e a chave de cima é o nome da rota (\`conta.perfil.titulo\`).
    \`comum\` é o que se repete em mais de uma rota (componente compartilhado).
    Import estático e não leitura de disco: entra no bundle e o \`next dev\`
-   recarrega quando o editor grava. Montado por \`buril migrar\`. */
+   recarrega quando o editor grava. Montado por \`visant-midas migrar\`. */
 ${ids.map(([ns, id]) => `import ${id} from './${ns}.json'`).join('\n')}
 
 export const COPY = {
@@ -151,7 +151,7 @@ export function editarNextConfig(root, requestRel) {
 /* Copy em JSON (copy/<rota>.json) lida por next-intl: ${req}. */
 const withNextIntl = createNextIntlPlugin('${req}')
 
-/* Editor local de copy (\`npm run copy:edit\`, pacote buril). Com
+/* Editor local de copy (\`npm run copy:edit\`, pacote visant-midas). Com
    COPY_EDIT=1, que só o copy:edit liga, o Next repassa /__copy/* pro servidor
    do editor em 127.0.0.1. Fora disso, a config sai intacta. */
 const comEditor = (config${tipo})${tipo} =>
@@ -201,7 +201,7 @@ export function editarLayout(root, base) {
   const recuo = texto.slice(texto.lastIndexOf('\n', filhos.getStart() - 1) + 1).match(/^[ \t]*/)[0];
   const novoFilhos =
     `<NextIntlClientProvider>{children}</NextIntlClientProvider>` +
-    `${eol}${recuo}{/* Editor local de copy: só existe com \`npm run copy:edit\` (buril). */}` +
+    `${eol}${recuo}{/* Editor local de copy: só existe com \`npm run copy:edit\` (visant-midas). */}` +
     `${eol}${recuo}{process.env.COPY_EDIT === '1' && <script type="module" async src="/__copy/ponte-stega.js" />}`;
   let novo = texto.slice(0, filhos.getStart()) + novoFilhos + texto.slice(filhos.getEnd());
   const imports = sf.getImportDeclarations();
@@ -235,7 +235,7 @@ export function montarInfra(root, namespaces) {
   const pkgTxt = ler(join(root, 'package.json'));
   const pkg = JSON.parse(pkgTxt);
   if (!pkg.scripts?.['copy:edit']) {
-    pkg.scripts = { ...pkg.scripts, 'copy:edit': 'npx --yes github:pedrojaques99/buril' };
+    pkg.scripts = { ...pkg.scripts, 'copy:edit': 'npx --yes github:pedrojaques99/visant-midas' };
     const eol = pkgTxt.includes('\r\n') ? '\r\n' : '\n';
     arquivos.set('package.json', JSON.stringify(pkg, null, 2).replace(/\n/g, eol) + eol);
   }

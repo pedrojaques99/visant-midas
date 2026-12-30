@@ -1,8 +1,8 @@
-/* Núcleo do servidor do editor: o que os dois `buril.mjs` (visantismo e
+/* Núcleo do servidor do editor: o que os dois `midas.mjs` (visantismo e
  * Club) tinham escrito duas vezes, à mão, e agora mora uma vez só.
  *
  * O que é do REPO (onde mora a copy, como o HTML é gerado, qual lint roda) fica
- * no adapter (adapters/*.mjs), alimentado pelo `buril.config.mjs` do repo.
+ * no adapter (adapters/*.mjs), alimentado pelo `midas.config.mjs` do repo.
  * O que é da FERRAMENTA fica aqui: http em 127.0.0.1, a tranca por repo, a
  * leitura do corpo, a guarda de escrita cega, a fila de comentários, o parse da
  * saída do copy-lint e os arquivos do cliente (barra, ponte, stega).
@@ -614,7 +614,7 @@ export function criarServidor(root, adapter) {
         /* O modo vai junto da barra, na 1ª linha: ela monta síncrona e já nasce sem os
            botões que o adapter não atende (só comentário: sem editar, textos, desfazer). */
         if (caminho === '/__copy/editor.js' && idiomaAtual() !== 'pt')
-          corpo = `window.__buril = ${JSON.stringify({ idioma: idiomaAtual(), textos: dicionario() })};\n` + corpo;
+          corpo = `window.__midas = ${JSON.stringify({ idioma: idiomaAtual(), textos: dicionario() })};\n` + corpo;
         if (caminho === '/__copy/editor.js' && adapter.modo)
           corpo = `window.__copyEditModo = ${JSON.stringify(adapter.modo)};\n` + corpo;
         res.writeHead(200, { 'content-type': MIME[extname(f)], 'cache-control': 'no-cache', etag });

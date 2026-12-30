@@ -7,7 +7,7 @@
  * mudou é repintado, no máximo uma vez por quadro (ver `gesto` e `atualizar`). */
 
 /* Os textos em inglês chegam junto da barra; ver `tx` no barra.js. */
-const TEXTOS = (globalThis.__buril || {}).textos || {};
+const TEXTOS = (globalThis.__midas || {}).textos || {};
 const tx = (s, ...v) => (TEXTOS[s] ?? s.replace(/\|\|.*$/, '')).replace(/\{(\d)\}/g, (m, i) => (i in v ? v[i] : m));
 
 const px = (v) => parseFloat(v) || 0;

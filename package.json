@@ -1,10 +1,11 @@
 {
-  "name": "buril",
+  "name": "visant-midas",
   "version": "0.2.0",
   "private": true,
   "description": "Edita o teu site direto na página, como no Figma: ajusta na mão ou pede pro agente. Roda só na tua máquina.",
   "type": "module",
   "bin": {
+    "visant-midas": "bin/midas.mjs",
     "buril": "bin/buril.mjs",
     "copy-edit": "bin/copy-edit.mjs"
   },
@@ -23,7 +24,7 @@
   },
   "scripts": {
     "test": "node --import ./test/preparo.mjs --test test/*.test.mjs",
-    "exemplo": "cd exemplo && node ../bin/buril.mjs",
+    "exemplo": "cd exemplo && node ../bin/midas.mjs",
     "vendor:lint": "node scripts/vendor-lint.mjs",
     "vendor:icones": "node scripts/vendor-icones.mjs",
     "vendor:ditado": "node scripts/vendor-ditado.mjs"
@@ -45,7 +46,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/pedrojaques99/buril"
+    "url": "https://github.com/pedrojaques99/visant-midas"
   },
-  "homepage": "https://ui.visantlabs.com/buril"
+  "homepage": "https://ui.visantlabs.com/midas"
 }

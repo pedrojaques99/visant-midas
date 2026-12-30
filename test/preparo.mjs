@@ -2,5 +2,5 @@
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-process.env.BURIL_PREFERENCIAS ??= join(tmpdir(), `buril-prefs-${process.pid}.json`);
-process.env.BURIL_IDIOMA ??= 'pt';
+process.env.MIDAS_PREFERENCIAS ??= join(tmpdir(), `midas-prefs-${process.pid}.json`);
+process.env.MIDAS_IDIOMA ??= 'pt';

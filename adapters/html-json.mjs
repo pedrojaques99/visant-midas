@@ -29,7 +29,7 @@
  * autoridade. O editor não é um segundo caminho de escrita, é um teclado
  * apontando pro caminho que já existia.
  *
- * O QUE É DO REPO (vem do buril.config.mjs)
+ * O QUE É DO REPO (vem do midas.config.mjs)
  *
  *   paginas        [{ copy, html }]  a tabela página↔json (no visantismo, o
  *                  PAGES de scripts/copy.mjs, importado e não copiado)
@@ -230,7 +230,7 @@ export function criar(root, op) {
 
   function aoSubir(porta) {
     console.log('');
-    console.log(tx('  Buril no ar:'));
+    console.log(tx('  Visant Midas no ar:'));
     for (const page of paginas) {
       const rota = page.html === 'index.html' ? '/' : '/' + page.html.replace(/\.html$/, '');
       console.log(`    http://127.0.0.1:${porta}${rota}`.padEnd(38) + `→ ${page.copy}`);
