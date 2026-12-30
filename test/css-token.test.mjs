@@ -233,3 +233,9 @@ test('espaço entre blocos: margin-bottom em px ou token, e nada além', () => {
   assert.ok(!PROPS_ESTILO['margin-bottom'].test('calc(1px + 2px)'));
   assert.ok(PROPS_ESTILO['margin-top'].test('0px'));
 });
+
+test('medida aceita token e o passo do Tailwind, e nada que feche a declaração', () => {
+  for (const [prop, v] of [['padding-top', 'calc(var(--spacing) * 4)'], ['gap', 'calc(var(--spacing) * 2.5)'], ['line-height', 'var(--leading-tight)'], ['letter-spacing', 'var(--tracking-tight)'], ['box-shadow', 'var(--shadow-lg)']]) assert.ok(PROPS_ESTILO[prop].test(v), prop);
+  assert.ok(!PROPS_ESTILO['padding-top'].test('calc(var(--spacing) * 4); color: red'));
+  assert.ok(!PROPS_ESTILO['line-height'].test('var(--x) red'));
+});

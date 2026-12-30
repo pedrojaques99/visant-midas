@@ -31,7 +31,7 @@ const PAGINA = `<!doctype html><html><head><link rel="stylesheet" href="styles.c
 <main></main>
 </body></html>`;
 
-const CSS0 = ':root {\n  --tinta: #112233;\n  --azul: #0000ff;\n}\n.titulo {\n  color: red;\n  font-size: clamp(20px, 5vw, 40px);\n}\n';
+const CSS0 = ':root {\n  --tinta: #112233;\n  --azul: #0000ff;\n  --space-2: 8px;\n  --space-4: 1rem;\n  --space-6: 24px;\n  --text-lg: 20px;\n  --text-xl: clamp(30px, 4vw, 48px);\n  --radius-md: 8px;\n  --shadow-1: 0 8px 24px #00000033;\n  --s: 0.97;\n}\n.titulo {\n  color: red;\n  font-size: clamp(20px, 5vw, 40px);\n}\n';
 let nav, server, base, root, semChrome;
 const lerCopy = (arq = 'copy.json') => JSON.parse(readFileSync(join(root, arq), 'utf8'));
 
@@ -452,4 +452,52 @@ caso('vídeo e imagem saem em pedaços e com cache', async () => {
   const t = (await fetch(base + '/styles.css')).headers.get('etag');
   assert.equal((await fetch(base + '/styles.css', { headers: { 'if-none-match': t } })).status, 304);
   assert.equal((await fetch(base + '/.env')).status, 404);
+});
+
+const campo = (p, prop) => p.locator(`.ce-props .ce-num[data-prop="${prop}"]`);
+caso('token: clicar no número abre a lista do projeto, e escolher grava o var()', async (p) => {
+  await p.click(alvo('hero.titulo'));
+  const c = campo(p, 'padding-top');
+  await c.locator('input').click();
+  const itens = p.locator('.ce-toks button');
+  assert.deepEqual(await itens.locator('span').allTextContents(), ['space-2', 'space-4', 'space-6']);
+  assert.deepEqual(await itens.locator('b').allTextContents(), ['8px', '16px', '24px']);
+  await p.keyboard.press('Shift+ArrowUp');
+  assert.equal(await p.locator('.ce-toks [data-perto] span').textContent(), 'space-2');
+  await itens.nth(1).click();
+  assert.equal(await p.locator('.ce-toks').count(), 0);
+  assert.equal(await c.locator('input').inputValue(), '16');
+  assert.match(await c.getAttribute('title'), /space-4/);
+  await p.click('.ce-ap-sim');
+  await ate(() => assert.match(readFileSync(join(root, 'styles.css'), 'utf8'), /padding-top: var\(--space-4\);/));
+});
+
+caso('token: valor fora do sistema aponta o mais perto, e o nome digitado vale', async (p) => {
+  await p.click(alvo('hero.titulo'));
+  const c = campo(p, 'font-size');
+  const i = c.locator('input');
+  await i.click();
+  await i.fill('21');
+  await i.press('Enter');
+  assert.equal(await c.getAttribute('data-token'), 'fora');
+  assert.equal(await c.locator('.ce-tok').textContent(), '≈ lg');
+  await i.click();
+  assert.equal(await p.locator('.ce-toks [data-perto] span').textContent(), 'text-lg');
+  await i.fill('xl');
+  await i.press('Enter');
+  assert.equal(await c.locator('.ce-tok').textContent(), 'xl');
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('[data-copy="hero.titulo"]')).fontSize), '48px');
+  await p.click('.ce-ap-sim');
+  /* O clamp antigo sai inteiro: token não é escala do valor de antes. */
+  await ate(() => assert.match(readFileSync(join(root, 'styles.css'), 'utf8'), /\.titulo \{[^}]*font-size: var\(--text-xl\);/));
+});
+
+caso('token: Esc fecha a lista e mantém a seleção; sombra entra pela lista', async (p) => {
+  await p.click(alvo('hero.titulo'));
+  await campo(p, 'padding-left').locator('input').click();
+  await p.keyboard.press('Escape');
+  assert.equal(await p.getAttribute('.ce-popcor', 'data-aberto'), '0');
+  assert.equal(await p.getAttribute('.ce-props', 'data-aberto'), '1');
+  await p.selectOption('.ce-props select[data-prop="box-shadow"]', 'var(--shadow-1)');
+  assert.match(await p.evaluate(() => getComputedStyle(document.querySelector('[data-copy="hero.titulo"]')).boxShadow), /8px 24px/);
 });

@@ -561,7 +561,7 @@ export function criarServidor(root, adapter) {
   const avisar = (tipo, dados = {}) => {
     for (const r of ouvintes) r.write(`event: ${tipo}\ndata: ${JSON.stringify(dados)}\n\n`);
   };
-  const estadoAgente = () => ({ disponivel: agente.disponivel(), trabalhos: agente.listar() });
+  const estadoAgente = () => ({ disponivel: agente.disponivel(), ...agente.estado(), trabalhos: agente.listar() });
   const agente = criarAgente(root, {
     config: adapter.agente,
     fila,
@@ -676,7 +676,7 @@ export function criarServidor(root, adapter) {
       return json(res, grande ? 413 : 400, { erro: grande ? e.message : 'json inválido' });
     }
 
-    const doAgente = { '/__copy/agente/fazer': 'fazer', '/__copy/agente/parar': 'parar', '/__copy/agente/desfazer': 'desfazer' }[caminho];
+    const doAgente = { '/__copy/agente/fazer': 'fazer', '/__copy/agente/parar': 'parar', '/__copy/agente/desfazer': 'desfazer', '/__copy/agente/trocar': 'trocar' }[caminho];
     if (doAgente) {
       let r;
       try {

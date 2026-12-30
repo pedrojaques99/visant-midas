@@ -162,7 +162,8 @@ export function salvarToken(dados, { root, css, origem, aoGravar, checar }) {
    primeiro no painel; hex solto entra porque designer experimenta antes de virar token. */
 const VAR = 'var\\(--[a-z0-9-]+\\)';
 const NUM = '-?\\d{1,4}(?:\\.\\d{1,3})?';
-const MEDIDA = `(?:0|${NUM}(?:px|rem|em|%|vw|vh|ch)|${VAR})`;
+const PASSO = 'calc\\(var\\(--spacing\\) \\* \\d{1,2}(?:\\.5)?\\)';
+const MEDIDA = `(?:0|${NUM}(?:px|rem|em|%|vw|vh|ch)|${VAR}|${PASSO})`;
 const COR = `(?:${VAR}|#[0-9a-f]{6}(?:[0-9a-f]{2})?|transparent|currentcolor)`;
 const so = (...xs) => new RegExp(`^(?:${xs.join('|')})$`, 'i');
 const lados = (f) => Object.fromEntries(['top', 'right', 'bottom', 'left'].map((l) => [f(l), so(MEDIDA, 'auto')]));
@@ -177,8 +178,8 @@ export const PROPS_ESTILO = {
   'font-size': so('\\d{1,3}px', VAR),
   'font-weight': /^[1-9]00$/,
   'font-style': so('normal', 'italic'),
-  'line-height': /^\d(\.\d{1,2})?$/,
-  'letter-spacing': /^-?\d?(\.\d{1,3})?em$|^0$/,
+  'line-height': so('\\d(?:\\.\\d{1,2})?', VAR),
+  'letter-spacing': so('-?\\d?(?:\\.\\d{1,3})?em', '0', VAR),
   'text-align': so('left', 'center', 'right', 'justify'),
   'text-transform': so('none', 'uppercase', 'lowercase', 'capitalize'),
   'text-decoration-line': so('none', 'underline', 'line-through'),
@@ -195,7 +196,7 @@ export const PROPS_ESTILO = {
   'border-color': so(COR),
   ...Object.fromEntries(['top-left', 'top-right', 'bottom-right', 'bottom-left'].map((c) => [`border-${c}-radius`, so(MEDIDA)])),
   opacity: /^(0(\.\d{1,2})?|1)$/,
-  'box-shadow': new RegExp(`^(?:none|${NUM}px ${NUM}px ${NUM}px ${NUM}px ${COR})$`, 'i'),
+  'box-shadow': new RegExp(`^(?:none|${VAR}|${NUM}px ${NUM}px ${NUM}px ${NUM}px ${COR})$`, 'i'),
   'object-fit': so('cover', 'contain', 'fill'),
 };
 
@@ -231,7 +232,7 @@ export function estiloNaFolha(dados, { root, css }) {
   /* Tamanho que se ajusta à tela (clamp) continua se ajustando: um número fixo por cima
      deixaria o título de desktop enorme no celular. Todos os limites crescem juntos. */
   const escala = Number(dados.escala);
-  if (prop === 'font-size' && escala > 0 && decl && /clamp\(/.test(decl.value))
+  if (prop === 'font-size' && !valor.startsWith('var(') && escala > 0 && decl && /clamp\(/.test(decl.value))
     valor = decl.value.replace(/(\d*\.?\d+)(px|rem|em|vw|vh|vi|ch)/g, (_, n, u) => Math.round(n * escala * 100) / 100 + u);
   if (!valor) decl && decl.remove();
   else if (decl && !decls.slice(decls.indexOf(decl) + 1).some((d) => prop.startsWith(d.prop + '-'))) decl.value = valor;
@@ -254,6 +255,14 @@ function classeTailwind(prop, nome) {
   if (prop === 'background-color' && nome.startsWith('color-')) return 'bg-' + nome.slice(6);
   if (prop === 'border-color' && nome.startsWith('color-')) return 'border-' + nome.slice(6);
   if (prop === 'font-family' && nome.startsWith('font-')) return nome;
+  if (prop === 'font-size' && nome.startsWith('text-')) return nome;
+  if (prop === 'line-height' && nome.startsWith('leading-')) return nome;
+  if (prop === 'letter-spacing' && nome.startsWith('tracking-')) return nome;
+  if (prop === 'box-shadow' && nome.startsWith('shadow-')) return nome;
+  const canto = nome.startsWith('radius-') && prop.match(/^border-(top|bottom)-(left|right)-radius$/);
+  if (canto) return `rounded-${canto[1][0]}${canto[2][0]}-${nome.slice(7)}`;
+  const espaco = nome.startsWith('spacing-') && prop.match(/^(?:(gap)|(margin|padding)-(top|right|bottom|left))$/);
+  if (espaco) return (espaco[1] || espaco[2][0] + espaco[3][0]) + nome.slice(7);
   return '';
 }
 

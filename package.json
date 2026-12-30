@@ -9,6 +9,7 @@
     "copy-edit": "bin/copy-edit.mjs"
   },
   "files": [
+    "idiomas",
     "bin",
     "server",
     "client",
@@ -21,7 +22,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test test/*.test.mjs",
+    "test": "node --import ./test/preparo.mjs --test test/*.test.mjs",
     "exemplo": "cd exemplo && node ../bin/buril.mjs",
     "vendor:lint": "node scripts/vendor-lint.mjs",
     "vendor:icones": "node scripts/vendor-icones.mjs",

@@ -1011,6 +1011,8 @@
       ICONES, ALVO, pendentes, pilha, mudar, pintar, cor, realce, caixa: props,
       seletor: seletorEstilo,
       tokens: () => todosTokens || [],
+      /* Token que só a página conhece vale onde dá pra escrever `var()`: na folha, ou pelo agente. */
+      daPagina: () => !porChave() || agente.disponivel,
       remontar: () => montarProps(),
       mudou: (el) => (atualizarRepetir(el), passo('ajustar')),
     });
