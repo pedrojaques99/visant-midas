@@ -10,6 +10,8 @@ Edit your site the way you work in Figma, right on the page. Adjust by hand what
 
 ![Select the title, adjust its size, ask for a change and see the before](docs/demo.gif)
 
+[![Watch Visant Midas at work, 43 seconds](docs/video.jpg)](https://ui.visantlabs.com/midas/video-completo.mp4)
+
 It runs only on your computer, while you develop. None of it ships with your published site.
 
 ## Try it in a minute

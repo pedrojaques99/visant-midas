@@ -10,6 +10,8 @@ Mexe no teu site como se fosse o Figma, direto na página. Ajusta na mão o que 
 
 ![Selecionar o título, ajustar o tamanho, pedir uma mudança e ver o antes](docs/demo.gif)
 
+[![Assistir ao vídeo do Visant Midas, 43 segundos](docs/video.jpg)](https://ui.visantlabs.com/midas/video-completo.mp4)
+
 Roda só na tua máquina, durante o desenvolvimento. Nada dele vai pro site publicado.
 
 ## Testa em um minuto
