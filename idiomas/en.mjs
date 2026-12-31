@@ -211,6 +211,7 @@ export default {
   'aguardando o agente': 'waiting for the agent',
   'o agente leu': 'read by the agent',
   feito: 'done',
+  'Agente': 'Agent',
   'Agente: ': 'Agent: ',
   'Você: ': 'You: ',
   'comentário {0} ({1}): {2}': 'comment {0} ({1}): {2}',
